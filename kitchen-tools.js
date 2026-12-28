@@ -1,6 +1,6 @@
 import {stores,productLink,storeLabel,sameListing} from './markets.js'
 import {cheapest,combine,dateAt,macros,monday,slots,starter,budget,sumItems,totals,week} from './model.js'
-import {appliances,balance,foodName,limits,rankValue,selectRecipes,sorts,swapOffers} from './library.js'
+import {appliances,balance,foodName,limits,rankValue,selectRecipes,sorts,swapOffers,wholeThighs} from './library.js'
 import {basketLines,cartDraft,sku} from './basket.js'
 import {generate} from './generator.js'
 import {cookingBoard,sharedBases,workflow} from './cook.js'
@@ -882,7 +882,7 @@ const TOOL_SPECS=[
           if(!l.packs)continue
           const g=l.p.generic||l.p.id
           const available=Object.values(state.products).filter(p=>
-            (p.generic||p.id)===g&&p.unit===l.p.unit&&p.price>0&&
+            !wholeThighs(p)&&(p.generic||p.id)===g&&p.unit===l.p.unit&&p.price>0&&
             (!weekly.lines.some(z=>z.p.id===p.id)||p.id===l.p.id)
           )
           if(available.length<2)continue
@@ -1127,7 +1127,7 @@ const TOOL_SPECS=[
       const weekly=state.info(combine(allMeals,state.recipes),stock)
       const overrides=state.getCartOverrides(weekStart)
       const always=state.getStaples()
-      const cartMatchesWeek=Boolean(state.feed?.cartDate&&dates.includes(state.feed.cartDate))
+      const cartMatchesWeek=Boolean(state.feed?.cartDate&&dates.includes(state.feed.cartWeek||state.feed.cartDate))
       const activeCart=cartMatchesWeek&&Array.isArray(state.feed.cart)?state.feed.cart:[]
 
       const isChecked=({p,packs})=>packs>0&&state.getBought(weekStart,p.id)===packs
@@ -1681,6 +1681,7 @@ const TOOL_SPECS=[
       if(generic)product.generic=generic
       if(existing?.image&&existing.url===url)product.image=existing.image
       if(existing?.barcode)product.barcode=existing.barcode
+      if(existing?.english&&name===existing.name)product.english=existing.english
       if(existing?.retailer||args.retailer){
         const ref=existing?.retailer?existing:args
         assert(Object.hasOwn(stores,ref.retailer),'Unknown retailer')

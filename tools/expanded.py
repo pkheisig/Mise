@@ -18,8 +18,8 @@ def qa(b):
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),name
   assert p.evaluate("!document.querySelector('dialog').open||document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1"),name
  p.locator('article').first.wait_for()
- p.wait_for_function('()=>document.querySelector("#sync").textContent==="Synced"')
- assert p.locator('article').count()==108
+ p.wait_for_function('()=>document.documentElement.dataset.sync==="Synced"')
+ assert p.locator('article').count()==116
  tap('settings');p.locator('[name=theme][value=dark]').check()
  shot('settings')
  p.locator('#settings button.primary,form#settings button.primary').last.click()
@@ -30,7 +30,7 @@ def qa(b):
  p.locator('input[name=include][value=rice]').check()
  shot('filters')
  p.locator('#showResults').click()
- assert 0<p.locator('article').count()<108
+ assert 0<p.locator('article').count()<116
  p.locator('#sort').select_option(label='Most iron')
  shot('iron')
  tap('recipe honey')
@@ -51,7 +51,7 @@ def qa(b):
  assert int(p.locator('[data-total=oats]').input_value())>=1
  p.locator('[data-total=oats]').fill('2')
  p.locator('[data-total=oats]').press('Tab')
- p.wait_for_function('()=>document.querySelector("#sync").textContent==="Synced"')
+ p.wait_for_function('()=>document.documentElement.dataset.sync==="Synced"')
  tap('close');p.reload()
  p.locator('article').first.wait_for()
  assert p.locator('html').get_attribute('data-theme')=='dark'
@@ -72,7 +72,7 @@ def qa(b):
  p.locator('[data-do^="revoke "]').first.click()
  p.locator('#connect').wait_for()
  assert not errs,errs
- print('108 recipes, filter, ranking, nutrition, dark, ratings, basket, persistence & grant controls OK')
+ print('116 recipes, filter, ranking, nutrition, dark, ratings, basket, persistence & grant controls OK')
  c.close()
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome',headless=True,args=['--renderer-process-limit=3','--js-flags=--max-old-space-size=512'])

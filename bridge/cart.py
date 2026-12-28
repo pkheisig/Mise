@@ -33,7 +33,7 @@ def _validate(items):
             raise ValueError('invalid product URL') from None
         if (parsed.scheme != 'https' or parsed.netloc != 'www.ah.nl' or port is not None
                 or parsed.query or parsed.fragment
-                or not re.fullmatch(r'/producten/product/' + re.escape(sku) + r'/[a-zA-Z0-9-]+/?', parsed.path)):
+                or not re.fullmatch(r'/producten/product/' + re.escape(sku) + r'(?:/[a-zA-Z0-9-]+)?/?', parsed.path)):
             raise ValueError('invalid product URL')
         if type(target) is not int or not 1 <= target <= MAX_QUANTITY:
             raise ValueError('target must be an integer from 1 to 99')
@@ -46,21 +46,14 @@ def _validate(items):
 
 # Empty baskets need an explicit empty-state message; no product cards alone is
 # insufficient evidence that the page has finished loading.
-CART_STATE_JS = r'''(() => {const main=document.querySelector('main'); return {url:location.href, title:main?.innerText.slice(0,200), items:[...document.querySelectorAll('[data-testid="myl-lane-product"]')].map(e=>{let a=e.querySelector('a[href*="/producten/product/wi"]'), p=e.querySelector('[id^="current-price-"]'), q=e.querySelector('input[data-testid="quantity-stepper-quantity-input"]'); return {url:a?.href, name:e.querySelector('[data-testid="product-card-text-container"] p')?.textContent?.trim(), quantity:q?.value, price:p?.textContent, image:e.querySelector('img')?.src}}), empty:!!main && /\b(?:je|jouw|uw) winkelmandje is leeg\b/i.test(main.innerText)} })()'''
+CART_STATE_JS = ah_import.CART_JS
 
 
 def _basket(tab):
     raw = ah_import.call('eval', tab, CART_STATE_JS)
     if not isinstance(raw, dict) or raw.get('url', '').rstrip('/') != 'https://www.ah.nl/mijnlijst':
         raise ValueError('basket page identity unavailable')
-    try:
-        rows = ah_import.parse_cart(raw)
-    except ValueError:
-        if (raw.get('empty') is True and raw.get('items') == []
-                and str(raw.get('title', '')).startswith('Winkelmandje')):
-            rows = []
-        else:
-            raise
+    rows = ah_import.parse_cart(raw)
     return {row['sku']: row['quantity'] for row in rows}
 
 

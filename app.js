@@ -1,8 +1,10 @@
+import './product-photos.js'
+import {productName} from './product-names.js'
 import {marketBrowser} from './market-ui.js'
 import {storeLabel,productLink} from './markets.js'
 import {basketLines,cartDraft} from './basket.js'
 import {balance,metrics,nutrients,rankValue} from './library.js'
-import {sorts,selectRecipes,foodName,limits,appliances,swapOffers} from './library.js'
+import {sorts,selectRecipes,foodName,limits,appliances,swapOffers,wholeThighs} from './library.js'
 import {Settings2,SlidersHorizontal,Star,Plug,Moon,Sun,Monitor,ArrowDownWideNarrow} from 'lucide'
 import {Lock,LockOpen,ScanBarcode,Sparkles,ChefHat,BookOpen,CalendarDays,ShoppingBasket,ChartNoAxesColumn,Package,Cloud,CloudOff,Search,Plus,Minus,ArrowUpRight,ArrowRight,ChevronLeft,ChevronRight,X,Heart,Clock3,Check,Trash2,Pencil,Copy,RefreshCw,Download,ArrowLeftRight,Utensils,Camera,ShoppingCart,TriangleAlert} from 'lucide'
 import QR from 'qrcode'
@@ -33,9 +35,9 @@ const sourceLink=(p,compact=false)=>{
  const text=p.listing?p.retailer==='nl-lidl'?'Boodschaapje':storeLabel(p.retailer):'Open Food Facts'
  return link(href,compact?'<span class="srOnly">'+esc(text)+'</span>':esc(text))
 }
-const ah=(p,t='View at AH')=>p.url&&itemPath(p.url)?link('https://www.ah.nl'+itemPath(p.url),t||'<span class="srOnly">Open '+esc(p.name)+' at AH</span>'):sourceLink(p,!t)
+const ah=(p,t='View at AH')=>p.url&&itemPath(p.url)?link('https://www.ah.nl'+itemPath(p.url),t||'<span class="srOnly">Open '+esc(short(p))+' at AH</span>'):sourceLink(p,!t)
 const pic=r=>r.image?`<img loading="lazy" src="${esc(r.image.startsWith('data:image/jpeg;base64,')?r.image:'/images/'+r.image)}" alt="">`:icon(Utensils,32)
-const thumb=p=>`<span class="thumb">${p.image?.startsWith('https://static.ah.nl/')?`<img loading="lazy" src="${esc(p.image)}" alt="">`:icon(Package)}</span>`
+const thumb=p=>`<mise-pack class="thumb" data-src="${esc(p.image||'')}">${icon(Package)}</mise-pack>`
 const join=(l,f)=>l.map(f).join('')
 let page='Recipes',filter='All',query='',sort='Default',day=dateAt(),R,P,foodsById,dates,all,weekly,counts,stock,selected,portions,returnFn,draft,editIndex,initial,toastTimer
 let cached=new WeakMap()
@@ -45,9 +47,9 @@ const info=(items,pantry)=>{
  return cached.get(items)
 }
 const retailer=p=>p.retailer&&p.retailer!=='nl-ah'?' · '+storeLabel(p.retailer):''
-const short=p=>p.name.replace(/^AH\s+/,'').replace(/ \(geschat eetbaar gewicht\)$/,'').replace(/ \(sap, geschatte opbrengst\)$/,'')+retailer(p)
+const short=p=>productName(p)+retailer(p)
 const feed=()=>get('feed:ah')
-const cartQty=p=>dates.includes(feed()?.cartDate)?feed()?.cart.find(x=>x.sku===sku(p))?.quantity||0:0
+const cartQty=p=>dates.includes(feed()?.cartWeek||feed()?.cartDate)?feed()?.cart.find(x=>x.sku===sku(p))?.quantity||0:0
 
 const amount=(p,q)=>num(q,2)+' '+p.unit
 const plan=d=>get('plan:'+d,week(get('start:week',dateAt())).includes(d)?starter(week(d).indexOf(d)):[]).filter(x=>Object.hasOwn(R,x.id))
@@ -79,7 +81,11 @@ function modal(title,body,wide=false){
 }
 function done(changes,msg='Saved'){save(changes);D.close();render();if(msg)toast(msg)}
 const nav=(p)=>`<button data-go="${p}" ${page===p?'aria-current="page"':''}>${icon(icons[p])}${p}</button>`
-function state(){ $('#sync').innerHTML=icon(conflicts().length?TriangleAlert:['Synced','Saving','Connecting'].includes(status)?Cloud:CloudOff)+esc(status)}
+function state(){
+ document.documentElement.dataset.sync=status
+ const label=$('#syncState')
+ if(label)label.textContent=status
+}
 function render(){
   data();state()
   $('nav').innerHTML=join(Object.keys(icons),nav)
@@ -90,14 +96,14 @@ const weekBar=(single=false)=>`<div class="week">${btn('prev',icon(ChevronLeft),
 const search=(id,ph,val='')=>`<label class="search">${icon(Search)}<input type="search" aria-label="${ph}" id="${id}" placeholder="${ph}" value="${esc(val)}"></label>`
 const metric=(name,value)=>`<span><b>${value}</b>${name}</span>`
 const summary=(t,q=1)=>`<div class="summary nutritionSummary">${[['kcal','kcal'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)'],['fiber','Fibre (g)']].map(([k,label])=>metric(label,t.n[k]==null?'—':num(t.n[k]/q,k==='kcal'?0:1)+(t.missing[k]?'*':''))).join('')}</div>`
-const matches=(p,q)=>[p.id,p.generic,p.name,p.url,p.barcode,storeLabel(p.retailer)].join(' ').toLowerCase().includes(q.toLowerCase().trim())
+const matches=(p,q)=>[p.id,p.generic,p.name,short(p),p.url,p.barcode,storeLabel(p.retailer)].join(' ').toLowerCase().includes(q.toLowerCase().trim())
 function details(t,open=false){
  const rows=fields=>join(Object.entries(fields),([id,[label,u]])=>`<div class="spread line"><span>${esc(label)}${t.missing[id]?` <small>${t.lines.length-t.missing[id].length}/${t.lines.length} foods</small>`:''}</span><b>${t.n[id]==null?'—':num(t.n[id],id==='kcal'?0:2)+' '+u}</b></div>`)
  return `<details ${open?'open':''}><summary>Nutrition</summary>
  <p>* Partial totals show the number of foods with data. A dash means no data.</p>
  ${rows(macros)}<h3>Vitamins & minerals</h3><p>Generic ${link(micro.url,'food composition estimates')} before cooking. Liquids approximate 1 g/ml.</p>${rows(micro.fields)}</details>`
 }
-let filters={},mode=localStorage.getItem('mise-theme')||'system'
+let planRow=null,picking=null,filters={},mode=localStorage.getItem('mise-theme')||'system'
 const preferences=()=>get('prefs:display',{})
 const rated=id=>get('rating:'+id,0)
 const saved=id=>get('heart:'+id,false)
@@ -148,7 +154,7 @@ async function checkApk(manual=false){
   available=versionCode
   if($('#apkControl'))$('#apkControl').innerHTML=apkControl()
   if(available>androidVersion){
-   if(!$('#updateApk'))$('#sync').insertAdjacentHTML('beforebegin','<a class="soft" id="updateApk" href="/native/update">Update</a>')
+   if(!$('#updateApk'))$('#preferences').insertAdjacentHTML('beforebegin','<a class="soft" id="updateApk" href="/native/update">Update</a>')
   }else if(manual)toast('Mise is up to date')
  }catch{if(manual)toast('Update check failed')}
 }
@@ -169,6 +175,7 @@ function settings(){
  ${field('Daily protein (g)','protein',g.protein??150,'type="number" min="0" max="1000" required')}
  </div><label>Minimum rating<select name="minRating">${join([0,1,2,3,4,5],v=>opt(v,v?v+' stars or more':'Any',g.minRating||0))}</select></label>
  ${androidVersion?`<div id="apkControl">${apkControl()}</div>`:''}
+ <button type="button" class="soft full" data-do="sync">${icon(Cloud)}Sync devices <small id="syncState">${esc(status)}</small></button>
  ${btn('connections',icon(Plug)+'MCP connections','soft full')}
  <button class="primary full">Save settings</button></form>`)
 }
@@ -211,14 +218,14 @@ document.addEventListener('input',e=>{
 D.addEventListener('close',()=>{if(!D.open&&$('#token'))$('#token').value=''})
 
 function recipes(){
- return `<div class="library"><section>${heading('Recipes',btn('new',icon(Plus)+'New recipe','primary'))}
+ return `<div class="library ${picking?'picking':''}"><section>${picking?`<div class="pickHead">${btn('cancelPick',icon(ChevronLeft),'round','Back to plan')}<h1>${picking.original?'Swap':'Add'} · ${date(picking.date,true)}</h1></div>`:heading('Recipes',btn('new',icon(Plus)+'New recipe','primary'))}
  <div class="tools finder">${search('search','Search recipes',query)}
  ${btn('filters',icon(SlidersHorizontal)+'Filters'+(filterCount(filters)?' '+filterCount(filters):''),filterCount(filters)?'primary':'soft')}
  <label class="sorting">${icon(ArrowDownWideNarrow)}<select id="sort" aria-label="Sort recipes">${join(sorts,v=>opt(v,v,sort))}</select></label></div><div id="activeSort">${sort!=='Default'?esc(sort):''}</div>${badges()}
  <div class="tabs">${join(['All',...slots,'Saved'],v=>btn('filter '+v,(v==='Saved'?icon(Heart,16):'')+v,v===filter?'active':'',v))}</div>
  <div class="grid ${preferences().layout==='List'?'compact':''}" id="results">${cards()}</div></section><aside>
  <div class="spread"><h2>Meal plan</h2>${btn('goto Plan',icon(ArrowRight),'round','Open plan')}</div>${weekBar()}
- ${join(counts,([id,q])=>`<div class="row"><button class="grow" data-do="recipe ${id}"><span class="tiny">${pic(R[id])}</span><span>${esc(R[id].title)}<small>${num(q)} portions</small></span></button>${btn('schedule '+id,icon(Pencil,16),'round','Change portions')}</div>`)||'<p>No meals planned</p>'}
+ ${join(counts,([id,q])=>`<div class="row"><button class="grow" data-do="recipe ${id}"><span class="tiny">${pic(R[id])}</span><span>${esc(R[id].title)}<small>${num(q)} ${q===1?'portion':'portions'}</small></span></button>${btn('schedule '+id,icon(Pencil,16),'round','Change portions')}</div>`)||'<p>No meals planned</p>'}
  <div class="spread total">Ingredient cost<b>${money(weekly.cost)}</b></div>
  ${btn('goto Shop',icon(ShoppingBasket)+' Shopping list <b>'+money(weekly.checkout)+'</b>','primary full')}</aside></div>`
 }
@@ -247,6 +254,7 @@ function cards(){
  const list=results(filters)
  return join(list,([r,t])=>`<article>
  <button class="cover" data-do="recipe ${r.id}" aria-label="${esc(r.title)}">${pic(r)}<span class="minutes">${icon(Clock3,14)} ${r.minutes} min</span></button>
+ ${btn('quick '+r.id,icon(picking?.original?ArrowLeftRight:Plus,22),'round quickPlan',(picking?.original?'Swap for ':'Plan ')+r.title)}
  ${btn('heart '+r.id,icon(Heart),'round heart '+(get('heart:'+r.id)?'liked':''),'Save '+r.title)}
  <div class="spread caption"><button class="title" data-do="recipe ${r.id}">${esc(r.title)}</button><strong>${money(t.cost)}</strong></div>
  ${rankLine(r,t)}<small>${rated(r.id)?`<b class="grade">★ ${rated(r.id)}</b> `:''}${num(t.n.kcal,0)} kcal${t.missing.kcal?'*':''} · ${num(t.n.protein,0)} g protein${t.missing.protein?'*':''}</small></article>`)||`<div><p>No matching recipes</p>${btn('resetFilters','Clear filters','soft')}</div>`
@@ -254,7 +262,7 @@ function cards(){
 function recipe(id,q){
  selected=id
  const r=R[id], t=info(r.items)
- portions=q??counts.find(([i])=>i===id)?.[1]??1
+ portions=q??picking?.original?.qty??(picking?1:undefined)??counts.find(([i])=>i===id)?.[1]??1
  const batch=info(r.items.map(([i,v])=>[i,v*portions]),stock)
  modal(r.title,`<div class="split"><section><div class="hero">${pic(r)}</div>
  <div class="spread total">${icon(Clock3)}<span class="grow">${r.minutes} min</span><b>${money(t.cost)} / portion</b></div>
@@ -264,7 +272,7 @@ function recipe(id,q){
  <div class="spread"><h3>Portions</h3><div class="stepper">${btn('less',icon(Minus),'round','Fewer portions')}<input type="number" step="0.01" min="0.01" max="100" value="${portions}" id="qty" aria-label="Portions">${btn('more',icon(Plus),'round','More portions')}</div></div>
  <div class="spread total">Batch cost<b>${money(batch.cost)}</b></div>
  <div class="spread">Packs to buy<b>${money(batch.checkout)}</b></div>
- ${btn('schedule '+id+' use',icon(CalendarDays)+'Plan portions','primary full')}
+ ${planRow?btn('updateRow',icon(CalendarDays)+'Update '+date(planRow.d,true),'primary full'):picking?btn('pickDetail '+id,icon(CalendarDays)+(picking.original?'Swap':'Add')+' · '+date(picking.date,true),'primary full'):btn('schedule '+id+' use',icon(CalendarDays)+'Plan portions','primary full')}
  <h3>Ingredients</h3>${join(batch.lines,({p,q,packs,used})=>`<div class="row">${thumb(p)}<button class="grow name" data-do="inspect ${p.id}">${esc(short(p))}<small>${amount(p,q)} · ${packs} × ${amount(p,p.size)}</small></button><span>${money(used)}</span>${ah(p,'')}</div>`)}
  </section></div><h3>Method</h3>${join(r.steps,(s,i)=>`<label class="row step"><input type="checkbox" data-mark="step:${id}.${i}" ${get('step:'+id+'.'+i)?'checked':''}><span>${esc(s)}</span></label>`)}
  <p>${esc(r.keep)}</p>${btn('resetsteps','Reset steps','soft')}`,true)
@@ -279,22 +287,23 @@ function schedule(id,use){
  for(let i of order){vals[i]=Math.min(pending,existing[i]||1);pending-=vals[i]}
  vals[order[0]]=Math.round((vals[order[0]]+pending)*100)/100
  modal(r.title,`<form id="schedule"><input type="hidden" name="id" value="${id}">${join(dates,(d,i)=>`<label class="row"><b class="grow">${date(d,true)}</b><input type="number" name="${d}" value="${Number(vals[i].toFixed(2))}" min="0" max="100" step="0.01" required></label>`)}
- <div class="spread total"><b id="chosen">${num(chosen,2)} portions</b>${btn('zero','Clear','soft')}</div><button class="primary full">Update plan</button></form>`)
+ <div class="spread total"><b id="chosen">${num(chosen,2)} ${chosen===1?'portion':'portions'}</b>${btn('zero','Clear','soft')}</div><button class="primary full">Update plan</button></form>`)
 }
 function planner(){
  return `${heading('Meal plan',weekBar())}<div class="tools wraprow planActions">${btn('generate',icon(Sparkles)+'Build a week','primary')}${btn('cookAll',icon(ChefHat)+'Cook','soft')}${btn('batches','Batches','soft')}${btn('presets','Menus','soft')}${btn('goto Shop',icon(ShoppingBasket)+money(weekly.checkout),'primary')}</div>
  <div class="days">${join(dates,d=>{
  const meals=plan(d),t=info(combine(meals,R))
  return `<section class="day"><div class="spread"><h2>${date(d,true)}</h2>${btn('add '+d,icon(Plus),'round','Add meal')}</div>
- ${join(meals,(x,i)=>`<div class="row"><button data-do="recipe ${x.id}" class="grow"><span class="tiny">${pic(R[x.id])}</span><span>${esc(R[x.id].title)}<small>${num(x.qty,2)} × ${R[x.id].slot}</small></span></button>${btn('swap '+d+' '+i,icon(ArrowLeftRight),'round','Swap meal')}${btn('remove '+d+' '+i,icon(X,16),'round','Remove meal')}</div>`)}
+ ${join(meals,(x,i)=>`<div class="row"><button data-do="planned ${d} ${i}" class="grow"><span class="tiny">${pic(R[x.id])}</span><span>${esc(R[x.id].title)}<small>${num(x.qty,2)} × ${R[x.id].slot}</small></span></button>${btn('swap '+d+' '+i,icon(ArrowLeftRight),'round','Swap meal')}${btn('remove '+d+' '+i,icon(X,16),'round','Remove meal')}</div>`)}
  <div class="spread total"><small>${num(t.n.kcal,0)} kcal · ${num(t.n.protein,0)} g protein</small><b>${money(t.cost)}</b></div>
  ${btn('day '+d,'Daily nutrition','soft full')}</section>`
  })}</div>`
 }
 const overrides=()=>get('cart:'+dates[0],{})
 const staples=()=>get('staples:always',{})
+const phoneCart=androidVersion>=4
 function myCart(){
- return basketLines({lines:weekly.lines,products:P,cart:dates.includes(feed()?.cartDate)?feed().cart:[],overrides:overrides(),always:staples(),checked})
+ return basketLines({lines:weekly.lines,products:P,cart:dates.includes(feed()?.cartWeek||feed()?.cartDate)?feed().cart:[],overrides:overrides(),always:staples(),checked})
 }
 function cartChange(changes){
  const y=D.scrollTop
@@ -310,14 +319,22 @@ async function jobState(){
  clearTimeout(jobTimer)
  const status=$('#job'),button=$('[data-do="sendCart"]')
  if(!status||!D.open)return
+ if(phoneCart){
+  const selected=myCart().some(x=>x.sku&&x.target>0)
+  button.disabled=!selected
+  if(selected&&!cartDraft(myCart()).length)button.textContent='Recheck AH basket'
+  return
+ }
  try{
   const {state,connected,summary}=await transferApi({action:'status'})
   if(!status.isConnected||!D.open)return
   const busy=['queued','sending'].includes(state)
-  status.textContent=!connected?'AH bridge disconnected':({queued:'Waiting for Mac…',sending:'Adding packs…',stopped:'Transfer stopped. Check your AH basket.',complete:'Last transfer · '+(summary?.added||0)+' packs added',expired:'Transfer expired. Check your AH basket.'})[state]||''
+  if(!connected){
+   status.innerHTML=androidVersion?'<a class="soft full" href="/native/update">Update for phone transfer</a>':btn('sync','Connect to Mac kitchen','soft full')
+  }else status.textContent=({queued:'Waiting for Mac…',sending:'Adding packs…',stopped:'Transfer stopped. Check your AH basket.',complete:'Last transfer · '+(summary?.added||0)+(summary?.added===1?' pack added':' packs added'),expired:'Transfer expired. Check your AH basket.'})[state]||''
   button.disabled=busy||!connected||!cartDraft(myCart()).length
   if(busy)jobTimer=setTimeout(jobState,5000)
- }catch{status.textContent='Connect to transfer'}
+ }catch{status.innerHTML=btn('retryTransfer','Retry connection','soft full')}
 }
 function reviewCart(){
  const lines=myCart(),draft=cartDraft(lines)
@@ -326,19 +343,44 @@ function reviewCart(){
  modal('Mise basket',`<div class="spread"><b>${date(dates[0])} – ${date(dates[6])}</b>${btn('cartReset','Reset','soft')}</div>
  ${join(offers,({from,to,saving})=>`<div class="spread line basketOffer"><span>${esc(short(P[from]))} → ${esc(short(P[to]))}<small>${amount(P[to],P[to].size)} · ${money(P[to].price)}</small></span>${btn('switchPack '+from+' '+to,'Save '+money(saving),'soft')}</div>`)}
  <div class="tools">${search('extraSearch','Add another product')}</div><div id="extraResults"></div>
- ${join(lines,x=>`<div class="row cartline"><input type="checkbox" aria-label="Include ${esc(x.name)}" data-cart="${x.id}" ${x.target?'checked':''}>
- <div class="grow"><b>${esc(short(P[x.id]))}</b><small>${amount(P[x.id],x.size)} · ${money(x.price)}${x.current?' · '+x.current+' at AH':''}${x.sku?'':' · No AH link'}</small>
+ ${join(lines,x=>`<div class="row cartline"><input type="checkbox" aria-label="Include ${esc(short(P[x.id]))}" data-cart="${x.id}" ${x.target?'checked':''}>
+ ${thumb(P[x.id])}<div class="grow"><b>${esc(short(P[x.id]))}</b><small>${amount(P[x.id],x.size)} · ${money(x.price)}${x.current?' · '+x.current+' at AH':''}${x.sku?'':' · No AH link'}</small>
  <label class="inline"><input type="checkbox" data-staple="${x.id}" ${staples()[x.id]?'checked':''}>Usually have</label></div>
- <div class="quantity"><input aria-label="Total packs of ${esc(x.name)}" type="number" min="0" max="99" data-total="${x.id}" value="${x.target}"><small>${x.sku?'+'+x.delta+' · '+money(x.extra):'Manual'}</small></div></div>`)}
- <div class="footer cartFoot"><small id="job" role="status"></small><button type="button" class="primary full" disabled data-do="sendCart">Add ${qty} packs to AH · ${money(total)}</button></div>`)
+ <div class="quantity"><input aria-label="Total packs of ${esc(short(P[x.id]))}" type="number" min="0" max="99" data-total="${x.id}" value="${x.target}"><small>${x.sku?'+'+x.delta+' · '+money(x.extra):'Manual'}</small></div></div>`)}
+ <div class="footer cartFoot"><small id="job" role="status"></small><button type="button" class="primary full" disabled data-do="sendCart">${phoneCart?'Review at AH':'Add to AH'} · ${qty} ${qty===1?'pack':'packs'} · ${money(total)}</button></div>`)
  jobState()
 }
+if(phoneCart)window.miseBasketResult=(verified,added)=>{
+ if(!window.miseBasket||!verified||typeof verified!=='object')return
+ const previous=feed()||{prices:{}}
+ const known=new Map(previous.cart?.map(x=>[x.sku,x]))
+ for(const p of Object.values(P)){
+  const id=sku(p)
+  if(id&&!known.has(id))known.set(id,{sku:id,name:p.name,url:p.url,image:p.image,price:p.price})
+ }
+ const cart=Object.entries(verified).filter(([id,q])=>known.has(id)&&Number.isInteger(q)&&q>0&&q<=99)
+  .map(([id,quantity])=>({...known.get(id),quantity}))
+ const snapshot={...previous,cart,cartDate:dateAt(),cartWeek:dates[0]}
+ delete window.miseBasket
+ if(validRecord({id:'feed:ah',value:snapshot}))save({'feed:ah':snapshot})
+ render()
+ if(D.open&&$('#job')){reviewCart();$('#job').textContent=added+(added===1?' pack added':' packs added')}
+}
 async function sendCart(b){
- const items=cartDraft(myCart())
+ const lines=myCart(),items=cartDraft(lines)
+ if(phoneCart){
+  const selected=lines.filter(x=>x.sku&&x.target>0)
+  if(!selected.length||selected.some(x=>x.target>99))return toast('Check the pack counts')
+  if(selected.length>100)return toast('Select up to 100 products')
+  if(new Set(selected.map(x=>x.sku)).size!==selected.length)return toast('Check duplicate AH products')
+  window.miseBasket=selected.map(({sku,url,target})=>({sku,url,target}))
+  location.href='/native/basket'
+  return
+ }
  if(!items.length||items.some(x=>x.target>99))return toast('Check the pack counts')
  if(!confirm('Add '+items.reduce((s,x)=>s+x.target-x.current,0)+' missing packs to your AH basket?'))return
  b.disabled=true
- try{await transferApi({action:'queue',confirmed:true,items});jobState()}
+ try{await transferApi({action:'queue',confirmed:true,items,week:dates[0]});jobState()}
  catch{toast('Could not start transfer');jobState()}
 }
 document.addEventListener('change',e=>{
@@ -365,10 +407,10 @@ function shop(){
  const lines=weekly.lines.sort((a,b)=>Number(!a.packs)-Number(!b.packs)||b.packs*b.p.price-a.packs*a.p.price)
  return `<div class="spread heading shopHead"><h1>Shopping list</h1>${weekBar()}${btn('shopMore','•••','round','Shopping actions')}</div>
  <div class="summary shopping">${metric('Packs',lines.reduce((s,l)=>s+l.packs,0))}${metric('Used',money(weekly.cost))}${metric('Buy',money(weekly.checkout))}${metric('Remaining',money(myCart().reduce((s,l)=>s+l.extra,0)))}</div>
- <div class="tools wraprow shopActions">${btn('reviewCart',icon(ShoppingBasket)+'Basket','primary')}${btn('compare','Pack options','soft')}${btn('carry','Carry over','soft')}</div>
- ${btn('basket','AH basket'+(feed()?' · '+esc(feed().cartDate):'')+icon(ChevronRight,16),'basketLink')}
+ <div class="tools wraprow shopActions">${btn('reviewCart',icon(ShoppingBasket)+'Send to AH','primary')}${btn('compare','Pack options','soft')}${btn('carry','Carry over','soft')}</div>
+ ${feed()?btn('basket','Last AH basket · '+esc(feed().cartDate)+icon(ChevronRight,16),'basketLink'):''}
  ${join(lines,l=>{const {p,q,packs,have,left}=l
- return `<div class="row shopline"><input type="checkbox" aria-label="Bought ${esc(p.name)}" data-mark="bought:${dates[0]}.${p.id}" data-packs="${packs}" ${checked(l)?'checked':''} ${!packs?'disabled':''}>
+ return `<div class="row shopline"><input type="checkbox" aria-label="Bought ${esc(short(p))}" data-mark="bought:${dates[0]}.${p.id}" data-packs="${packs}" ${checked(l)?'checked':''} ${!packs?'disabled':''}>
  ${thumb(p)}<button class="grow name" data-do="product ${p.id}">${esc(short(p))}<small>${amount(p,q)} needed · ${amount(p,left)} left${cartQty(p)?` · ${cartQty(p)} in basket`:''}</small></button>
  <label>At home (${p.unit})<input data-stock="${p.id}" type="number" max="10000000" min="0" step="any" value="${have}"></label>
  <div class="price"><b>${money(packs*p.price)}</b><small>${packs} × ${amount(p,p.size)}</small></div>${ah(p,'')}</div>`})||'<p>Add recipes to the plan first.</p>'}`
@@ -391,7 +433,7 @@ function diary(){
  return `${heading('Diary',weekBar(true))}<div class="split"><section>
  ${summary(t)}
  <div class="tools wraprow">${btn('lognew',icon(Plus)+'Log food','primary')}${btn('logall','Log plan','soft')}</div>
- ${join(list,(x,i)=>`<div class="row"><button class="grow name" data-do="logedit ${i}">${esc(x.title)}<small>${num(x.qty,2)} ${x.unit} · ${x.n.kcal==null?'—':num(x.n.kcal*x.qty,0)} kcal</small></button>${btn('unlog '+i,icon(X),'round','Remove entry')}</div>`)||'<p>No meals logged</p>'}
+ ${join(list,(x,i)=>`<div class="row"><button class="grow name" data-do="logedit ${i}">${esc(x.title)}<small>${num(x.qty,2)} ${x.unit==='portions'&&x.qty===1?'portion':x.unit} · ${x.n.kcal==null?'—':num(x.n.kcal*x.qty,0)} kcal</small></button>${btn('unlog '+i,icon(X),'round','Remove entry')}</div>`)||'<p>No meals logged</p>'}
  ${list.length?details(t):''}</section><section>
  <h2>Planned</h2>${summary(planned)}${details(planned)}
  <h3>Protein logged this week</h3><div class="bars">${join(days,(s,i)=>`<button data-do="day ${dates[i]}"><b>${num(s.n.protein,0)}</b><span style="height:${Math.round(100*(s.n.protein||0)/max)+3}px"></span>${date(dates[i],true).slice(0,3)}</button>`)}</div>
@@ -400,16 +442,41 @@ function diary(){
 function snapshot(x,food=false){
  const r=food?P[x.id]:R[x.id]
  const t=info(food?[[x.id,1]]:r.items)
- return {title:food?r.name:r.title,qty:x.qty,unit:food?r.unit:'portions',cost:t.cost,n:t.n,count:t.lines.length,partial:Object.fromEntries(Object.entries(t.missing).map(([k,v])=>[k,v.length]))}
+ return {title:food?short(r):r.title,qty:x.qty,unit:food?r.unit:'portions',cost:t.cost,n:t.n,count:t.lines.length,partial:Object.fromEntries(Object.entries(t.missing).map(([k,v])=>[k,v.length]))}
 }
-function chooseMeal(d,index='',id=''){
- const logging=!d, x=plan(d||day)[index]
- const choices=Object.values(R).sort((a,b)=>a.title.localeCompare(b.title))
- const option=(k,text)=>`<option value="${k}" ${k===(x?.id||id)?'selected':''}>${esc(text)}</option>`
- modal(logging?'Log food':date(d,true),`<form id="choose"><input type="hidden" name="d" value="${d}"><input type="hidden" name="index" value="${index}">
- <label>Recipe${logging?' or product':''}<select name="item" id="choice"><optgroup label="Recipes">${join(choices,r=>option(r.id,r.title))}</optgroup>${logging?`<optgroup label="Products">${join(Object.values(P),p=>option('p:'+p.id,p.name+' ('+amount(p,p.size)+')'))}</optgroup>`:''}</select></label>
- <label><span id="measure">Portions</span><input name="qty" type="number" step="0.01" min="0.01" max="10000" required value="${x?.qty||1}"></label>
- <button class="primary full">${logging?'Log for '+date(day):'Save meal'}</button></form>`)
+function beginPick(date,index){
+ const original=plan(date)[index]
+ picking={date,index,original,filters,scroll:scrollY}
+ filters={};filter=original?R[original.id].slot:'All';query=''
+ sort=preferences().order||'Default';page='Recipes'
+ render();scrollTo(0,0)
+}
+function endPick(){
+ const y=picking.scroll
+ go('Plan');scrollTo(0,y)
+}
+function quickMeal(id,qty){
+ const r=R[id],d=picking?.date||day
+ modal(picking?.original?'Swap meal':'Add to plan',`<form id="quick">
+ <input type="hidden" name="id" value="${id}">
+ <div class="row"><span class="tiny">${pic(r)}</span><b>${esc(r.title)}</b></div>
+ ${picking?`<h3>${date(d,true)}</h3>`:`<label class="spread">Day<input type="date" name="date" required value="${d}"></label>`}
+ <div class="spread"><b>Portions</b><div class="stepper">${btn('quickStep -1',icon(Minus),'round','Fewer portions')}<input name="qty" aria-label="Portions" type="number" step=".01" min=".01" max="100" required value="${qty}">${btn('quickStep 1',icon(Plus),'round','More portions')}</div></div>
+ <button class="primary full">${picking?.original?'Swap meal':'Add to plan'}</button></form>`)
+}
+function logResults(q=''){
+ const words=q.toLowerCase().trim().split(/\s+/)
+ const meals=Object.values(R).filter(r=>words.every(w=>r.title.toLowerCase().includes(w)))
+ const foods=Object.values(P).filter(p=>words.every(w=>matches(p,w)))
+ return (meals.length?`<h3>Recipes</h3>${join(meals,r=>btn('logDish '+r.id,`<span class="tiny">${pic(r)}</span>${esc(r.title)}`,'row full'))}`:'')+
+  (foods.length?`<h3>Products</h3>${join(foods,p=>btn('logProduct '+p.id,thumb(p)+esc(short(p)),'row full'))}`:'')||'<p>No results</p>'
+}
+function logFood(id,food=false,d=day,qty=food?100:1){
+ if(!id)return modal('Log food',`${search('logSearch','Find recipe or product')}<div id="logResults">${logResults()}</div>`)
+ const name=food?short(P[id]):R[id].title
+ modal(name,`<form id="choose"><input type="hidden" name="d" value="${d}"><input type="hidden" name="item" value="${food?'p:':''}${id}">
+ ${field(food?P[id].unit:'Portions','qty',qty,'type="number" step=".01" min=".01" max="10000" required')}
+ <button class="primary full">Log for ${date(d,true)}</button></form>`)
 }
 const opt=(val,label,selected)=>`<option value="${esc(val)}" ${val===selected?'selected':''}>${esc(label)}</option>`
 const field=(label,k,v,attr='')=>`<label>${label}<input name="${k}" value="${esc(v)}" ${attr}></label>`
@@ -430,10 +497,10 @@ function edit(r){
  inputs()
 }
 function inputs(){
- const sorted=Object.values(P).sort((a,b)=>a.name.localeCompare(b.name))
+ const sorted=Object.values(P).sort((a,b)=>short(a).localeCompare(short(b)))
  $('#ingredients').innerHTML=join(draft.items,([id,v],i)=>{
   const choices=sorted.filter(p=>(p.generic||p.id)===(P[id].generic||id))
-  const options=arr=>join(arr,p=>opt(p.id,p.name+retailer(p)+' · '+amount(p,p.size)+' · '+money(p.price),id))
+  const options=arr=>join(arr,p=>opt(p.id,short(p)+' · '+amount(p,p.size)+' · '+money(p.price),id))
   return `<div class="row ingredient"><select aria-label="Product ${i+1}" class="grow" data-pick="${i}"><optgroup label="Pack options">${options(choices)}</optgroup><optgroup label="Other products">${options(sorted.filter(p=>!choices.includes(p)))}</optgroup></select><input aria-label="Amount ${i+1}" data-amount="${i}" value="${v}" type="number" min=".01" max="100000" required step=".01">${P[id].unit}${btn('drop '+i,icon(X,16),'round','Remove ingredient')}</div>`
  })
  recalc()
@@ -442,7 +509,7 @@ function recalc(){
  const t=info(draft.items)
  $('#recalc').innerHTML=`<h3>${money(t.cost)} per portion</h3>${summary(t)}`
 }
-const market=marketBrowser({esc,btn,link,opt,money,num,search,plus:icon(Plus),check:icon(Check)})
+const market=marketBrowser({esc,btn,link,opt,money,num,search,thumb,sourceLink,check:icon(Check,15)})
 function catalog(){
  const local=btn('scan',icon(ScanBarcode),'soft','Scan barcode')+btn('lookup','Search AH','soft')
  return `${heading('Products',btn('newproduct',icon(Plus)+'New product','primary'))}
@@ -458,10 +525,25 @@ function productRows(){
  if(market.id)return market.results(query,P)
  return join(Object.values(P).filter(p=>matches(p,query)),p=>`<div class="row prod">${thumb(p)}<button class="grow name" data-do="product ${p.id}">${esc(short(p))}<small>${amount(p,p.size)}${p.source==='Estimate'?' · Estimate':''}</small></button><strong>${money(p.price)}</strong>${ah(p,'')}</div>`)||'<p>No matching products</p>'
 }
+const credit=p=>p.image?.startsWith('https://images.openfoodfacts.org/')?`<small>Photo © ${sourceLink(p)} contributors · ${link('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0')}</small>`:''
+function listing(i){
+ const p=market.find(i,P)
+ if(p.id)return inspect(p.id)
+ const size=p.size?amount(p,p.size):p.label
+ const price=p.price==null?'':money(p.price)
+ const perUnit=p.price!=null&&p.size?money(p.price*1000/p.size)+(p.unit==='g'?' / kg':' / l'):''
+ const nutrients=Object.entries(macros).filter(([k])=>p.n[k]!=null)
+ modal(productName(p),`<div class="packDetail row">${thumb(p)}
+ <div class="grow"><h2>${esc([price,size].filter(Boolean).join(' · '))}</h2><small>${perUnit}</small>${sourceLink(p)}</div></div>
+ <div class="spread line">${esc(storeLabel(p.retailer))}<small>${esc(p.observed)}${p.discount?' · Offer':''}</small></div>
+ ${productName(p)!==p.name?`<small>${esc(p.name)}</small>`:''}${credit(p)}${p.barcode?`<div class="spread line">Barcode<small>${esc(p.barcode)}</small></div>`:''}
+ ${nutrients.length?`<h3>Per 100 ${p.size?p.unit:'g or ml'}</h3>${join(nutrients,([k,[name,unit]])=>`<div class="spread line">${name}<b>${num(p.n[k],3)} ${unit}</b></div>`)}`:''}
+ <div class="footer">${btn('saveListing '+i,icon(Plus)+'Add to my products','primary full')}</div>`)
+}
 function inspect(id,inside=false){
  const p=P[id], m=micro.foods[p.generic??id]
- modal(p.name,`<div class="row">${thumb(p)}<b class="grow">${money(p.price)} / ${amount(p,p.size)}</b>${ah(p)}</div>
- <p>${esc(p.source==='AH label'?'Albert Heijn':p.source)} · ${esc(p.observed||p.date)}${p.discount?' · Offer':''}${p.barcode?' · '+esc(p.barcode):''}</p><div class="tools">${inside?btn('back',icon(ChevronLeft)+'Recipe','soft'):''}${btn('change '+id,icon(Pencil)+'Edit','primary')}${btn('variant '+id,'New pack','soft')}</div>
+ modal(short(p),`<div class="row packDetail">${thumb(p)}<b class="grow">${money(p.price)} / ${amount(p,p.size)}</b>${ah(p)}</div>
+ ${p.retailer&&p.name!==productName(p)?`<small>${esc(p.name)}</small>`:''}${credit(p)}<p>${esc(p.source==='AH label'?'Albert Heijn':p.source)} · ${esc(p.observed||p.date)}${p.discount?' · Offer':''}${p.barcode?' · '+esc(p.barcode):''}</p><div class="tools">${inside?btn('back',icon(ChevronLeft)+'Recipe','soft'):''}${btn('change '+id,icon(Pencil)+'Edit','primary')}${btn('variant '+id,'New pack','soft')}</div>
  <h3>Per 100 ${p.unit}</h3>${m?`<p>Generic match · ${esc(m.match)}</p>`:''}${details(info([[id,100]]),true)}`)
 }
 let editingProduct,fromEditor=false
@@ -476,7 +558,7 @@ function productForm(p){
  ${field('Name','name',p.name,'required maxlength="150"')}
  <div class="pair">${field('Usable pack size','size',p.size,'required type="number" min=".01" step=".01"')}<label>Unit<select name="unit" ${exists?'disabled':''}>${opt('g','g',p.unit)}${opt('ml','ml',p.unit)}</select></label></div>
  ${field('Price per pack (€)','price',p.price,'required type="number" min="0" step=".01"')}
- <label>Generic nutrient match<select name="generic">${opt('','None',null)}${join(foods.filter(f=>micro.foods[f.id]),f=>opt(f.id,f.name,p.generic??p.id))}</select></label>
+ <label>Generic nutrient match<select name="generic">${opt('','None',null)}${join(foods.filter(f=>micro.foods[f.id]),f=>opt(f.id,short(f),p.generic??p.id))}</select></label>
  ${p.retailer?btn('estimate','Estimate missing macros','soft'):''}
  <h3>Per 100 g or ml</h3><div class="pair">${join(Object.entries(macros),([k,[l,u]])=>field(l+' ('+u+')',k,p.n?.[k],'type="number" min="0" step="any" '+(['kcal','protein','fat','carbs'].includes(k)?'required':'')))}</div>
  <details><summary>Other nutrients</summary><div class="pair">${join(Object.entries(micro.fields),([k,[l,u]])=>field(l+' ('+u+')',k,p.n?.[k],'type="number" min="0" step="any"'))}</div></details>
@@ -507,7 +589,7 @@ async function lookup(q,inForm=false){
   if(!res.ok)throw Error()
   const x=await res.json()
   if(inForm&&prev!==D.querySelector('form'))return
-  if(x.hits&&$('#hits'))$('#hits').innerHTML=join(x.hits,h=>btn('load '+h.url,esc(h.name),'line full'))
+  if(x.hits&&$('#hits'))$('#hits').innerHTML=join(x.hits,h=>btn('load '+h.url,esc(short(h)),'line full'))
   else if(x.name&&itemPath(x.url))productForm({...x,id:existing?.id||uid(),unit:existing?.unit||x.unit})
  }catch{
   if(inForm){$('#paste').parentElement.open=true;return toast('AH unavailable. Paste the product text below.')}
@@ -530,7 +612,7 @@ function exportData(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='mise-'+dateAt()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 
-function go(p){$('#toast').textContent='';page=p;query='';filter='All';sort=preferences().order||'Default';D.close();render();scrollTo(0,0)}
+function go(p){if(picking){filters=picking.filters;picking=null}$('#toast').textContent='';page=p;query='';filter='All';sort=preferences().order||'Default';D.close();render();scrollTo(0,0)}
 const copyText=async text=>{try{await navigator.clipboard.writeText(text);toast('Copied')}catch{toast('Allow clipboard access')}}
 let photoBusy=false,editorForm
 function saveEditor(){
@@ -566,6 +648,7 @@ document.addEventListener('click',async e=>{
  case 'cartReset':if(confirm('Reset basket to this week’s plan?'))cartChange({['cart:'+dates[0]]:{}});break
  case 'extra':cartChange({['cart:'+dates[0]]:{...overrides(),[v]:Math.min(99,1+(myCart().find(l=>l.id===v)?.target||0))}});break
  case 'switchPack':cartChange({['cart:'+dates[0]]:{...overrides(),[v]:0,[i]:Math.ceil(weekly.lines.find(l=>l.p.id===v).q/P[i].size)}});break
+ case 'retryTransfer':jobState();break
  case 'sendCart':sendCart(b);break
  case 'basket':basket();break
  case 'compare':compare();break
@@ -612,9 +695,20 @@ document.addEventListener('click',async e=>{
  case 'resetFilters':filters={};query='';filter='All';render();break
  case 'rate':save({['rating:'+v]:+i});D.querySelector('.stars').outerHTML=stars(v);render();break
  case 'heart':save({['heart:'+v]:!get('heart:'+v)});if(filter==='Saved')render();else b.classList.toggle('liked');break
- case 'recipe':recipe(v);break
+ case 'planned':{
+  const x=plan(v)[i]
+  planRow={d:v,index:i,...x}
+  recipe(x.id,x.qty);break
+ }
+ case 'recipe':planRow=null;recipe(v);break
  case 'more':case 'less':portionChange(Math.max(.25,portions+(a==='more'?1:-1)));break
  case 'resetsteps':save(Object.fromEntries(r.steps.map((_,j)=>['step:'+selected+'.'+j,false])));D.querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false);break
+ case 'updateRow':{
+  const {d,index,id,qty}=planRow,items=[...plan(d)]
+  if(items[index]?.id!==id||items[index]?.qty!==qty)return toast('Meal changed. Open it again.')
+  items[index]={id,qty:portions}
+  done({['plan:'+d]:items},'Plan updated');break
+ }
  case 'schedule':schedule(v,i==='use');break
  case 'zero':D.querySelectorAll('input[type=number]').forEach(x=>x.value=0);$('#chosen').textContent='0 portions';break
  case 'new':edit({id:uid(),title:'',minutes:20,slot:'Lunch',items:[['chicken',165]],steps:[],keep:''});break
@@ -630,7 +724,8 @@ document.addEventListener('click',async e=>{
  case 'newproduct':fromEditor=!!$('#recipeForm');if(fromEditor)saveEditor();productForm({id:uid(),name:page==='Products'&&!itemPath(query)?query:'',url:itemPath(query)?query:''});break
  case 'marketMore':market.more();refreshMarket(true);break
  case 'retryStore':await market.load(market.id,refreshMarket);break
- case 'listing':{
+ case 'listing':listing(+v);break
+ case 'saveListing':{
   const p=market.find(+v,P)
   if(p.id)inspect(p.id)
   else productForm({...p,id:uid()})
@@ -649,15 +744,25 @@ document.addEventListener('click',async e=>{
  case 'load':await lookup(v);break
  case 'import':await lookup($('#productForm').elements.url.value,true);break
  case 'parse':pasteLabel();break
- case 'add':case 'swap':chooseMeal(v,i);break
+ case 'add':case 'swap':beginPick(v,i);break
+ case 'cancelPick':endPick();break
+ case 'quick':quickMeal(v,picking?.original?.qty??1);break
+ case 'pickDetail':quickMeal(v,portions);break
+ case 'quickStep':{
+  const input=$('#quick [name=qty]')
+  input.value=Math.min(100,Math.max(.25,Math.round((+input.value+Number(v))*100)/100))
+  break
+ }
  case 'remove':done({['plan:'+v]:plan(v).filter((_,j)=>j!==+i)},'Meal removed');break
  case 'repeat':replaceWeek(j=>plan(dateAt(dates[j],-7)));break
  case 'starter':replaceWeek(starter);break
  case 'budget':replaceWeek(budget);break
  case 'day':day=v;go('Diary');break
  case 'logall':if(!plan(day).length)return toast('No planned meals');if(!log(day).length||confirm('Add all planned meals to the existing log?'))done({['log:'+day]:[...log(day),...plan(day).map(x=>snapshot(x))]},'Logged');break
- case 'lognew':chooseMeal('');break
- case 'logrecipe':chooseMeal('','',selected);break
+ case 'lognew':logFood();break
+ case 'logDish':logFood(v);break
+ case 'logProduct':logFood(v,true);break
+ case 'logrecipe':logFood(selected,false,planRow?.d||picking?.date||day,planRow||picking?portions:1);break
  case 'unlog':done({['log:'+day]:log(day).filter((_,j)=>j!==+v)},'Entry removed');break
  case 'logedit':{const x=log(day)[v];editIndex=+v;modal(x.title,`<form id="logedit">${field(x.unit,'qty',x.qty,'type="number" step=".01" min=".01" required')}<button class="primary full">Update</button></form>`);break}
  case 'copyshop':D.close();await copyText(myCart().filter(l=>l.delta).map(l=>l.delta+' × '+short(P[l.id])+' ('+amount(l,l.size)+') '+(l.url||productLink(P[l.id]))).join('\n'));break
@@ -672,9 +777,13 @@ document.addEventListener('click',async e=>{
 D.addEventListener('close',()=>{if(fromEditor&&!D.open)restoreEditor()})
 document.addEventListener('input',e=>{
  const x=e.target
+ if(x.id==='logSearch')$('#logResults').innerHTML=logResults(x.value)
  if(x.id==='search'){market.reset();query=x.value;$('#results').innerHTML=page==='Recipes'?cards():productRows();if($('#hits'))$('#hits').innerHTML=''}
  if(x.dataset.amount!=null){draft.items[+x.dataset.amount][1]=+x.value;recalc()}
- if(x.form?.getAttribute('id')==='schedule')$('#chosen').textContent=num([...D.querySelectorAll('input[type=number]')].reduce((s,z)=>s+Number(z.value),0),2)+' portions'
+ if(x.form?.getAttribute('id')==='schedule'){
+  const total=[...D.querySelectorAll('input[type=number]')].reduce((s,z)=>s+Number(z.value),0)
+  $('#chosen').textContent=num(total,2)+(total===1?' portion':' portions')
+ }
 })
 document.addEventListener('change',async e=>{
  const x=e.target
@@ -683,10 +792,6 @@ document.addEventListener('change',async e=>{
  if(x.id==='marketOrder'){market.sort(x.value);refreshMarket(true)}
  if(x.id==='sort'){sort=x.value;$('#activeSort').textContent=sort==='Default'?'':sort;$('#results').innerHTML=cards()}
  if(x.id==='qty'&&x.validity.valid)portionChange(+x.value)
- if(x.id==='choice'){
-  const p=P[x.value.split(':')[1]]
-  $('#measure').textContent=p?p.unit:'Portions';x.form.elements.qty.value=p?100:1
- }
  if(x.dataset.pick!=null){draft.items[+x.dataset.pick][0]=x.value;inputs()}
  if(x.dataset.mark){save({[x.dataset.mark]:x.dataset.packs!=null?(x.checked?+x.dataset.packs:0):x.checked});if(page==='Shop'&&!D.open)render()}
  if(x.dataset.stock){if(!x.validity.valid)return x.reportValidity();done({['pantry:'+dates[0]]:{...get('pantry:'+dates[0],{}),[x.dataset.stock]:Number(x.value)}},'')}
@@ -733,13 +838,28 @@ document.addEventListener('submit',e=>{
   }
   done(changes,'Plan updated');break
  }
+ case 'quick':{
+  const d=picking?.date||f.date,items=[...plan(d)],item={id:f.id,qty:+f.qty}
+  if(!R[f.id])return toast('Recipe unavailable')
+  if(picking?.original){
+   const current=items[picking.index]
+   if(current?.id!==picking.original.id||current?.qty!==picking.original.qty){
+    endPick();return toast('Meal changed. Select it again.')
+   }
+   items[picking.index]=item
+  }else{
+   const existing=items.find(x=>x.id===item.id)
+   if(existing&&existing.qty+item.qty<=100)items[items.indexOf(existing)]={...item,qty:Math.round((existing.qty+item.qty)*100)/100}
+   else items.push(item)
+  }
+  save({['plan:'+d]:items})
+  if(picking)endPick()
+  else{day=d;D.close();render()}
+  toast('Plan updated · '+date(d,true));break
+ }
  case 'choose':{
   const food=f.item.startsWith('p:'),item={id:food?f.item.slice(2):f.item,qty:+f.qty}
-  if(f.d){
-   const a=[...plan(f.d)]
-   if(f.index==='')a.push(item);else a[+f.index]=item
-   done({['plan:'+f.d]:a})
-  }else done({['log:'+day]:[...log(day),snapshot(item,food)]},'Logged for '+date(day))
+  done({['log:'+f.d]:[...log(f.d),snapshot(item,food)]},'Logged for '+date(f.d,true))
   break
  }
  case 'logedit':done({['log:'+day]:log(day).map((x,i)=>i===editIndex?{...x,qty:+f.qty}:x)});break
@@ -751,7 +871,7 @@ document.addEventListener('submit',e=>{
   if(!validRecord({id:'recipe:'+r.id,value:r}))return toast('Check the recipe values')
   const changes={['recipe:'+r.id]:r}
   r.steps.forEach((s,i)=>changes['step:'+r.id+'.'+i]=false)
-  save(changes);render();recipe(r.id,1);toast('Recipe saved');break
+  save(changes);render();planRow=null;recipe(r.id,1);toast('Recipe saved');break
  }
  case 'productForm':{
   if(f.url&&!itemPath(f.url))return toast('Use a www.ah.nl product link')
@@ -759,6 +879,7 @@ document.addEventListener('submit',e=>{
   const n={}
   for(const k of [...Object.keys(macros),...Object.keys(micro.fields)])if(f[k]!=='')n[k]=+f[k]
   const p={...editingProduct,name:f.name.trim(),price:+f.price,size:+f.size,unit:f.unit||editingProduct.unit,n,url:f.url,generic:f.generic,source:'Custom',date:dateAt()}
+  if(p.name!==editingProduct.name)delete p.english
   if(editingProduct.retailer){
    if(p.url!==editingProduct.url)return toast('Use New pack to change the product link')
    p.source=editingProduct.source
@@ -774,7 +895,7 @@ document.addEventListener('submit',e=>{
  }
 })
 document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)e.target.hidden=true},true)
-addEventListener('kitchen',e=>{state();if(e.detail){if($('#job')&&D.open){data();reviewCart()}if(sort==='Default')sort=preferences().order||'Default';render()}})
+addEventListener('kitchen',e=>{state();if(e.detail){if($('#job')&&D.open){const y=D.scrollTop;data();reviewCart();D.scrollTop=y}if(sort==='Default')sort=preferences().order||'Default';render()}})
 
 let session, tick, wake
 const activeSession=()=>get('cook:'+dates[0])
@@ -800,7 +921,7 @@ function cookScreen(){
  modal(ready?'Ready to pack':'Cooking',`${shared}<div id="board">${join(rows,({id,q,steps,step,current:c,timer,active,busy})=>{
   const r=session.recipes[id]
   return `<section class="station ${active?'active':''}"><div class="row"><span class="tiny">${pic(R[id]||{})}</span><div class="grow"><b>${esc(r.title)}</b><small>${num(q,2)} portions</small></div><b>${c?c.station:icon(Check)}</b></div>
-  <details><summary>Ingredients</summary>${join(r.items,([key,n])=>`<div class="spread line">${esc(P[key]?.name||key)}<b>${num(n*q,2)} ${P[key]?.unit||'g'}</b></div>`)}</details>
+  <details><summary>Ingredients</summary>${join(r.items,([key,n])=>`<div class="spread line">${esc(P[key]?short(P[key]):key)}<b>${num(n*q,2)} ${P[key]?.unit||'g'}</b></div>`)}</details>
   <progress max="${steps.length}" value="${step}"></progress>
   <div class="instruction">${esc(c?.text||r.keep)}</div>
   <div class="tools wraprow">${step?btn('previousStep '+id,icon(ChevronLeft),'round','Previous step'):''}
@@ -829,7 +950,7 @@ function suggest(){
  generated=null
  const pref=get('prefs:generator',{})
  function prefs(k,title){
-  return `<details><summary>${title}</summary><div class="choices">${join(Object.values(P).filter(p=>!p.generic||p.generic===p.id).sort((a,b)=>a.name.localeCompare(b.name)),p=>`<label><input type="checkbox" name="${k}" value="${p.id}" ${pref[k]?.includes(p.id)?'checked':''}>${esc(short(p))}</label>`)}</div></details>`
+  return `<details><summary>${title}</summary><div class="choices">${join(Object.values(P).filter(p=>!p.generic||p.generic===p.id).sort((a,b)=>short(a).localeCompare(short(b))),p=>`<label><input type="checkbox" name="${k}" value="${p.id}" ${pref[k]?.includes(p.id)?'checked':''}>${esc(short(p))}</label>`)}</div></details>`
  }
  modal('Build a week',`<form id="auto"><div class="pair">${field('Budget (€)','budget',pref.budget??100,'type="number" min="1" max="10000" step=".01" required')}${field('Max minutes per recipe','minutes',pref.maxMinutes??60,'type="number" min="1" max="1440" required')}</div>${prefs('preferred','Prefer')}${prefs('excluded','Avoid')}
  <button class="primary full">Generate</button></form><div id="proposal"></div>`)
@@ -921,7 +1042,7 @@ function basket(){
  ${join(cart,x=>{
   const p=Object.values(P).find(p=>sku(p)===x.sku)
   const needed=weekly.lines.find(l=>l.p.id===p?.id)?.packs||0
-  return `<div class="row">${thumb(x)}<button class="grow name" data-do="${p?'product '+p.id:'addCart '+x.sku}">${esc(short(x))}<small>${x.quantity} × ${x.price==null?'—':money(x.price)}${needed?' · '+needed+' planned':''}</small></button>${p?icon(ChevronRight):btn('addCart '+x.sku,icon(Plus),'round','Add product')}</div>`
+  return `<div class="row">${thumb(x)}<button class="grow name" data-do="${p?'product '+p.id:'addCart '+x.sku}">${esc(short(p||x))}<small>${x.quantity} × ${x.price==null?'—':money(x.price)}${needed?' · '+needed+' planned':''}</small></button>${p?icon(ChevronRight):btn('addCart '+x.sku,icon(Plus),'round','Add product')}</div>`
  })||'<p>No basket synced on this device.</p>'}`)
 }
 function carry(){
@@ -934,12 +1055,12 @@ function compare(){
  for(const l of lines){
   const k=l.p.generic||l.p.id
   if(!['chicken','broccoli','rice','edamame'].includes(k)||!l.packs)continue
-  const available=Object.values(P).filter(p=>(p.generic||p.id)===k&&p.unit===l.p.unit&&(!lines.some(z=>z.p.id===p.id)||p.id===l.p.id))
+  const available=Object.values(P).filter(p=>!wholeThighs(p)&&(p.generic||p.id)===k&&p.unit===l.p.unit&&(!lines.some(z=>z.p.id===p.id)||p.id===l.p.id))
   const options=cheapest(available,l.q-l.have)
   if(options&&options.cost<Math.round(l.packs*l.p.price*100)/100)offers.push({l,...options})
  }
  modal('Pack options',join(offers,({l,cost,picks})=>`<h3>${esc(short(l.p))}</h3>
- <div class="spread line">${l.packs} × ${amount(l.p,l.p.size)}<s>${money(l.packs*l.p.price)}</s></div>${join(picks,([p,n])=>`<div class="row"><div class="grow">${n} × ${amount(p,p.size)}<small>${esc(p.name)}</small></div>${money(n*p.price)} ${ah(p,'')}</div>`)}
+ <div class="spread line">${l.packs} × ${amount(l.p,l.p.size)}<s>${money(l.packs*l.p.price)}</s></div>${join(picks,([p,n])=>`<div class="row"><div class="grow">${n} × ${amount(p,p.size)}<small>${esc(short(p))}</small></div>${money(n*p.price)} ${ah(p,'')}</div>`)}
  <div class="spread total">${money(cost)}<b>Save ${money(l.packs*l.p.price-cost)}</b></div>`)||'<p>No cheaper pack combination found.</p>')
 }
 
@@ -961,7 +1082,7 @@ function batches(){
 }
 function photoPrompt(){
  const f=$('#recipeForm').elements
- const items=draft.items.map(([id])=>P[id].name).join(', ')
+ const items=draft.items.map(([id])=>short(P[id])).join(', ')
  return ('Create a realistic square food photograph of '+f.title.value+'. Show only these ingredients as prepared: '+items+'. '+f.steps.value+' Center the dish in a ceramic bowl or plate, natural window light, slight overhead angle, neutral stone counter, no packaging, no lettering.')
 }
 function readClipboardHTML(event){

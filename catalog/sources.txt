@@ -5,6 +5,9 @@ Checkjebon © 2022 supermarkt, MIT
 https://github.com/supermarkt/checkjebon
 Dutch Lidl listings link to Boodschaapje.
 
+Front photographs © Open Food Facts contributors, CC BY-SA 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+
 Products, nutrition and observed prices
 © Open Food Facts and Open Prices contributors, ODbL 1.0
 https://world.openfoodfacts.org/

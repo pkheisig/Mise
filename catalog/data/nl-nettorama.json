@@ -1,15 +1,15 @@
 [
-["Bio+ Pindakaas met stukjes pinda",350.0,null,"","8718026421106","",[646.0,20.6,13.6,55.0,6.9,8.9,15.2,0.8],"350 g"],
-["De Molkerij Magere yoghurt",1000.0,null,"","8718166020245","",[32.0,3.6,3.6,0.1,0.0,3.6,0.0,0.11],"1000 gram"],
-["First Choice Regular cola",-1500.0,null,"","8710624345693","",[43.0,0.0,10.7,0.0,null,10.7,0.0,0.01],"1,5 liter"],
-["g'woon Oriëntaalse stijl borrelnoten",300.0,null,"","8710624270698","",[512.0,13.6,42.4,30.5,4.7,9.0,4.1,2.1],"300 g"],
-["Gwoon Omega 3 bewust",500.0,null,"","8710624240356","",[350.0,0.0,2.0,38.0,0.0,0.0,10.0,0.1],"500 gram"],
-["Gwoon slagroom ijs",500.0,null,"","8710624254698","",[237.0,2.5,22.6,9.8,0.1,19.9,4.4,0.17],"500g"],
-["Gwoon Tuinerwten extra fijn los ingevroren",450.0,null,"","8710624271909","",[69.0,4.0,11.0,0.0,4.3,1.0,0.0,0.02],"450 gram"],
-["Gwoon Vloeibaar bakken en braden",-500.0,null,"","8718204005456","",[271.0,9.2,46.7,4.6,null,5.0,1.1,0.983],"500 ml"],
-["Melkunie Chocoladevla",-1000.0,null,"","8718166032361","",[98.0,2.6,14.0,3.1,0.0,10.0,2.0,0.15],"1liter"],
-["Orient Plaza Bami Goreng",1000.0,null,"","8716584550986","",[153.0,5.3,20.0,5.5,1.1,2.0,0.8,1.1],"1000 g"],
-["perfekt bakkersspeculaas",400.0,null,"","8710624235734","",[477.0,5.3,66.5,20.5,2.8,28.7,10.9,1.12],"400 g"],
-["Sum & Sam Seroendeng",150.0,null,"","8710624198565","",[642.0,10.2,30.2,50.7,12.1,21.9,38.5,1.17],"150 g"],
-["Vis Marine Tonijnmoot in Olijfolie",160.0,null,"","8710624318048","",[196.0,21.0,0.2,12.3,null,0.2,2.3,0.84],"160g"]
+["Bio+ Pindakaas met stukjes pinda",350.0,null,"","8718026421106","",[646.0,20.6,13.6,55.0,6.9,8.9,15.2,0.8],"350 g",false,"nl.14","Pindakaas"],
+["De Molkerij Magere yoghurt",1000.0,null,"","8718166020245","",[32.0,3.6,3.6,0.1,0.0,3.6,0.0,0.11],"1000 gram",false,"en.4","Magere yoghurt"],
+["First Choice Regular cola",-1500.0,null,"","8710624345693","",[43.0,0.0,10.7,0.0,null,10.7,0.0,0.01],"1,5 liter",false,"nl.19"],
+["g'woon Oriëntaalse stijl borrelnoten",300.0,null,"","8710624270698","",[512.0,13.6,42.4,30.5,4.7,9.0,4.1,2.1],"300 g",false,"nl.19","Oriëntaalse stijl borrelnoten"],
+["Gwoon Omega 3 bewust",500.0,null,"","8710624240356","",[350.0,0.0,2.0,38.0,0.0,0.0,10.0,0.1],"500 gram",false,"nl.6"],
+["Gwoon slagroom ijs",500.0,null,"","8710624254698","",[237.0,2.5,22.6,9.8,0.1,19.9,4.4,0.17],"500g",false,"nl.7"],
+["Gwoon Tuinerwten extra fijn los ingevroren",450.0,null,"","8710624271909","",[69.0,4.0,11.0,0.0,4.3,1.0,0.0,0.02],"450 gram",false,"nl.16"],
+["Gwoon Vloeibaar bakken en braden",-500.0,null,"","8718204005456","",[271.0,9.2,46.7,4.6,null,5.0,1.1,0.983],"500 ml",false,"nl.20","Sesambollen Wit 6 ST"],
+["Melkunie Chocoladevla",-1000.0,null,"","8718166032361","",[98.0,2.6,14.0,3.1,0.0,10.0,2.0,0.15],"1liter",false,"nl.3"],
+["Orient Plaza Bami Goreng",1000.0,null,"","8716584550986","",[153.0,5.3,20.0,5.5,1.1,2.0,0.8,1.1],"1000 g",false,"de.23"],
+["perfekt bakkersspeculaas",400.0,null,"","8710624235734","",[477.0,5.3,66.5,20.5,2.8,28.7,10.9,1.12],"400 g",false,"nl.4"],
+["Sum & Sam Seroendeng",150.0,null,"","8710624198565","",[642.0,10.2,30.2,50.7,12.1,21.9,38.5,1.17],"150 g",false,"nl.19"],
+["Vis Marine Tonijnmoot in Olijfolie",160.0,null,"","8710624318048","",[196.0,21.0,0.2,12.3,null,0.2,2.3,0.84],"160g",false,"nl.19"]
 ]

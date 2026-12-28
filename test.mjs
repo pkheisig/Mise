@@ -24,10 +24,10 @@ test('unique, complete ingredients, photos and SKU links',()=>{
 })
 test('pack pooling, leftovers, stock, price and nutrition',()=>{
  const t=totals([['chicken',330],['chicken',440]],P,m)
- assert.equal(t.checkout,8.85);assert.equal(t.lines[0].packs,1)
- assert.equal(t.lines[0].left,0);assert.equal(t.n.protein,146.3)
+ assert.equal(t.checkout,14.97);assert.equal(t.lines[0].packs,3)
+ assert.equal(t.lines[0].left,280);assert.equal(t.n.protein,154)
  const u=totals([['chicken',800]],P,m,{chicken:50})
- assert.equal(u.checkout,8.85);assert.equal(u.lines[0].left,20)
+ assert.equal(u.checkout,14.97);assert.equal(u.lines[0].left,300)
  assert.equal(totals([['chicken',1]],P,m,{chicken:100}).checkout,0)
 })
 test('missing micronutrients stay unknown',()=>{
@@ -39,7 +39,7 @@ test('weekly menu estimates and budget',()=>{
  const t=totals(combine(meals,R),P,m)
  console.log(fn.name,t.cost,t.checkout,t.n.kcal/7,t.n.protein/7)
  assert(t.n.protein>=1050);assert(t.n.kcal/7>2800&&t.n.kcal/7<3200)
- assert.equal(t.lines.find(l=>l.p.id==='chicken').packs,3)
+ assert.equal(t.lines.find(l=>l.p.id==='chicken').packs,fn===budget?6:7)
  if(fn===budget)assert(t.checkout<=100)
  }
 })

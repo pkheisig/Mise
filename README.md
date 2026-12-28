@@ -2,9 +2,11 @@
 
 Installable personal meal planner at https://mise-kitchen.pkheisig.workers.dev/
 
-Open the app and use Synced to pair devices. Save a private link before clearing browser storage. Each new browser starts with a random kitchen key. The QR code and link grant full access to the matching kitchen. No email account, key recovery service or end-to-end encryption is provided. Default recipes and product references are public. Personal changes and diary entries sync to a separate SQLite Durable Object per private key. The client stores a copy in IndexedDB and reconnects when the tab is visible or comes online. Simultaneous changes to a record can be reviewed from the sync menu. Exported JSON contains personal data and excludes the private link.
+Open the app and use Settings → Sync devices to pair devices. Save a private link before clearing browser storage. Each new browser starts with a random kitchen key. The QR code and link grant full access to the matching kitchen. No email account, key recovery service or end-to-end encryption is provided. Default recipes and product references are public. Personal changes and diary entries sync to a separate SQLite Durable Object per private key. The client stores a copy in IndexedDB and reconnects when the tab is visible or comes online. Simultaneous changes to a record can be reviewed from the sync menu. Exported JSON contains personal data and excludes the private link.
 
 ## Kitchen
+
+Use + on a recipe card to choose a day and portions. Add or swap from Plan to browse the same photos, filters and ranking for a particular day. A planned meal opens with its own portions and logs to that day. Sync is under Settings.
 
 Recipes scale from one portion. Nutrition uses ingredient weights before cooking, ready-to-eat udon and drained canned foods. The shopping list pools the selected week by product, subtracts the manually entered stock, then rounds up. New stock edits apply to that week. Carry over previews leftover amounts for the following week. You can edit these before confirming. Checking a purchase only changes the amount remaining. Diary entries preserve nutrition when recipes are later edited.
 
@@ -13,6 +15,8 @@ The initial week uses the six cookbook recipes. Plan also includes a budget week
 ## Supermarkets
 
 In Products, switch from My products to a retailer in the Netherlands or Germany. Search by name, brand or barcode and keep the query when switching stores. Sort by pack or unit price. Complete packs have a price, weight or volume, calories, protein, carbs and fat. Dates show when a price was recorded or a source snapshot was published. The catalogs are partial and do not show live stock.
+
+Filter by With photo to see known images. The app caches photos by URL across releases. Browser storage eviction or clearing app data can remove them. Saved kitchen staples use English names. Retailer data uses available English titles and a food glossary, with original labels searchable. Some listings only have a local-language label.
 
 Open a result, verify the quantity and price, then save it for use in recipes and shopping. When nutrition is missing, enter the label values or choose a generic match and use Estimate missing macros. Only products with a valid Albert Heijn link can be sent to the AH basket. Other purchases stay on the shopping list.
 
@@ -65,13 +69,15 @@ npm test includes sync, planner, barcode, cooking and basket parser tests. npm r
 
 ## Finding meals
 
-The library has 108 illustrated meals. Recipe search matches all words across the dish and its ingredients. Include selects every requested ingredient, including alternate pack sizes. Avoid removes dishes containing those ingredients. Start with Filters or use the sort button for each tracked nutrient, price, protein per euro, rating, time or the balance score. Complete nutrient values sort before partial values. A dash means unknown. The score is a kitchen preference, not clinical advice. Open Balance score for the formula. Per-portion and batch values are under Vitamins, minerals & macros. The original source matches are available in Sources. Unmatched ingredients remain distinct from zeros.
+The library has 116 illustrated meals. Recipe search matches all words across the dish and its ingredients. Include selects every requested ingredient, including alternate pack sizes. Avoid removes dishes containing those ingredients. Start with Filters or use the sort button for each tracked nutrient, price, protein per euro, rating, time or the balance score. Complete nutrient values sort before partial values. A dash means unknown. The score is a kitchen preference, not clinical advice. Open Balance score for the formula. Per-portion and batch values are under Vitamins, minerals & macros. The original source matches are available in Sources. Unmatched ingredients remain distinct from zeros.
 
 Settings stores theme on the device. Planner preferences, grid or list layout, default order, pack suggestions and recipe ratings sync with the kitchen. Use the stars on a recipe to rate it. Weekly generation considers favourites and ratings as well as time, food preferences, price and nutrition.
 
 ## Basket
 
-Shop → Basket pools whole packs for the selected week. Set the desired pack totals, uncheck purchases or tick Usually have to skip a staple by default. Search to add other products. Lower-priced alternatives are offered when saved or refreshed prices support them. The estimates cannot guarantee live promotion eligibility. Accepting a new week resets that week's quantity overrides. Reset also clears ad hoc additions. Staples and pantry amounts are separate. The AH snapshot remains read-only in Mise. Only Add packs to AH followed by confirmation queues a request. Unlinked products must be purchased separately.
+Shop → Send to AH pools whole packs for the selected week. Set the desired pack totals, uncheck purchases or tick Usually have to skip a staple by default. Search to add other products. Lower-priced alternatives are offered when saved or refreshed prices support them. The estimates cannot guarantee live promotion eligibility. Accepting a new week resets that week's quantity overrides. Reset also clears ad hoc additions. Staples and pantry amounts are separate. The AH snapshot remains read-only in Mise. On the web, Add to AH followed by confirmation queues a request for the connected Mac. Unlinked products must be purchased separately.
+
+On Android 1.4 or newer, tap Review at AH, sign in on the AH page with the account you use in the AH app, then tap Add to AH. This uses a separate AH browser view on your phone. Leave it open until verification finishes. It checks each selected SKU, skips packs already there and stops on a mismatch. Done returns verified quantities to Mise. Refresh the AH app to check the basket. No order is placed. The Android path works without the Mac.
 
 The Mac checks for confirmed requests every 30 seconds. Unclaimed requests expire after three minutes. The processor uses the connected Chrome profile to check the current basket and the exact product on each page. It can only add the reviewed missing amounts. Nothing is removed or checked out. If a quantity disagrees or a page is unavailable, the run stops. Check AH for any partial additions before retrying. Keep the paired kitchen and Chrome profile private. Anyone with the kitchen's full pairing link can confirm a transfer.
 

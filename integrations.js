@@ -126,19 +126,21 @@ function dispatch(k,body,agent){
   if(body.action==='claim'){
    if(job?.state!=='queued')return reply({})
    k.sql.exec("UPDATE jobs SET state='sending'")
-   return reply({id:job.id,items:JSON.parse(job.data)})
+   const queued=JSON.parse(job.data)
+   return reply({id:job.id,...(Array.isArray(queued)?{items:queued}:queued)})
   }
   if(job?.id!==body.id||job.state!=='sending')return reply({},409)
   k.sql.exec('UPDATE jobs SET state=?,data=?',body.failed?'stopped':'complete',JSON.stringify({added:body.added||0,failed:body.failed||null}))
   return reply({ok:true})
  }
  if(body.action==='status')return reply({state:job?.state||'ready',summary:['complete','stopped'].includes(job?.state)?JSON.parse(job.data):{},connected:!!k.sql.exec("SELECT id FROM grants WHERE scope='bridge'").toArray().length})
+ if(body.week!==undefined&&(!/^\d{4}-\d{2}-\d{2}$/.test(body.week)||typeof body.week!=='string'||!Number.isFinite(Date.parse(body.week))||new Date(body.week).toISOString().slice(0,10)!==body.week))return reply({},400)
  if(body.action!=='queue'||body.confirmed!==true||!Array.isArray(body.items)||!body.items.length||body.items.length>100||
   body.items.some(x=>!x||!/^wi\d+$/.test(x.sku)||!itemPath(x.url)||itemPath(x.url).split('/')[3]!==x.sku||!Number.isInteger(x.target)||!Number.isInteger(x.current)||x.target<=x.current||x.target>99||x.current<0))return reply({},400)
  if(['queued','sending'].includes(job?.state))return reply({},409)
  if(!k.sql.exec("SELECT id FROM grants WHERE scope='bridge'").toArray().length)return reply({},409)
  k.sql.exec('DELETE FROM jobs')
- k.sql.exec('INSERT INTO jobs VALUES (?,?,?,?)',crypto.randomUUID(),now,'queued',JSON.stringify(body.items))
+ k.sql.exec('INSERT INTO jobs VALUES (?,?,?,?)',crypto.randomUUID(),now,'queued',JSON.stringify({items:body.items,week:body.week}))
  return reply({state:'queued'})
 }
 export async function integration(k,req){

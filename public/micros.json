@@ -1757,6 +1757,90 @@
         "vitE": 0.31,
         "vitA": 2.0
       }
+    },
+    "apple": {
+      "match": "Apples, raw, with skin (FDC 171688)",
+      "n": {
+        "folate": 3.0,
+        "selenium": 0.0,
+        "vitE": 0.18,
+        "vitB3": 0.091,
+        "vitB5": 0.061,
+        "vitB6": 0.041,
+        "calcium": 6.0,
+        "potassium": 107.0,
+        "zinc": 0.04,
+        "vitK": 2.2,
+        "vitA": 3.0,
+        "iron": 0.12,
+        "magnesium": 5.0,
+        "phosphorus": 11.0,
+        "sodium": 1.0,
+        "copper": 0.027,
+        "manganese": 0.035,
+        "vitB1": 0.017,
+        "vitB2": 0.026,
+        "vitB12": 0.0,
+        "cholesterol": 0.0,
+        "vitC": 4.6,
+        "vitD": 0.0
+      }
+    },
+    "cinnamon": {
+      "match": "Spices, cinnamon, ground (FDC 171320)",
+      "n": {
+        "cholesterol": 0.0,
+        "vitB12": 0.0,
+        "vitK": 31.2,
+        "vitB3": 1.332,
+        "vitB5": 0.358,
+        "vitB6": 0.158,
+        "selenium": 3.1,
+        "folate": 6.0,
+        "vitB1": 0.022,
+        "iron": 8.32,
+        "magnesium": 60.0,
+        "copper": 0.339,
+        "manganese": 17.466,
+        "vitB2": 0.041,
+        "vitA": 15.0,
+        "vitC": 3.8,
+        "phosphorus": 64.0,
+        "sodium": 10.0,
+        "calcium": 1002.0,
+        "potassium": 431.0,
+        "zinc": 1.83,
+        "vitE": 2.32,
+        "vitD": 0.0
+      }
+    },
+    "blueberries": {
+      "match": "Blueberries, raw (FDC 171711)",
+      "n": {
+        "potassium": 77.0,
+        "sodium": 1.0,
+        "vitC": 9.7,
+        "cholesterol": 0.0,
+        "vitB12": 0.0,
+        "zinc": 0.16,
+        "selenium": 0.1,
+        "vitE": 0.57,
+        "vitB3": 0.418,
+        "vitB5": 0.124,
+        "vitB6": 0.052,
+        "calcium": 6.0,
+        "vitK": 19.3,
+        "vitB1": 0.037,
+        "vitB2": 0.041,
+        "folate": 6.0,
+        "iron": 0.28,
+        "magnesium": 6.0,
+        "phosphorus": 12.0,
+        "copper": 0.057,
+        "manganese": 0.336,
+        "vitA": 3.0,
+        "vitD": 0.0
+      }
     }
   }
 }

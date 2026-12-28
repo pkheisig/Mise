@@ -82,7 +82,7 @@ def main(browser):
  go('Products');shot('catalog')
  go('Plan');tap('cookAll');tap('resume');shot('board')
  tap('close')
- p.wait_for_function('()=>document.querySelector("#sync").textContent==="Synced"')
+ p.wait_for_function('()=>document.documentElement.dataset.sync==="Synced"')
  assert not errors,errors
  print('New flows OK')
  c.close()

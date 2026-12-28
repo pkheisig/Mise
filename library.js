@@ -1,3 +1,4 @@
+import {productName} from './product-names.js'
 import micro from './public/micros.json' with {type:'json'}
 import {macros} from './model.js'
 export const nutrients={...macros,...micro.fields}
@@ -21,8 +22,7 @@ export const limits={
  minutes:'Max minutes',price:'Max €/portion',protein:'Min protein (g)',fiber:'Min fibre (g)',minKcal:'Min kcal',maxKcal:'Max kcal',ingredients:'Max ingredients',rating:'Min stars'
 }
 export const appliances={'Air fryer':/air[- ]?fr/i,'Rice cooker':/rice cooker/i,'Stovetop':/pan[- ]?fr|pot\b|skillet|boil|sauté|simmer|cook (?:the )?pasta/i,'Microwave':/microwave/i}
-export const names={beef:'Ground beef',mixedmince:'Pork & beef mince',pork:'Lean pork',pollock:'Alaska pollock (fish)',sweetpotato:'Sweet potato',cottage:'Cottage cheese',spring:'Spring onion',peanutbutter:'Peanut butter',coconutmilk:'Coconut milk',wok:'Wok vegetables',bang:'Bang bang sauce',soy:'Soy sauce',oil:'Olive oil',nuts:'Mixed nuts',bread:'Sourdough',beans:'Black beans',pepper:'Bell pepper',peanut:'Peanuts'}
-export const foodName=p=>names[p.id]||(/^[a-z]+$/.test(p.id)?p.id[0].toUpperCase()+p.id.slice(1):p.name)
+export const foodName=p=>productName(p)
 export function selectRecipes({recipes,products,info,rated,saved,filters:f={},slot='All',query='',sort='Default'}){
  const words=query.trim().toLowerCase().split(/\s+/)
  const list=[]
@@ -53,12 +53,13 @@ export function selectRecipes({recipes,products,info,rated,saved,filters:f={},sl
  }
  return list
 }
+export const wholeThighs=p=>['wi531848','wi626382'].includes(p.id)
 export function swapOffers(lines,products){
  const used=new Set(lines.map(l=>l.p.id)),offers=[]
  for(const l of lines){
   if(!l.packs||l.have)continue
   const generic=l.p.generic||l.p.id
-  const choices=Object.values(products).filter(p=>!used.has(p.id)&&p.unit===l.p.unit&&(p.generic||p.id)===generic&&p.price>0)
+  const choices=Object.values(products).filter(p=>!wholeThighs(p)&&!used.has(p.id)&&p.unit===l.p.unit&&(p.generic||p.id)===generic&&p.price>0)
   const cost=p=>p.price*Math.ceil(l.q/p.size-1e-10)
   choices.sort((a,b)=>cost(a)-cost(b))
   if(choices.length&&cost(choices[0])<cost(l.p)-.005)offers.push({from:l.p.id,to:choices[0].id,saving:+(cost(l.p)-cost(choices[0])).toFixed(2)})

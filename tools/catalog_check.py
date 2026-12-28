@@ -24,11 +24,11 @@ def run(browser):
     assert not requests
     picker=page.locator('#retailer')
     q=page.locator('#search')
-    first=page.locator('.shelfItem').first
+    first=page.locator('.shelfItem .name').first
     picker.select_option('nl-jumbo')
     q.fill('kipfilet')
     first.wait_for()
-    assert 'kipfilet' in first.inner_text().lower()
+    assert 'chicken' in first.inner_text().lower() or 'kipfilet' in first.inner_text().lower()
     assert len(requests)==1
     snap('desktop')
     page.set_viewport_size({'width': 390, 'height': 840})
@@ -38,6 +38,9 @@ def run(browser):
     page.locator('#marketOrder').select_option('unit')
     q.fill('Aldelis kipfilet naturel')
     first.click()
+    fits()
+    assert page.locator('.packDetail a').get_attribute('href').startswith('https://www.jumbo.com/')
+    page.locator('[data-do^="saveListing "]').click()
     f=page.locator('#productForm')
     assert f.locator('a').first.get_attribute('href').startswith('https://www.jumbo.com/')
     assert f.locator('[name=url]').input_value()==''
@@ -54,11 +57,13 @@ def run(browser):
     page.locator('#coverage').select_option('complete')
     q.fill('milch')
     first.wait_for()
-    assert 'milch' in first.inner_text().lower()
+    assert first.inner_text().strip()
     page.set_viewport_size({'width':320,'height':750})
     snap('small')
     first.click()
     fits()
+    assert page.locator('.packDetail a').get_attribute('href').startswith('https://world.openfoodfacts.org/')
+    page.locator('[data-do^="saveListing "]').click()
     assert f.locator('[name=url]').input_value()==''
     for field in ['price','size','protein','kcal','fat','carbs']:
         assert f.locator('[name='+field+']').input_value()

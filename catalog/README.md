@@ -19,3 +19,5 @@ Rows contain name, signed quantity (positive grams, negative millilitres), euro 
 Use Python 3.13 with DuckDB 2.0.1 and a new scratch directory outside the repository. Run `python3 /path/to/Mise/tools/catalog.py` from that directory. Allow space for the full Open Food Facts Parquet download (about 8 GB) plus temporary files. Use `--cached` to rebuild from the downloaded Dutch data, version file, price data and filtered foods. Keep the raw files private and outside version control.
 
 Review the output in this directory, then run `npm test` and `npm run build` in the repository. The build hashes each store file. The service worker skips the retailer data during installation. A refresh takes effect with a new deployment.
+
+Run `python3 tools/catalog_photos.py /path/to/full.parquet` with PyArrow after rebuilding. Optional row fields 9 and 10 hold the selected front photo language and revision, and an English name from the same barcode. Images load from Open Food Facts on demand. See the [credits](sources.txt).

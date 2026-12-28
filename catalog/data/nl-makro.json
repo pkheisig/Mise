@@ -1,11 +1,11 @@
 [
-["Aro Bouillonblokjes",120.0,null,"","5400155147042","",[216.0,12.2,25.2,7.1,null,6.3,4.9,50.25],"120g"],
-["Aro Halfvolle melk",-1000.0,null,"","8711576200252","",[46.0,3.2,4.7,1.6,null,4.7,0.9,0.13],"1l"],
+["Aro Bouillonblokjes",120.0,null,"","5400155147042","",[216.0,12.2,25.2,7.1,null,6.3,4.9,50.25],"120g",false,"nl.3"],
+["Aro Halfvolle melk",-1000.0,null,"","8711576200252","",[46.0,3.2,4.7,1.6,null,4.7,0.9,0.13],"1l",false,"nl.18"],
 ["aro Knakworsten 1:45 MIN. 10x STUKS per portie (20",400.0,null,"","8711576262397","",[],"400 g"],
-["Karaat Surimi-krab salade",300.0,null,"","8710948371378","",[312.0,4.9,10.4,27.7,0.5,4.8,2.2,1.36],"300 g"],
-["Metro Chef Bloemenhoning Miel de Fleurs",null,null,"","8711576288250","",[320.0,0.5,79.3,0.1,null,79.3,null,0.015],""],
-["Remia Salata Yoghurt Dressing Zero%",-250.0,null,"","8710448634812","",[33.0,0.7,6.6,0.324,0.331,3.9,0.0,1.475],"250 ml"],
-["Rioba Bar syrup strawberry",-700.0,null,"","4337182233442","",[337.0,0.5,83.6,0.1,null,83.3,0.0,0.03],"700 ml"],
-["Rioba Schlagsahne",-700.0,null,"","4333465097190","",[337.0,2.5,3.0,35.0,null,0.0,25.0,null],"700ml"],
-["Verstegen Himalaya Roze Zout Grof",525.0,null,"","8712200834867","",[0.0,0.0,0.0,0.0,null,0.0,0.0,97.4],"525 gram"]
+["Karaat Surimi-krab salade",300.0,null,"","8710948371378","",[312.0,4.9,10.4,27.7,0.5,4.8,2.2,1.36],"300 g",false,"nl.7"],
+["Metro Chef Bloemenhoning Miel de Fleurs",null,null,"","8711576288250","",[320.0,0.5,79.3,0.1,null,79.3,null,0.015],"",false,"nl.3"],
+["Remia Salata Yoghurt Dressing Zero%",-250.0,null,"","8710448634812","",[33.0,0.7,6.6,0.324,0.331,3.9,0.0,1.475],"250 ml",false,"nl.34","Salata Yoghurt Dressing Zero%"],
+["Rioba Bar syrup strawberry",-700.0,null,"","4337182233442","",[337.0,0.5,83.6,0.1,null,83.3,0.0,0.03],"700 ml",false,"nl.3"],
+["Rioba Schlagsahne",-700.0,null,"","4333465097190","",[337.0,2.5,3.0,35.0,null,0.0,25.0,null],"700ml",false,"nl.18"],
+["Verstegen Himalaya Roze Zout Grof",525.0,null,"","8712200834867","",[0.0,0.0,0.0,0.0,null,0.0,0.0,97.4],"525 gram",false,"nl.3"]
 ]

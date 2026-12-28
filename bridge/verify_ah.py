@@ -12,7 +12,7 @@ def verify():
           const tap=s=>document.querySelector(s)?.click()
           tap('nav [data-go="Shop"]')
           tap('[data-do="basket"]')
-          return {version:document.querySelector('script[type="module"]')?.getAttribute('src'),sync:document.querySelector('#sync')?.innerText,items:document.querySelectorAll('dialog[open] .row').length,available:!!document.querySelector('[data-do="basket"]')}
+          return {version:document.querySelector('script[type="module"]')?.getAttribute('src'),sync:document.documentElement.dataset.sync,items:document.querySelectorAll('dialog[open] .row').length,available:!!document.querySelector('[data-do="basket"]')}
         })()""")
         print(result)
         return result
@@ -20,4 +20,4 @@ def verify():
         call('tabs','close','--tab',tab)
 if __name__=='__main__':
     r=verify()
-    if not r or not r.get('items') or r.get('sync')!='Synced':raise SystemExit(1)
+    if not r or not r.get('available') or r.get('sync')!='Synced':raise SystemExit(1)

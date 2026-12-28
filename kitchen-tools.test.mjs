@@ -137,10 +137,10 @@ test('nutrition per recipe, scaled batch, and ad-hoc analyze_nutrition with micr
   assert(rec.nutrition.perPortion.missing.vitC.covered<rec.ingredients.length)
   // Batch nutrition scales linearly by portions
   assert(Math.abs(rec.nutrition.batch.macros.kcal-rec.nutrition.perPortion.macros.kcal*4)<0.5)
-  // Pantry stock reduced chicken packs needed (4*165=660g - 200g = 460g -> 1 pack of 770g)
+  // Pantry stock reduced chicken packs needed (4*165=660g - 200g = 460g -> 2 packs of 350g)
   const chickenLine=rec.ingredients.find(l=>l.productId==='chicken')
   assert.equal(chickenLine.have,200)
-  assert.equal(chickenLine.packs,1)
+  assert.equal(chickenLine.packs,2)
 
   const adhoc=execute('analyze_nutrition',{
     meals:[{recipeId:'honey',qty:2}],
@@ -158,7 +158,7 @@ test('products: search, inspect, live AH feed prices, compare_products, and save
     'feed:ah':{
       cartDate:WEEK,
       cart:[],
-      prices:{wi531848:7.50}, // chicken SKU
+      prices:{wi531832:7.50}, // chicken SKU
     },
   }
   const prod=execute('get_product',{id:'chicken'},feedRecords).result
@@ -201,7 +201,7 @@ test('products: search, inspect, live AH feed prices, compare_products, and save
   // Reject duplicate AH SKU and unit mutation on existing product
   assert.throws(()=>execute('save_product',{
     name:'Duplicate Chicken',size:500,unit:'g',price:5,
-    url:'https://www.ah.nl/producten/product/wi531848/duplicate',
+    url:'https://www.ah.nl/producten/product/wi531832/duplicate',
     n:{kcal:155,protein:19,fat:8.8,carbs:0},
   },{}),/already exists/)
   assert.throws(()=>execute('save_product',{id:'chicken',unit:'ml'},{}),/Cannot change unit/)
@@ -349,7 +349,7 @@ test('shopping list, pantry stock, carry over, cart:YYYY-MM-DD overrides, staple
   // Add AH cart snapshot for this week with 1 chicken already in AH cart
   records['feed:ah']={
     cartDate:WED,
-    cart:[{sku:'wi531848',name:'AH Scharrel kipdijfilet',url:'https://www.ah.nl/producten/product/wi531848/ah-scharrel-kipdijfilet',quantity:1,price:8.85}],
+    cart:[{sku:'wi531832',name:'AH Scharrel kipdijfilet',url:'https://www.ah.nl/producten/product/wi531832/ah-scharrel-kipdijfilet-reepjes',quantity:1,price:4.99}],
     prices:{},
   }
 

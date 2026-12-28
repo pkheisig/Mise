@@ -23,7 +23,7 @@ def claim():
     count=sum(x.get('added',0) for x in result['added']+result['failed'])
     failed=result['failed']
     try:
-        from ah_import import call,CART_JS,parse_cart,previous,write
+        from ah_import import call,CART_JS,parse_cart,previous,write,set_cart
         from sync_ah import publish
         import datetime,time
         tab=call('navigate','https://www.ah.nl/mijnlijst')['tab']
@@ -31,10 +31,10 @@ def claim():
             time.sleep(4)
             cart=parse_cart(call('eval',tab,CART_JS))
             data=previous()
-            data.update(cart=cart,cartDate=datetime.date.today().isoformat())
+            set_cart(data, cart, datetime.date.today().isoformat(), job.get('week'))
             write(data)
         finally:call('tabs','close','--tab',tab)
-        publish()
+        publish(transfer=True)
     except Exception:failed=True
     post('/api/claim',{'id':job['id'],'added':count,'failed':bool(failed)},'bridge')
 

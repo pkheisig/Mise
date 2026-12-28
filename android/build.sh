@@ -14,7 +14,7 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp"/{classes,res/drawable-nodpi}
 cp ../public/512.png "$tmp/res/drawable-nodpi/icon.png"
 "$tools/aapt2" compile --dir "$tmp/res" -o "$tmp/res.zip"
-"$tools/aapt2" link -I "$platform" --manifest AndroidManifest.xml --version-code "$version" \
+"$tools/aapt2" link -A assets -I "$platform" --manifest AndroidManifest.xml --version-code "$version" \
   --version-name "1.$version" "$tmp/res.zip" -o "$tmp/base.apk"
 javac --release 11 -classpath "$platform" -d "$tmp/classes" src/*.java
 "$tools/d8" --min-api 26 --lib "$platform" --output "$tmp" "$tmp"/classes/dev/pkheisig/mise/*.class

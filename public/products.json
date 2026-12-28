@@ -1,24 +1,24 @@
 [
   {
     "id": "chicken",
-    "name": "AH Scharrel kipdijfilet",
+    "name": "AH Scharrel kipdijfilet reepjes",
     "unit": "g",
-    "size": 770.0,
-    "price": 8.85,
-    "url": "https://www.ah.nl/producten/product/wi531848/ah-scharrel-kipdijfilet",
-    "image": "https://static.ah.nl/dam/product/AHI_49526f6b495459325234474342316368474e46437567?revLabel=1&rendition=200x200_WEBP&fileType=binary",
+    "size": 350.0,
+    "price": 4.99,
+    "url": "https://www.ah.nl/producten/product/wi531832/ah-scharrel-kipdijfilet-reepjes",
+    "image": "https://static.ah.nl/dam/product/AHI_4354523130303939303637?fileType=binary&rendition=200x200_WEBP&revLabel=1",
     "n": {
-      "kcal": 155.0,
-      "fat": 8.8,
-      "saturated": 2.7,
-      "carbs": 0.0,
-      "sugar": 0.0,
-      "fiber": 0.0,
-      "protein": 19.0,
-      "salt": 0.18
+      "kcal": 158,
+      "fat": 8.5,
+      "saturated": 2.9,
+      "carbs": 0,
+      "sugar": 0,
+      "fiber": 0.5,
+      "protein": 20,
+      "salt": 0.13
     },
     "source": "AH label",
-    "date": "2026-12-28"
+    "date": "2026-12-12"
   },
   {
     "id": "rice",
@@ -1357,6 +1357,69 @@
       "fiber": 0,
       "protein": 13,
       "salt": 0.2
+    },
+    "source": "AH label",
+    "date": "2026-12-12"
+  },
+  {
+    "id": "apple",
+    "name": "AH Elstar zak",
+    "unit": "g",
+    "size": 1350,
+    "price": 2.89,
+    "url": "https://www.ah.nl/producten/product/wi123209/ah-elstar-zak",
+    "image": "https://static.ah.nl/dam/product/AHI_4354523130323033323237?fileType=binary&rendition=200x200_WEBP&revLabel=1",
+    "n": {
+      "kcal": 59,
+      "fat": 0.2,
+      "saturated": 0,
+      "carbs": 13,
+      "sugar": 10,
+      "fiber": 2,
+      "protein": 0.3,
+      "salt": 0
+    },
+    "source": "Estimate",
+    "date": "2026-12-12"
+  },
+  {
+    "id": "cinnamon",
+    "name": "AH Kaneel gemalen",
+    "unit": "g",
+    "size": 45.0,
+    "price": 0.85,
+    "url": "https://www.ah.nl/producten/product/wi197971/ah-kaneel-gemalen",
+    "image": "https://static.ah.nl/dam/product/AHI_4354523130313439393231?fileType=binary&rendition=200x200_WEBP&revLabel=1",
+    "n": {
+      "kcal": 245,
+      "fat": 1.2,
+      "saturated": 0.4,
+      "carbs": 28,
+      "sugar": 2.2,
+      "fiber": 53,
+      "protein": 4,
+      "salt": 0.03
+    },
+    "source": "AH label",
+    "date": "2026-12-12"
+  },
+  {
+    "id": "blueberries",
+    "name": "AH Blauwe bessen",
+    "unit": "g",
+    "size": 150.0,
+    "price": 3.19,
+    "url": "https://www.ah.nl/producten/product/wi143235/ah-blauwe-bessen",
+    "image": "https://static.ah.nl/dam/product/AHI_4354523130323033323732?fileType=binary&rendition=200x200_WEBP&revLabel=1",
+    "n": {
+      "kcal": 52,
+      "fat": 0,
+      "saturated": 0,
+      "carbs": 11,
+      "sugar": 10,
+      "fiber": 2.4,
+      "protein": 0.7,
+      "salt": 0
     },
     "source": "AH label",
     "date": "2026-12-12"

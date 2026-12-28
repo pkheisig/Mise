@@ -25,7 +25,16 @@ def previous():
     data = json.loads(OUT.read_text())
     if not isinstance(data, dict) or not isinstance(data.get('prices'), dict) or not isinstance(data.get('cart'), list):
         raise RuntimeError('existing output has invalid schema; left unchanged')
-    return {k: data.get(k, default) for k, default in [('date',''),('priceDates',{}),('prices',{}),('cart',[]),('cartDate','')]}
+    return {k: data.get(k, default) for k, default in [('date',''),('priceDates',{}),('prices',{}),('cart',[]),('cartDate',''),('cartWeek','')]}
+
+def set_cart(data, cart, today, week=None):
+    def quantities(rows):
+        return {r['sku']: r['quantity'] for r in rows}
+    if not cart or quantities(data.get('cart', [])) != quantities(cart):
+        data.pop('cartWeek', None)
+    if week and cart:
+        data['cartWeek'] = week
+    data.update(cart=cart, cartDate=today)
 
 def write(data):
     OUT.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -38,13 +47,15 @@ def write(data):
     finally:
         if os.path.exists(path): os.unlink(path)
 
-CART_JS = r'''(() => ({title:document.querySelector('main')?.innerText.slice(0,200), items:[...document.querySelectorAll('[data-testid="myl-lane-product"]')].map(e=>{let a=e.querySelector('a[href*="/producten/product/wi"]'), p=e.querySelector('[id^="current-price-"]'), q=e.querySelector('input[data-testid="quantity-stepper-quantity-input"]'); return {url:a?.href, name:e.querySelector('[data-testid="product-card-text-container"] p')?.textContent?.trim(), quantity:q?.value, price:p?.textContent, image:e.querySelector('img')?.src}})}))()'''
+CART_JS = r'''(() => ({url:location.href, empty:/^\s*(?:je|jouw|uw) winkelmandje is (?:nog )?leeg[.!]?\s*$/im.test(document.querySelector('main')?.innerText||''), title:document.querySelector('main')?.innerText.slice(0,200), items:[...document.querySelectorAll('[data-testid="myl-lane-product"]')].map(e=>{let a=e.querySelector('a[href*="/producten/product/wi"]'), p=e.querySelector('[id^="current-price-"]'), q=e.querySelector('input[data-testid="quantity-stepper-quantity-input"]'); return {url:a?.href, name:e.querySelector('[data-testid="product-card-text-container"] p')?.textContent?.trim(), quantity:q?.value, price:p?.textContent, image:e.querySelector('img')?.src}})}))()'''
 PRICE_JS = r'''(() => ({url:location.href, title:document.querySelector('h1')?.textContent?.trim(), price:document.querySelector('[data-testid="pdp-hero-price"]')?.textContent}))()'''
 
 def parse_cart(raw):
     if not isinstance(raw,dict) or not str(raw.get('title','')).startswith('Winkelmandje'): raise ValueError('basket unavailable or sign-in required')
     rows = raw.get('items')
-    # An empty basket cannot be distinguished safely from a partially loaded page.
+    # No cards alone is ambiguous during hydration. Require AH's explicit empty state.
+    if rows == [] and raw.get('empty') is True and raw.get('url','').rstrip('/') == 'https://www.ah.nl/mijnlijst':
+        return []
     if not isinstance(rows,list) or not rows: raise ValueError('basket empty or not fully loaded')
     result=[]; seen=set()
     for row in rows:
@@ -71,13 +82,13 @@ def main():
         time.sleep(2)
         try:
             cart=parse_cart(call('eval',tab,CART_JS))
-            data['cart']=cart; data['cartDate']=today; cart_ok=True
+            set_cart(data, cart, today); cart_ok=True
             for row in cart:
                 if row['sku'] in urls and row['price'] is not None:
                     data['prices'][row['sku']]=row['price']; data['priceDates'][row['sku']]=today; refreshed+=1
             write(data)
         except (ValueError,RuntimeError):
-            print('Basket unavailable, empty, or incomplete; previous basket retained.', file=sys.stderr)
+            print('Basket unavailable or incomplete; previous basket retained.', file=sys.stderr)
         basket_skus={row['sku'] for row in data['cart']} if cart_ok else set()
         # Parse structured offers only. DOM text can join the promotional and regular prices.
         targets=[(k,v) for k,v in urls.items() if not (k in basket_skus and data['priceDates'].get(k)==today)]

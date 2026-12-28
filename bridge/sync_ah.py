@@ -2,9 +2,9 @@
 """Publish only the signed-in AH snapshot into the owner's Mac Chrome kitchen."""
 import json, os, sys, time, subprocess
 from pathlib import Path
-from ah_import import call, OUT
+from ah_import import call, OUT, write
 ROOT='https://mise-kitchen.pkheisig.workers.dev'
-def publish(pin=False):
+def publish(pin=False, transfer=False):
     if not call('status','--json').get('connected'):raise RuntimeError('Chrome offline')
     data=json.loads(OUT.read_text())
     if not data['cartDate']:raise RuntimeError('No verified basket')
@@ -43,14 +43,25 @@ def publish(pin=False):
           if(r.conflicts?.length){
             const x=r.rows.find(x=>x.id==='feed:ah')
             if(!x||x.value.cartDate>value.cartDate)return false
+            if(!TRANSFER){
+              const latest=x.value
+              const quantities=new Map(value.cart.map(line=>[line.sku,line.quantity]))
+              const same=latest.cart.length&&latest.cart.every(line=>quantities.get(line.sku)===line.quantity)
+              if(latest.cartWeek&&same)value.cartWeek=latest.cartWeek
+              else delete value.cartWeek
+            }
             const again=await api(r.rev,[{id:'feed:ah',rev:x.rev,value}])
             if(!again.applied?.['feed:ah'])return false
             localStorage.setItem(stamp,again.applied['feed:ah'])
           }else if(r.applied?.['feed:ah'])localStorage.setItem(stamp,r.applied['feed:ah'])
           else return false
-          return true
-        })()""".replace('EXPECTED_HASH',digest).replace('SNAPSHOT',json.dumps(data,ensure_ascii=True))
-        if call('eval',tab,script) is not True:raise RuntimeError('Sync unavailable')
+          return {ok:true,week:value.cartWeek||''}
+        })()""".replace('EXPECTED_HASH',digest).replace('TRANSFER',json.dumps(transfer)).replace('SNAPSHOT',json.dumps(data,ensure_ascii=True))
+        result=call('eval',tab,script)
+        if not isinstance(result,dict) or result.get('ok') is not True:raise RuntimeError('Sync unavailable')
+        if result.get('week','')!=data.get('cartWeek','') and json.loads(OUT.read_text())==data:
+            data['cartWeek']=result.get('week','')
+            write(data)
     finally:
         call('tabs','close','--tab',tab)
     print('Mise snapshot synced.')

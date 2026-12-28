@@ -56,6 +56,15 @@ public final class MainActivity extends Activity {
                 Uri url=req.getUrl();
                 if (!req.isForMainFrame()) return true;
                 if (trusted(url)) {
+                    if (url.getPath().equals("/native/basket")) {
+                        if (req.hasGesture() && trusted(Uri.parse(view.getUrl()))) {
+                            web.evaluateJavascript("window.miseBasket",value->{
+                                if (value!=null && value.startsWith("[") && value.length()<100000)
+                                    startActivityForResult(new Intent(MainActivity.this,BasketActivity.class).putExtra("lines",value),6);
+                            });
+                        }
+                        return true;
+                    }
                     if (url.getPath().equals("/native/update") || url.getPath().equals("/native/export")) {
                         if (req.hasGesture() && trusted(Uri.parse(view.getUrl()))) {
                             if (url.getPath().endsWith("update")) startUpdate();
@@ -135,7 +144,12 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
-        if (request==1 && picker!=null) {
+        if (request==6 && result==RESULT_OK && data!=null && trusted(Uri.parse(web.getUrl()))) {
+            try {
+                JSONObject cart=new JSONObject(data.getStringExtra("cart"));
+                web.evaluateJavascript("window.miseBasketResult?.("+cart+","+data.getIntExtra("added",0)+")",null);
+            } catch (JSONException e) { message("Check your AH basket"); }
+        } else if (request==1 && picker!=null) {
             Uri image=result==RESULT_OK && data!=null?data.getData():null;
             picker.onReceiveValue(image!=null && "content".equals(image.getScheme())?new Uri[]{image}:null);
             picker=null;
@@ -176,7 +190,7 @@ public final class MainActivity extends Activity {
         }).start();
     }
     @Override public void onBackPressed() {
-        web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d)return false;d.close();return true})()",v->{
+        web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return true}const b=document.querySelector('[data-do=cancelPick]');if(!b)return false;b.click();return true})()",v->{
             if (!"true".equals(v)) moveTaskToBack(true);
         });
     }
