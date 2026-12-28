@@ -10,6 +10,14 @@ Recipes scale from one portion. Nutrition uses ingredient weights before cooking
 
 The initial week uses the six cookbook recipes. Plan also includes a budget week with four chicken mains. Selecting a preset replaces that week's plan after confirmation. The shopping estimate uses saved pack prices and excludes delivery and promotions. Direct links go to AH product pages. AH may decline server lookups. New product accepts pasted label text or manual values. Check the units, pack yield and price when importing. The app does not access order history or check out. Reviewed basket additions run through the paired Mac. Photo prompt copies instructions for an image generator. Change photo accepts a local file.
 
+## Supermarkets
+
+In Products, switch from My products to a retailer in the Netherlands or Germany. Search by name, brand or barcode and keep the query when switching stores. Sort by pack or unit price. Complete packs have a price, weight or volume, calories, protein, carbs and fat. Dates show when a price was recorded or a source snapshot was published. The catalogs are partial and do not show live stock.
+
+Open a result, verify the quantity and price, then save it for use in recipes and shopping. When nutrition is missing, enter the label values or choose a generic match and use Estimate missing macros. Only products with a valid Albert Heijn link can be sent to the AH basket. Other purchases stay on the shopping list.
+
+MCP clients can use `list_retailers`, `search_retailer` and `save_product`. See [catalog sources, licensing and refresh instructions](catalog/README.md).
+
 ## Data
 
 Each AH product includes its source page and date. Edible weights for produce and juice are approximate. Nutrients are generic estimates from Japan’s food composition tables for udon, the Norwegian Food Composition Table for quark and otherwise USDA FoodData Central SR Legacy (April 2018), https://fdc.nal.usda.gov/download-datasets/. Missing values remain unknown. Generic matches do not adjust for cooking losses. Recipes use original instructions with composition ideas from https://prepmymeal.com/products/susskartoffel-hahnchen-bowl-1 and other chicken bowls. The food images are generated illustrations. See https://www.voedingscentrum.nl/nl/thema/5xveilig/Kliekjes.aspx for storage guidance.

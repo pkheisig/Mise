@@ -332,3 +332,18 @@ dialog .spread .grow{margin-right:auto}
 dialog:has(.footer){padding-bottom:0}
 .footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 @media(max-width:760px){.tabs button:last-child{font-size:0;gap:0}.tabs button{padding-inline:7px}.tabs{justify-content:space-between}}
+.marketTools #retailer{max-width:245px}
+.marketTools label.inline{flex:none}
+.marketCount{color:var(--muted);font-size:.9rem;margin-bottom:8px}
+.shelf{border-top:1px solid var(--line)}
+.shelfItem{min-height:84px;gap:14px}
+.shelfItem:hover .shelfIcon{background:var(--pine);color:var(--paper)}
+.shelfPrice{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shelfIcon{display:grid;place-items:center;width:34px;height:34px;background:var(--wash);border-radius:50%;color:var(--pine)}
+@media(max-width:760px){
+ .marketTools #retailer,.marketTools .search{flex:1 0 100%;max-width:100%}
+ .marketTools #marketOrder{max-width:42%;flex:1}
+ .marketTools #coverage{max-width:56%;flex:1 1 54%}
+ .marketTools{justify-content:space-between}
+ .shelfItem{gap:9px}
+}

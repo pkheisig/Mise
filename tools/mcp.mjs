@@ -27,6 +27,17 @@ assert.equal(new Set(list.map(t=>t.name)).size,list.length)
 assert(limited.every(t=>t.annotations.readOnlyHint))
 assert(list.length>limited.length)
 assert(list.some(t=>t.name==='get_shopping_list'))
+assert((await run(read,'list_retailers')).result.some(x=>x.retailer==='de-rewe'))
+await run(read,'search_retailer',{retailer:'../',query:''},true)
+const offers=(await run(read,'search_retailer',{retailer:'nl-jumbo',query:'kipfilet',coverage:'priced',order:'unit'})).result
+assert(offers.total>0)
+const pack=offers.products.find(x=>x.size)
+assert(pack.link.startsWith('https://www.jumbo.com/'))
+assert.equal(pack.url,'')
+const {name,unit,size,price,listing,retailer,observed}=pack
+const preview=await run(write,'save_product',{name,unit,size,price,listing,retailer,observed,n:{kcal:130,fat:2,protein:24,carbs:4},revision:0})
+assert.equal(preview.applied,false)
+assert.equal(preview.result.product.retailer,'nl-jumbo')
 const ranked=(await run(read,'search_recipes',{limit:1,sort:'Most iron'})).result
 assert.equal(ranked.total,100)
 assert(ranked.recipes[0].rankValue>0)

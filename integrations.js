@@ -1,3 +1,4 @@
+import {stores,storeFile,storeSearch,unpack,productLink} from './markets.js'
 import {tools,execute} from './kitchen-tools.js'
 import {validRecord} from './validate.js'
 import {readAH,itemPath} from './ah.js'
@@ -14,6 +15,8 @@ const local=[
  ['export_records','Read saved data by prefix, e.g. plan, recipe, log, prefs, cart, cook. Paginated, without image bytes.',true,object({prefix:str,offset:{type:'integer',minimum:0}})],
  ['edit_records','Advanced batch update. Preview first. Use precise record ids and complete values from export_records. Does not send to AH.',false,object({changes:{type:'object',additionalProperties:true}},['changes'])],
  ['set_recipe_photo','Attach a JPEG as data:image/jpeg;base64,... to a recipe. Max 500000 characters.',false,object({id:str,image:str},['id','image'])],
+ ['list_retailers','List Dutch and German store snapshots with listing and observed price counts.',true,object({})],
+ ['search_retailer','Search one store by name, brand or barcode. Dates are observations, not live quotes. Pass a result to save_product with any missing price, size and macros filled in.',true,object({retailer:{type:'string',enum:Object.keys(stores)},query:str,coverage:{type:'string',enum:['all','priced','complete'],description:'Complete requires price, size, kcal, protein, carbs and fat.'},order:{enum:['default','price','unit']},offset:{type:'integer',minimum:0}},['retailer','query'])],
  ['lookup_barcode','Read Open Food Facts by EAN or UPC.',true,object({code:str},['code'])],
  ['lookup_ah','Look up a public Albert Heijn URL or search term.',true,object({query:str},['query'])]
 ].map(([name,description,readOnlyHint,inputSchema])=>({name,description,inputSchema,annotations:{readOnlyHint}}))
@@ -46,6 +49,20 @@ async function call(k,scope,name,input){
  if(!read&&revision!==k.rev)throw Error('Revision changed. Read the kitchen again before editing.')
  if(tool.inputSchema.required?.some(key=>input[key]===undefined))throw Error('Missing required arguments')
  if(name==='kitchen_status')return {scope,date:today(),revision:k.rev}
+ if(name==='list_retailers')return {revision:k.rev,result:Object.entries(stores).map(([retailer,{name,count,priced}])=>({retailer,name,count,priced}))}
+ if(name==='search_retailer'){
+  const {retailer,query,coverage,order,offset=0}=args
+  if(typeof retailer!=='string'||typeof query!=='string'||query.length>150||!Number.isSafeInteger(offset)||offset<0)throw Error('Invalid search')
+  const response=await k.env.ASSETS.fetch('https://mise.local'+storeFile(retailer))
+  if(!response.ok)throw Error('Store unavailable')
+  const rows=await response.json()
+  const hits=storeSearch(rows,query,coverage,order)
+  const products=hits.slice(offset,offset+20).map(i=>{
+   const p=unpack(retailer,rows[i])
+   return {...p,link:productLink(p)}
+  })
+  return {revision:k.rev,result:{total:hits.length,products}}
+ }
  if(name==='lookup_ah')return {revision:k.rev,result:await readAH(args.query)}
  if(name==='lookup_barcode'){
   const r=await media(new Request('https://mise.local/api/barcode?code='+encodeURIComponent(args.code)))

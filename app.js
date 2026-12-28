@@ -1,3 +1,5 @@
+import {marketBrowser} from './market-ui.js'
+import {storeLabel,productLink} from './markets.js'
 import {basketLines,cartDraft} from './basket.js'
 import {balance,metrics,nutrients,rankValue} from './library.js'
 import {sorts,selectRecipes,foodName,limits,appliances,swapOffers} from './library.js'
@@ -25,7 +27,13 @@ const icons={Recipes:BookOpen,Plan:CalendarDays,Shop:ShoppingBasket,Diary:ChartN
 const icon=(i,size=19)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${i.map(([tag,a])=>`<${tag} ${Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')}/>`).join('')}</svg>`
 const btn=(a,t,cls='',label='')=>`<button type="button" class="${cls}" data-do="${esc(a)}" ${label?'aria-label="'+esc(label)+'" title="'+esc(label)+'"':''}>${t}</button>`
 const link=(url,t,cls='')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t} ${icon(ArrowUpRight,16)}</a>`
-const ah=(p,t='View at AH')=>p.url&&itemPath(p.url)?link('https://www.ah.nl'+itemPath(p.url),t||'<span class="srOnly">Open '+esc(p.name)+' at AH</span>'):''
+const sourceLink=(p,compact=false)=>{
+ const href=productLink(p)
+ if(!href)return ''
+ const text=p.listing?p.retailer==='nl-lidl'?'Boodschaapje':storeLabel(p.retailer):'Open Food Facts'
+ return link(href,compact?'<span class="srOnly">'+esc(text)+'</span>':esc(text))
+}
+const ah=(p,t='View at AH')=>p.url&&itemPath(p.url)?link('https://www.ah.nl'+itemPath(p.url),t||'<span class="srOnly">Open '+esc(p.name)+' at AH</span>'):sourceLink(p,!t)
 const pic=r=>r.image?`<img loading="lazy" src="${esc(r.image.startsWith('data:image/jpeg;base64,')?r.image:'/images/'+r.image)}" alt="">`:icon(Utensils,32)
 const thumb=p=>`<span class="thumb">${p.image?.startsWith('https://static.ah.nl/')?`<img loading="lazy" src="${esc(p.image)}" alt="">`:icon(Package)}</span>`
 const join=(l,f)=>l.map(f).join('')
@@ -36,7 +44,8 @@ const info=(items,pantry)=>{
  if(!cached.has(items))cached.set(items,totals(items,P,micro))
  return cached.get(items)
 }
-const short=p=>p.name.replace(/^AH\s+/,'').replace(/ \(geschat eetbaar gewicht\)$/,'').replace(/ \(sap, geschatte opbrengst\)$/,'')
+const retailer=p=>p.retailer&&p.retailer!=='nl-ah'?' · '+storeLabel(p.retailer):''
+const short=p=>p.name.replace(/^AH\s+/,'').replace(/ \(geschat eetbaar gewicht\)$/,'').replace(/ \(sap, geschatte opbrengst\)$/,'')+retailer(p)
 const feed=()=>get('feed:ah')
 const cartQty=p=>dates.includes(feed()?.cartDate)?feed()?.cart.find(x=>x.sku===sku(p))?.quantity||0:0
 
@@ -81,7 +90,7 @@ const weekBar=(single=false)=>`<div class="week">${btn('prev',icon(ChevronLeft),
 const search=(id,ph,val='')=>`<label class="search">${icon(Search)}<input type="search" aria-label="${ph}" id="${id}" placeholder="${ph}" value="${esc(val)}"></label>`
 const metric=(name,value)=>`<span><b>${value}</b>${name}</span>`
 const summary=(t,q=1)=>`<div class="summary nutritionSummary">${[['kcal','kcal'],['protein','Protein (g)'],['carbs','Carbs (g)'],['fat','Fat (g)'],['fiber','Fibre (g)']].map(([k,label])=>metric(label,t.n[k]==null?'—':num(t.n[k]/q,k==='kcal'?0:1)+(t.missing[k]?'*':''))).join('')}</div>`
-const matches=(p,q)=>[p.id,p.generic,p.name,p.url].join(' ').toLowerCase().includes(q.toLowerCase().trim())
+const matches=(p,q)=>[p.id,p.generic,p.name,p.url,p.barcode,storeLabel(p.retailer)].join(' ').toLowerCase().includes(q.toLowerCase().trim())
 function details(t,open=false){
  const rows=fields=>join(Object.entries(fields),([id,[label,u]])=>`<div class="spread line"><span>${esc(label)}${t.missing[id]?` <small>${t.lines.length-t.missing[id].length}/${t.lines.length} foods</small>`:''}</span><b>${t.n[id]==null?'—':num(t.n[id],id==='kcal'?0:2)+' '+u}</b></div>`)
  return `<details ${open?'open':''}><summary>Nutrition</summary>
@@ -400,7 +409,7 @@ function inputs(){
  const sorted=Object.values(P).sort((a,b)=>a.name.localeCompare(b.name))
  $('#ingredients').innerHTML=join(draft.items,([id,v],i)=>{
   const choices=sorted.filter(p=>(p.generic||p.id)===(P[id].generic||id))
-  const options=arr=>join(arr,p=>opt(p.id,p.name+' · '+amount(p,p.size)+' · '+money(p.price),id))
+  const options=arr=>join(arr,p=>opt(p.id,p.name+retailer(p)+' · '+amount(p,p.size)+' · '+money(p.price),id))
   return `<div class="row ingredient"><select aria-label="Product ${i+1}" class="grow" data-pick="${i}"><optgroup label="Pack options">${options(choices)}</optgroup><optgroup label="Other products">${options(sorted.filter(p=>!choices.includes(p)))}</optgroup></select><input aria-label="Amount ${i+1}" data-amount="${i}" value="${v}" type="number" min=".01" max="100000" required step=".01">${P[id].unit}${btn('drop '+i,icon(X,16),'round','Remove ingredient')}</div>`
  })
  recalc()
@@ -409,18 +418,26 @@ function recalc(){
  const t=info(draft.items)
  $('#recalc').innerHTML=`<h3>${money(t.cost)} per portion</h3>${summary(t)}`
 }
+const market=marketBrowser({esc,btn,link,opt,money,num,search,plus:icon(Plus),check:icon(Check)})
 function catalog(){
+ const local=btn('scan',icon(ScanBarcode),'soft','Scan barcode')+btn('lookup','Search AH','soft')
  return `${heading('Products',btn('newproduct',icon(Plus)+'New product','primary'))}
- <div class="tools">${search('search','Product or AH link',query)}${btn('scan',icon(ScanBarcode),'soft','Scan barcode')}${btn('lookup','Search AH','soft')}</div><div id="hits"></div>
- <div id="results" class="products">${productRows()}</div>`
+ ${market.controls(query,local)}<div id="hits"></div>
+ <div id="results" class="${market.id?'':'products'}">${productRows()}</div>`
+}
+function refreshMarket(partial=false){
+ if(page!=='Products')return
+ if(partial)$('#results').innerHTML=productRows()
+ else render()
 }
 function productRows(){
+ if(market.id)return market.results(query,P)
  return join(Object.values(P).filter(p=>matches(p,query)),p=>`<div class="row prod">${thumb(p)}<button class="grow name" data-do="product ${p.id}">${esc(short(p))}<small>${amount(p,p.size)}${p.source==='Estimate'?' · Estimate':''}</small></button><strong>${money(p.price)}</strong>${ah(p,'')}</div>`)||'<p>No matching products</p>'
 }
 function inspect(id,inside=false){
  const p=P[id], m=micro.foods[p.generic??id]
  modal(p.name,`<div class="row">${thumb(p)}<b class="grow">${money(p.price)} / ${amount(p,p.size)}</b>${ah(p)}</div>
- <p>${esc(p.source==='AH label'?'Albert Heijn':p.source)} · ${esc(p.date)}${p.barcode?' · '+esc(p.barcode):''}</p><div class="tools">${inside?btn('back',icon(ChevronLeft)+'Recipe','soft'):''}${btn('change '+id,icon(Pencil)+'Edit','primary')}${btn('variant '+id,'New pack','soft')}</div>
+ <p>${esc(p.source==='AH label'?'Albert Heijn':p.source)} · ${esc(p.observed||p.date)}${p.discount?' · Offer':''}${p.barcode?' · '+esc(p.barcode):''}</p><div class="tools">${inside?btn('back',icon(ChevronLeft)+'Recipe','soft'):''}${btn('change '+id,icon(Pencil)+'Edit','primary')}${btn('variant '+id,'New pack','soft')}</div>
  <h3>Per 100 ${p.unit}</h3>${m?`<p>Generic match · ${esc(m.match)}</p>`:''}${details(info([[id,100]]),true)}`)
 }
 let editingProduct,fromEditor=false
@@ -428,13 +445,15 @@ function productForm(p){
  editingProduct=p
  const exists=!!P[p.id]
  modal(exists?'Edit product':'New product',`<form id="productForm">
- <div class="tools">${field('AH product URL','url',p.url,'type="url" placeholder="https://www.ah.nl/…"')}${btn('import','Load','soft')}</div>
- <details><summary>Paste AH product text</summary><textarea id="paste" rows="5" placeholder="Copy the pack details and nutrition table from AH"></textarea>${btn('parse','Read label','soft')}</details>
- ${p.barcode?link('https://world.openfoodfacts.org/product/'+encodeURIComponent(p.barcode),'Open Food Facts'):''}
+ ${p.retailer?`<div class="spread line">${sourceLink(p)}<small>${esc([p.source,p.observed,p.discount?'Offer':''].filter(Boolean).join(' · '))}</small></div>`:''}
+ ${!p.retailer||p.retailer==='nl-ah'?`<div class="tools">${field('AH product URL','url',p.url,'type="url" placeholder="https://www.ah.nl/…"')}${btn('import','Load','soft')}</div>
+ <details><summary>Paste AH product text</summary><textarea id="paste" rows="5" placeholder="Copy the pack details and nutrition table from AH"></textarea>${btn('parse','Read label','soft')}</details>`:'<input type="hidden" name="url" value="">'}
+ ${!p.retailer&&p.barcode?link('https://world.openfoodfacts.org/product/'+encodeURIComponent(p.barcode),'Open Food Facts'):''}
  ${field('Name','name',p.name,'required maxlength="150"')}
  <div class="pair">${field('Usable pack size','size',p.size,'required type="number" min=".01" step=".01"')}<label>Unit<select name="unit" ${exists?'disabled':''}>${opt('g','g',p.unit)}${opt('ml','ml',p.unit)}</select></label></div>
  ${field('Price per pack (€)','price',p.price,'required type="number" min="0" step=".01"')}
  <label>Generic nutrient match<select name="generic">${opt('','None',null)}${join(foods.filter(f=>micro.foods[f.id]),f=>opt(f.id,f.name,p.generic??p.id))}</select></label>
+ ${p.retailer?btn('estimate','Estimate missing macros','soft'):''}
  <h3>Per 100 g or ml</h3><div class="pair">${join(Object.entries(macros),([k,[l,u]])=>field(l+' ('+u+')',k,p.n?.[k],'type="number" min="0" step="any" '+(['kcal','protein','fat','carbs'].includes(k)?'required':'')))}</div>
  <details><summary>Other nutrients</summary><div class="pair">${join(Object.entries(micro.fields),([k,[l,u]])=>field(l+' ('+u+')',k,p.n?.[k],'type="number" min="0" step="any"'))}</div></details>
  <button class="primary full">Save product</button></form>`)
@@ -573,8 +592,25 @@ document.addEventListener('click',async e=>{
  case 'inspect':inspect(v,true);break
  case 'back':recipe(selected,portions);break
  case 'change':productForm(P[v]);break
- case 'variant':productForm({...P[v],id:uid(),generic:P[v].generic??v,image:null,url:'',source:'Custom'});break
+ case 'variant':productForm({...P[v],id:uid(),retailer:undefined,listing:undefined,barcode:undefined,observed:undefined,discount:false,label:undefined,generic:P[v].generic??v,image:null,url:'',source:'Custom'});break
  case 'newproduct':fromEditor=!!$('#recipeForm');if(fromEditor)saveEditor();productForm({id:uid(),name:page==='Products'&&!itemPath(query)?query:'',url:itemPath(query)?query:''});break
+ case 'marketMore':market.more();refreshMarket(true);break
+ case 'retryStore':await market.load(market.id,refreshMarket);break
+ case 'listing':{
+  const p=market.find(+v,P)
+  if(p.id)inspect(p.id)
+  else productForm({...p,id:uid()})
+  break
+ }
+ case 'estimate':{
+  const f=$('#productForm').elements,p=P[f.generic.value]
+  if(!p||p.unit!==f.unit.value)return toast('Choose a matching ingredient and unit')
+  let filled=false
+  for(const key of Object.keys(macros))if(f[key].value===''&&p.n[key]!=null){f[key].value=p.n[key];filled=true}
+  if(filled)editingProduct={...editingProduct,source:'Estimate'}
+  toast(filled?'Estimates added':'No missing values to fill')
+  break
+ }
  case 'lookup':await lookup(query);break
  case 'load':await lookup(v);break
  case 'import':await lookup($('#productForm').elements.url.value,true);break
@@ -590,7 +626,7 @@ document.addEventListener('click',async e=>{
  case 'logrecipe':chooseMeal('','',selected);break
  case 'unlog':done({['log:'+day]:log(day).filter((_,j)=>j!==+v)},'Entry removed');break
  case 'logedit':{const x=log(day)[v];editIndex=+v;modal(x.title,`<form id="logedit">${field(x.unit,'qty',x.qty,'type="number" step=".01" min=".01" required')}<button class="primary full">Update</button></form>`);break}
- case 'copyshop':D.close();await copyText(myCart().filter(l=>l.delta).map(l=>l.delta+' × '+l.name+' ('+amount(l,l.size)+') '+(l.url||'')).join('\n'));break
+ case 'copyshop':D.close();await copyText(myCart().filter(l=>l.delta).map(l=>l.delta+' × '+short(P[l.id])+' ('+amount(l,l.size)+') '+(l.url||productLink(P[l.id]))).join('\n'));break
  case 'resetshop':done(Object.fromEntries(weekly.lines.map(({p})=>['bought:'+dates[0]+'.'+p.id,0])));break
  case 'sync':await pairing();break
  case 'share':await copyText(location.origin+'/#join='+key);break
@@ -602,12 +638,15 @@ document.addEventListener('click',async e=>{
 D.addEventListener('close',()=>{if(fromEditor&&!D.open)restoreEditor()})
 document.addEventListener('input',e=>{
  const x=e.target
- if(x.id==='search'){query=x.value;$('#results').innerHTML=page==='Recipes'?cards():productRows();if($('#hits'))$('#hits').innerHTML=''}
+ if(x.id==='search'){market.reset();query=x.value;$('#results').innerHTML=page==='Recipes'?cards():productRows();if($('#hits'))$('#hits').innerHTML=''}
  if(x.dataset.amount!=null){draft.items[+x.dataset.amount][1]=+x.value;recalc()}
  if(x.form?.getAttribute('id')==='schedule')$('#chosen').textContent=num([...D.querySelectorAll('input[type=number]')].reduce((s,z)=>s+Number(z.value),0),2)+' portions'
 })
 document.addEventListener('change',async e=>{
  const x=e.target
+ if(x.id==='retailer')return market.load(x.value,refreshMarket)
+ if(x.id==='coverage'){market.filter(x.value);refreshMarket(true)}
+ if(x.id==='marketOrder'){market.sort(x.value);refreshMarket(true)}
  if(x.id==='sort'){sort=x.value;$('#activeSort').textContent=sort==='Default'?'':sort;$('#results').innerHTML=cards()}
  if(x.id==='qty'&&x.validity.valid)portionChange(+x.value)
  if(x.id==='choice'){
@@ -686,11 +725,16 @@ document.addEventListener('submit',e=>{
   const n={}
   for(const k of [...Object.keys(macros),...Object.keys(micro.fields)])if(f[k]!=='')n[k]=+f[k]
   const p={...editingProduct,name:f.name.trim(),price:+f.price,size:+f.size,unit:f.unit||editingProduct.unit,n,url:f.url,generic:f.generic,source:'Custom',date:dateAt()}
+  if(editingProduct.retailer){
+   if(p.url!==editingProduct.url)return toast('Use New pack to change the product link')
+   p.source=editingProduct.source
+   if(p.price!==editingProduct.price||p.size!==editingProduct.size||p.unit!==editingProduct.unit){p.observed='';p.discount=false;p.source=p.source==='Estimate'?'Estimate':'Custom'}
+  }
   if(p.url&&Object.values(P).some(x=>x.id!==p.id&&itemPath(x.url)?.split('/')[3]===itemPath(p.url).split('/')[3]))return toast('That AH pack is already in Products')
   if(editingProduct.url&&editingProduct.url!==p.url)p.image=null
   if(!validRecord({id:'product:'+p.id,value:p}))return toast('Check the product values')
   save({['product:'+p.id]:p});render()
-  if(fromEditor){draft.items.push([p.id,100]);restoreEditor()}else{D.close();if(page==='Products'){query='';render()}}
+  if(fromEditor){draft.items.push([p.id,100]);restoreEditor()}else{D.close();if(page==='Products'&&!market.id){query='';render()}}
   toast('Product saved');break
  }
  }

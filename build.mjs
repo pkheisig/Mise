@@ -26,3 +26,11 @@ for(const a of ['/index.html',...assets])hash.update(readFileSync('dist'+a))
 const version='mise-'+hash.digest('hex').slice(0,12)
 writeFileSync('dist/sw.js','const version='+JSON.stringify(version)+',assets='+JSON.stringify(['/',...assets])+';\n'+readFileSync('sw.js','utf8'))
 console.log(version,assets.length)
+// Retailer snapshots are fetched individually and kept out of the installation cache.
+const stores=JSON.parse(readFileSync('catalog/stores.json'))
+for(const [id,{hash}] of Object.entries(stores)){
+ const path='catalog/data/'+id+'.json'
+ if(createHash('sha256').update(readFileSync(path)).digest('hex').slice(0,12)!==hash)throw Error('Snapshot mismatch: '+id)
+ cpSync(path,'dist/catalog/'+id+'-'+hash+'.json')
+}
+cpSync('catalog/sources.txt','dist/catalog/sources.txt')

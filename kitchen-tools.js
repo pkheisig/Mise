@@ -1,3 +1,4 @@
+import {stores,productLink,storeLabel,sameListing} from './markets.js'
 import {cheapest,combine,dateAt,macros,monday,slots,starter,budget,sumItems,totals,week} from './model.js'
 import {appliances,balance,foodName,limits,rankValue,selectRecipes,sorts,swapOffers} from './library.js'
 import {basketLines,cartDraft,sku} from './basket.js'
@@ -397,6 +398,7 @@ function summarizeProduct(state,p){
     pricePer100:p.size>0?money(p.price*100/p.size):null,
     sku:sku(p)||null,
     url:p.url||'',
+    ...(p.retailer?{retailer:p.retailer,listing:p.listing,barcode:p.barcode,observed:p.observed,discount:p.discount,link:productLink(p)}:{}),
     source:p.source||null,
     date:p.date||null,
     isCustom:state.customProducts.has(p.id),
@@ -789,7 +791,7 @@ const TOOL_SPECS=[
         if(unit&&p.unit!==unit)return false
         if(generic&&(p.generic||p.id).toLowerCase()!==generic)return false
         if(q){
-          const hay=[p.id,p.generic||'',foodName(p),p.name,p.url||''].join(' ').toLowerCase()
+          const hay=[p.id,p.generic||'',foodName(p),p.name,p.url||'',p.barcode||'',storeLabel(p.retailer)].join(' ').toLowerCase()
           if(!q.split(/\s+/).every(w=>hay.includes(w)))return false
         }
         return true
@@ -1596,6 +1598,11 @@ const TOOL_SPECS=[
         unit:{type:'string',enum:['g','ml'],description:'Unit (required when creating; preserved on existing products).'},
         price:{type:'number',minimum:0,maximum:1e7,description:'Price per pack in EUR (required when creating).'},
         url:{type:'string',maxLength:2000,description:'Optional www.ah.nl product URL.'},
+        retailer:{type:'string',enum:Object.keys(stores)},
+        listing:{type:'string',maxLength:256},
+        barcode:{type:'string'},
+        observed:{type:'string',description:'Original observation date. Clear for a manual price.'},
+        discount:{type:'boolean'},
         generic:{type:'string',description:'Optional generic food ID for USDA micronutrient matching and pack grouping. Pass empty string to clear.'},
         n:{
           type:'object',
@@ -1674,6 +1681,17 @@ const TOOL_SPECS=[
       if(generic)product.generic=generic
       if(existing?.image&&existing.url===url)product.image=existing.image
       if(existing?.barcode)product.barcode=existing.barcode
+      if(existing?.retailer||args.retailer){
+        const ref=existing?.retailer?existing:args
+        assert(Object.hasOwn(stores,ref.retailer),'Unknown retailer')
+        const observed=existing&&(existing.price!==price||existing.size!==size)?'':ref.observed||''
+        Object.assign(product,{retailer:ref.retailer,listing:ref.listing||'',barcode:ref.barcode||'',observed,discount:!!observed&&!!ref.discount})
+        assert(productLink(product),'Invalid catalog reference')
+        assert(!url||url===productLink(product),'Mismatched product URL')
+        assert(!Object.values(state.products).some(p=>p.id!==id&&sameListing(product,p)),'Product already saved')
+        if(observed)product.source=product.listing?'Checkjebon':'Open Prices'
+        if(existing?.source==='Estimate')product.source='Estimate'
+      }
 
       const changes={['product:'+id]:product}
       validateChanges(changes)
