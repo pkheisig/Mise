@@ -1,0 +1,4582 @@
+[
+  {
+    "id": "honey",
+    "title": "Honey-Soy Chicken",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        100
+      ],
+      [
+        "broccoli",
+        115
+      ],
+      [
+        "pepper",
+        60
+      ],
+      [
+        "edamame",
+        75
+      ],
+      [
+        "soy",
+        12
+      ],
+      [
+        "honey",
+        8
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "paprika",
+        1
+      ],
+      [
+        "ginger",
+        3
+      ],
+      [
+        "yogurt",
+        35
+      ],
+      [
+        "bang",
+        10
+      ],
+      [
+        "sesame",
+        5
+      ],
+      [
+        "spring",
+        10
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker according to its instructions. Cook edamame according to the package.",
+      "Mix soy, honey, garlic, paprika and grated ginger. Coat diced chicken. Air-fry at 200°C for about 13–16 minutes, turning halfway.",
+      "Toss broccoli and pepper with oil and air-fry in a separate batch at 200°C for 10–12 minutes. Stir yogurt and bang sauce together.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack rice, chicken and vegetables. Add the cold sauce, sesame and spring onion after reheating."
+    ],
+    "image": "lunch-a-honey-soy-chicken.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "shawarma",
+    "title": "Chicken Shawarma",
+    "slot": "Dinner",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        250
+      ],
+      [
+        "zucchini",
+        110
+      ],
+      [
+        "pepper",
+        55
+      ],
+      [
+        "onion",
+        25
+      ],
+      [
+        "cucumber",
+        30
+      ],
+      [
+        "tomato",
+        30
+      ],
+      [
+        "spinach",
+        25
+      ],
+      [
+        "shawarma",
+        5
+      ],
+      [
+        "oil",
+        10
+      ],
+      [
+        "lemon",
+        10
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "paprika",
+        1
+      ],
+      [
+        "cottage",
+        45
+      ],
+      [
+        "yogurt",
+        20
+      ],
+      [
+        "feta",
+        35
+      ]
+    ],
+    "steps": [
+      "Halve potatoes, toss with some oil, paprika and oregano. Air-fry at 200°C for 18–22 minutes, shaking until tender.",
+      "Coat diced chicken with shawarma spice and some oil. Air-fry in a separate batch at 200°C for 13–16 minutes, turning halfway.",
+      "Cook sliced zucchini, pepper and onion in a pan with remaining oil for 7–9 minutes. Mix cottage cheese, yogurt, lemon and garlic for the sauce.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack the hot components separately from cucumber, tomato, spinach, feta and sauce."
+    ],
+    "image": "dinner-a-shawarma-bowl.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "udon",
+    "title": "Teriyaki Peanut Udon",
+    "slot": "Lunch",
+    "minutes": 25,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        165
+      ],
+      [
+        "wok",
+        150
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "spring",
+        10
+      ],
+      [
+        "teriyaki",
+        25
+      ],
+      [
+        "soy",
+        5
+      ],
+      [
+        "honey",
+        5
+      ],
+      [
+        "lime",
+        10
+      ],
+      [
+        "peanut",
+        15
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Heat oil in a wide pan. Sear diced chicken over medium-high heat for 6–8 minutes.",
+      "Add wok vegetables and cook for 4–5 minutes. Stir in teriyaki, soy and honey.",
+      "Add udon and a splash of water, loosening noodles as they heat for 2–3 minutes. Fold in spinach.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack peanuts, spring onion and lime separately. Add after reheating."
+    ],
+    "image": "lunch-b-teriyaki-udon.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "texmex",
+    "title": "Tex-Mex Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        100
+      ],
+      [
+        "pepper",
+        100
+      ],
+      [
+        "onion",
+        40
+      ],
+      [
+        "tomato",
+        55
+      ],
+      [
+        "spinach",
+        25
+      ],
+      [
+        "corn",
+        55
+      ],
+      [
+        "paprika",
+        2
+      ],
+      [
+        "cumin",
+        2
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "lime",
+        10
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "beans",
+        84
+      ],
+      [
+        "yogurt",
+        50
+      ],
+      [
+        "cheddar",
+        20
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker. Rinse beans and corn. Warm them with the cooked rice.",
+      "Toss diced chicken with paprika, cumin, garlic and oil. Air-fry at 200°C for 13–16 minutes, turning halfway.",
+      "Pan-fry pepper and onion for 7–9 minutes. Mix yogurt with lime and a little of the measured cumin.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack rice, beans, chicken and cooked vegetables. Add tomato, spinach, cheddar and cold crema after reheating."
+    ],
+    "image": "dinner-b-texmex-bowl.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "breakfast",
+    "title": "Sourdough Melt",
+    "slot": "Breakfast",
+    "minutes": 12,
+    "items": [
+      [
+        "bread",
+        100
+      ],
+      [
+        "cheddar",
+        20
+      ],
+      [
+        "ham",
+        35
+      ],
+      [
+        "spinach",
+        40
+      ],
+      [
+        "mozzarella",
+        115
+      ],
+      [
+        "tomato",
+        110
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "balsamic",
+        8
+      ],
+      [
+        "oregano",
+        1
+      ]
+    ],
+    "steps": [
+      "Layer cheddar, ham and spinach between the bread.",
+      "Air-fry at 190°C for 3–5 minutes until golden and the cheese melts.",
+      "Serve with mozzarella and tomatoes, dressed with oil, balsamic and oregano."
+    ],
+    "image": "breakfast-sourdough-melt.jpg",
+    "keep": "Best made fresh. Keep ingredients refrigerated and assemble just before cooking."
+  },
+  {
+    "id": "yogurt",
+    "title": "Greek Yogurt Bowl",
+    "slot": "Snack",
+    "minutes": 3,
+    "items": [
+      [
+        "yogurt",
+        280
+      ],
+      [
+        "nuts",
+        35
+      ],
+      [
+        "raisins",
+        25
+      ],
+      [
+        "coconut",
+        15
+      ],
+      [
+        "honey",
+        20
+      ]
+    ],
+    "steps": [
+      "Spoon yogurt into a bowl and top with nuts, raisins and coconut.",
+      "Drizzle with honey."
+    ],
+    "image": "snack-greek-yogurt-bowl.jpg",
+    "keep": "Keep chilled at 4°C or below. Eat within 2 days. Pack toppings separately."
+  },
+  {
+    "id": "sweet-potato-feta",
+    "title": "Sweet Potato Feta Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "sweetpotato",
+        250
+      ],
+      [
+        "broccoli",
+        150
+      ],
+      [
+        "pepper",
+        80
+      ],
+      [
+        "tomato",
+        50
+      ],
+      [
+        "paprika",
+        2
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        10
+      ],
+      [
+        "lemon",
+        10
+      ],
+      [
+        "feta",
+        35
+      ],
+      [
+        "nuts",
+        15
+      ]
+    ],
+    "steps": [
+      "Dice sweet potato and air-fry with some oil at 190°C for 18–22 minutes, shaking halfway.",
+      "Season diced chicken with paprika and garlic. Pan-fry in remaining oil for 8–10 minutes.",
+      "Steam broccoli for 5–7 minutes and pan-fry pepper until tender. Halve tomatoes.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack chicken, sweet potato and cooked vegetables. Add tomato, feta, nuts and lemon after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "coconut-curry",
+    "title": "Coconut Chicken Curry",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        90
+      ],
+      [
+        "broccoli",
+        120
+      ],
+      [
+        "pepper",
+        100
+      ],
+      [
+        "onion",
+        40
+      ],
+      [
+        "curry",
+        15
+      ],
+      [
+        "coconutmilk",
+        120
+      ],
+      [
+        "ginger",
+        5
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "lime",
+        10
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker.",
+      "Brown diced chicken in oil for 5 minutes, then add onion, grated ginger and mild curry paste and stir for 1 minute.",
+      "Add coconut milk, broccoli and pepper. Simmer gently for 10–12 minutes until vegetables are tender.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack curry and rice. Finish with lime after reheating."
+    ],
+    "image": null,
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "lemon-oregano",
+    "title": "Lemon Oregano Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        95
+      ],
+      [
+        "zucchini",
+        130
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "onion",
+        40
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "oregano",
+        2
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        10
+      ],
+      [
+        "feta",
+        30
+      ]
+    ],
+    "steps": [
+      "Prepare couscous with boiling water according to the packet and fluff.",
+      "Season diced chicken with oregano and garlic. Pan-fry in oil for 8–10 minutes.",
+      "Add zucchini and onion. Cook for 6–8 minutes, then briefly warm the tomatoes. Stir lemon juice through the pan.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack with couscous and add feta after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "peanut-lime",
+    "title": "Peanut Lime Chicken",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        90
+      ],
+      [
+        "carrot",
+        90
+      ],
+      [
+        "broccoli",
+        110
+      ],
+      [
+        "pepper",
+        60
+      ],
+      [
+        "peanutbutter",
+        25
+      ],
+      [
+        "soy",
+        10
+      ],
+      [
+        "lime",
+        15
+      ],
+      [
+        "ginger",
+        5
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "spring",
+        10
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker. Mix peanut butter, soy, lime, grated ginger and a splash of hot water into a pourable sauce.",
+      "Pan-fry diced chicken in oil for 8–10 minutes.",
+      "Add thinly sliced carrot, broccoli and pepper. Stir-fry 6–8 minutes, adding a splash of water and covering briefly if needed. Stir in sauce and heat gently.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack with rice. Add spring onion after reheating."
+    ],
+    "image": null,
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "pesto-pasta",
+    "title": "Pesto Chicken Pasta",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        100
+      ],
+      [
+        "zucchini",
+        120
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "spinach",
+        50
+      ],
+      [
+        "pesto",
+        25
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "mozzarella",
+        50
+      ]
+    ],
+    "steps": [
+      "Cook pasta according to its packet. Reserve a little cooking water.",
+      "Pan-fry diced chicken in oil for 8–10 minutes.",
+      "Add zucchini and cook for 5–7 minutes. Add tomato and spinach until wilted. Toss with pasta, pesto and a splash of cooking water.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack mozzarella separately and add after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "paprika-chickpea",
+    "title": "Paprika Chickpea Skillet",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        230
+      ],
+      [
+        "pepper",
+        120
+      ],
+      [
+        "onion",
+        50
+      ],
+      [
+        "spinach",
+        70
+      ],
+      [
+        "paprika",
+        2
+      ],
+      [
+        "cumin",
+        1
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        10
+      ],
+      [
+        "chickpeas",
+        90
+      ],
+      [
+        "yogurt",
+        45
+      ],
+      [
+        "lemon",
+        10
+      ]
+    ],
+    "steps": [
+      "Halve potatoes and air-fry with some oil at 200°C for 18–22 minutes until tender.",
+      "Season diced chicken with paprika, cumin and garlic. Pan-fry in remaining oil for 8–10 minutes.",
+      "Add pepper and onion for 6–8 minutes. Add rinsed chickpeas and spinach and heat through. Mix yogurt and lemon.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack the skillet and potatoes. Keep yogurt sauce cold until serving."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "ginger-soy",
+    "title": "Ginger Soy Chicken",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        180
+      ],
+      [
+        "mushroom",
+        100
+      ],
+      [
+        "carrot",
+        80
+      ],
+      [
+        "wok",
+        90
+      ],
+      [
+        "soy",
+        15
+      ],
+      [
+        "honey",
+        6
+      ],
+      [
+        "ginger",
+        8
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "sesame",
+        8
+      ]
+    ],
+    "steps": [
+      "Mix soy, honey, grated ginger and garlic with a splash of water.",
+      "Pan-fry diced chicken in oil for 8–10 minutes.",
+      "Add sliced mushroom, carrot and wok vegetables. Cook 6–8 minutes. Add udon and sauce, tossing for 2–3 minutes until hot.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack sesame separately and sprinkle on after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "tomato-lentil",
+    "title": "Tomato Lentil Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        85
+      ],
+      [
+        "zucchini",
+        110
+      ],
+      [
+        "carrot",
+        80
+      ],
+      [
+        "onion",
+        50
+      ],
+      [
+        "spinach",
+        40
+      ],
+      [
+        "passata",
+        130
+      ],
+      [
+        "oregano",
+        2
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "lentils",
+        90
+      ]
+    ],
+    "steps": [
+      "Prepare couscous according to the packet.",
+      "Pan-fry diced chicken in oil for 5 minutes. Add onion and carrot and cook for 4 minutes.",
+      "Add zucchini, passata, oregano and garlic. Simmer 10 minutes. Stir in drained lentils and spinach and heat through.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack the stew over couscous."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "balsamic-caprese",
+    "title": "Balsamic Caprese Chicken",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        250
+      ],
+      [
+        "tomato",
+        130
+      ],
+      [
+        "zucchini",
+        100
+      ],
+      [
+        "spinach",
+        40
+      ],
+      [
+        "balsamic",
+        15
+      ],
+      [
+        "oregano",
+        2
+      ],
+      [
+        "oil",
+        10
+      ],
+      [
+        "mozzarella",
+        55
+      ]
+    ],
+    "steps": [
+      "Halve potatoes, toss with some oil and air-fry at 200°C for 18–22 minutes until tender.",
+      "Season diced chicken with oregano. Pan-fry in remaining oil for 8–10 minutes.",
+      "Add zucchini and cook 6–8 minutes. Add tomatoes and spinach for the final 2 minutes. Drizzle with balsamic.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack potatoes and chicken mixture. Keep mozzarella chilled and add after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "teriyaki-rice",
+    "title": "Teriyaki Chicken Rice",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        90
+      ],
+      [
+        "broccoli",
+        110
+      ],
+      [
+        "pepper",
+        90
+      ],
+      [
+        "edamame",
+        75
+      ],
+      [
+        "teriyaki",
+        30
+      ],
+      [
+        "ginger",
+        5
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "sesame",
+        8
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker and edamame according to the packet.",
+      "Pan-fry diced chicken in oil for 8–10 minutes.",
+      "Add broccoli and pepper with a splash of water. Cover and cook 6–8 minutes. Stir in grated ginger and teriyaki and heat through.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack with rice and edamame. Add sesame after reheating."
+    ],
+    "image": null,
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "fajita-wrap",
+    "title": "Chicken Fajita Wrap",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "tortilla",
+        100
+      ],
+      [
+        "pepper",
+        130
+      ],
+      [
+        "onion",
+        60
+      ],
+      [
+        "tomato",
+        60
+      ],
+      [
+        "spinach",
+        30
+      ],
+      [
+        "paprika",
+        2
+      ],
+      [
+        "cumin",
+        2
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "lime",
+        10
+      ],
+      [
+        "yogurt",
+        50
+      ],
+      [
+        "cheddar",
+        20
+      ]
+    ],
+    "steps": [
+      "Mix yogurt and lime for a cold sauce.",
+      "Season diced chicken with paprika and cumin. Pan-fry in oil for 8–10 minutes.",
+      "Add pepper and onion and cook for 6–8 minutes. Warm the tortillas in a clean pan.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack the filling separately. After reheating, fill tortillas with chicken, vegetables, tomato, spinach, cheddar and sauce."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "curry-chickpea",
+    "title": "Chicken Chickpea Curry",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        85
+      ],
+      [
+        "carrot",
+        100
+      ],
+      [
+        "zucchini",
+        110
+      ],
+      [
+        "onion",
+        50
+      ],
+      [
+        "curry",
+        15
+      ],
+      [
+        "coconutmilk",
+        100
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "lemon",
+        10
+      ],
+      [
+        "chickpeas",
+        90
+      ]
+    ],
+    "steps": [
+      "Prepare couscous according to the packet.",
+      "Brown diced chicken in oil for 5 minutes. Add onion and curry paste and stir for 1 minute.",
+      "Add carrot, zucchini, coconut milk and a splash of water. Simmer 10–12 minutes. Add drained chickpeas and heat through.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack over couscous and finish with lemon after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "mushroom-pasta",
+    "title": "Creamy Mushroom Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        95
+      ],
+      [
+        "mushroom",
+        145
+      ],
+      [
+        "spinach",
+        70
+      ],
+      [
+        "onion",
+        40
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "cottage",
+        90
+      ]
+    ],
+    "steps": [
+      "Cook pasta according to the packet. Reserve a little cooking water.",
+      "Pan-fry diced chicken in oil for 8–10 minutes.",
+      "Add mushrooms and onion. Cook 6–8 minutes. Stir in garlic and spinach, then reduce heat and fold in cottage cheese and a splash of pasta water.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack with pasta. Reheat gently, stirring until hot throughout."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "shawarma-couscous",
+    "title": "Shawarma Couscous",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        95
+      ],
+      [
+        "cucumber",
+        100
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "pepper",
+        70
+      ],
+      [
+        "shawarma",
+        5
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "yogurt",
+        60
+      ],
+      [
+        "feta",
+        25
+      ]
+    ],
+    "steps": [
+      "Prepare couscous according to the packet.",
+      "Season diced chicken with shawarma spice and pan-fry in oil for 8–10 minutes.",
+      "Dice cucumber, tomato and pepper. Mix yogurt, lemon and garlic into a sauce.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack chicken and couscous separately from the fresh vegetables, feta and sauce. Add cold components after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "smoky-bean",
+    "title": "Smoky Bean Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "sweetpotato",
+        220
+      ],
+      [
+        "pepper",
+        120
+      ],
+      [
+        "onion",
+        50
+      ],
+      [
+        "tomato",
+        90
+      ],
+      [
+        "paprika",
+        2
+      ],
+      [
+        "cumin",
+        2
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "lime",
+        10
+      ],
+      [
+        "beans",
+        100
+      ],
+      [
+        "yogurt",
+        50
+      ]
+    ],
+    "steps": [
+      "Dice sweet potato and air-fry with oil at 190°C for 18–22 minutes until tender.",
+      "Season diced chicken with paprika and cumin. Pan-fry for 8–10 minutes.",
+      "Add pepper and onion and cook for 6–8 minutes. Add rinsed beans and tomatoes and heat through. Stir lime into yogurt.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack the skillet and sweet potato. Keep yogurt sauce separate and cold."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "sesame-noodles",
+    "title": "Sesame Chicken Noodles",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        180
+      ],
+      [
+        "broccoli",
+        120
+      ],
+      [
+        "carrot",
+        90
+      ],
+      [
+        "spring",
+        20
+      ],
+      [
+        "soy",
+        12
+      ],
+      [
+        "honey",
+        8
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "sesame",
+        10
+      ],
+      [
+        "peanut",
+        15
+      ]
+    ],
+    "steps": [
+      "Mix soy, honey and garlic with a splash of water.",
+      "Pan-fry diced chicken in oil for 8–10 minutes.",
+      "Add broccoli and thin carrot. Stir-fry with a splash of water for 6–8 minutes. Add udon and sauce and toss until hot.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack sesame, peanuts and spring onion separately. Add after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "mediterranean-rice",
+    "title": "Mediterranean Chicken Rice",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        90
+      ],
+      [
+        "zucchini",
+        110
+      ],
+      [
+        "pepper",
+        90
+      ],
+      [
+        "tomato",
+        70
+      ],
+      [
+        "oregano",
+        2
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        8
+      ],
+      [
+        "feta",
+        35
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker.",
+      "Season diced chicken with oregano and garlic. Pan-fry in oil for 8–10 minutes.",
+      "Add zucchini and pepper and cook for 6–8 minutes. Briefly warm tomato and finish with lemon.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack with rice. Add feta after reheating."
+    ],
+    "image": null,
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "pesto-potato",
+    "title": "Pesto Potato Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        250
+      ],
+      [
+        "broccoli",
+        140
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "spinach",
+        40
+      ],
+      [
+        "pesto",
+        25
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "lemon",
+        10
+      ],
+      [
+        "mozzarella",
+        50
+      ]
+    ],
+    "steps": [
+      "Halve potatoes and air-fry with oil at 200°C for 18–22 minutes until tender. Steam broccoli for 5–7 minutes.",
+      "Pan-fry diced chicken for 8–10 minutes.",
+      "Add tomato and spinach to the pan for 2–3 minutes, then stir in pesto and lemon.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack chicken, potatoes and broccoli. Add mozzarella after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "coconut-ginger",
+    "title": "Coconut Ginger Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        90
+      ],
+      [
+        "carrot",
+        100
+      ],
+      [
+        "peas",
+        80
+      ],
+      [
+        "pepper",
+        80
+      ],
+      [
+        "coconutmilk",
+        110
+      ],
+      [
+        "ginger",
+        8
+      ],
+      [
+        "soy",
+        10
+      ],
+      [
+        "lime",
+        10
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker.",
+      "Pan-fry diced chicken in oil for 5 minutes. Add grated ginger and sliced carrot and pepper.",
+      "Add coconut milk and soy. Simmer 10–12 minutes. Add peas and cook until hot.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack with rice. Finish with lime after reheating."
+    ],
+    "image": null,
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "tomato-mozzarella",
+    "title": "Tomato Mozzarella Chicken",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        95
+      ],
+      [
+        "zucchini",
+        120
+      ],
+      [
+        "mushroom",
+        90
+      ],
+      [
+        "onion",
+        40
+      ],
+      [
+        "passata",
+        150
+      ],
+      [
+        "oregano",
+        2
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "mozzarella",
+        65
+      ]
+    ],
+    "steps": [
+      "Cook pasta according to the packet.",
+      "Pan-fry diced chicken in oil for 5 minutes. Add onion, zucchini and mushroom and cook 6–8 minutes.",
+      "Add passata, oregano and garlic. Simmer 8–10 minutes until the chicken is cooked.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack with pasta. Add mozzarella after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "lime-avocado",
+    "title": "Lime Chicken Bowl",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        90
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "cucumber",
+        100
+      ],
+      [
+        "corn",
+        70
+      ],
+      [
+        "cumin",
+        2
+      ],
+      [
+        "paprika",
+        2
+      ],
+      [
+        "lime",
+        15
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "beans",
+        80
+      ],
+      [
+        "avocado",
+        70
+      ],
+      [
+        "yogurt",
+        40
+      ]
+    ],
+    "steps": [
+      "Prepare couscous according to the packet. Rinse beans and corn.",
+      "Season diced chicken with cumin and paprika. Pan-fry in oil for 8–10 minutes.",
+      "Dice tomato and cucumber. Mix yogurt and lime for a sauce.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack chicken, couscous and beans separately from the vegetables and sauce. Cut avocado fresh and add after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "lemon-lentil",
+    "title": "Lemon Lentil Chicken",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        220
+      ],
+      [
+        "carrot",
+        100
+      ],
+      [
+        "zucchini",
+        100
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "oregano",
+        2
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        8
+      ],
+      [
+        "lentils",
+        100
+      ],
+      [
+        "feta",
+        25
+      ]
+    ],
+    "steps": [
+      "Halve potatoes and air-fry with some oil at 200°C for 18–22 minutes until tender.",
+      "Season diced chicken with oregano and garlic. Pan-fry in remaining oil for 8–10 minutes.",
+      "Add thin carrot and zucchini and cook 6–8 minutes. Stir in lentils and spinach until hot, then add lemon.",
+      "Cook chicken to 74°C in the thickest pieces, checking with a food thermometer. Use clean utensils for cooked food.",
+      "Pack with potatoes. Add feta after reheating."
+    ],
+    "image": null,
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "banana-oats",
+    "title": "Banana Overnight Oats",
+    "slot": "Snack",
+    "minutes": 5,
+    "items": [
+      [
+        "oats",
+        125
+      ],
+      [
+        "quark",
+        200
+      ],
+      [
+        "banana",
+        120
+      ],
+      [
+        "peanutbutter",
+        45
+      ],
+      [
+        "honey",
+        18
+      ]
+    ],
+    "steps": [
+      "Stir oats into quark with a splash of water and refrigerate overnight.",
+      "Slice banana over the oats and finish with peanut butter and honey."
+    ],
+    "image": null,
+    "keep": "Keep chilled at 4°C or below. Eat within 2 days. Pack toppings separately."
+  },
+  {
+    "id": "egg-spinach",
+    "title": "Spinach Egg Toast",
+    "slot": "Breakfast",
+    "minutes": 12,
+    "items": [
+      [
+        "bread",
+        100
+      ],
+      [
+        "egg",
+        150
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "feta",
+        30
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Cook spinach and tomatoes in oil for 3–4 minutes.",
+      "Beat eggs, add to the pan and stir gently until fully set. Crumble feta over the top.",
+      "Toast bread in a clean pan and serve alongside."
+    ],
+    "image": null,
+    "keep": "Best eaten fresh. Refrigerate leftovers promptly and eat within 2 days. Reheat to 74°C."
+  },
+  {
+    "id": "quark-banana",
+    "title": "Banana Peanut Quark",
+    "slot": "Snack",
+    "minutes": 3,
+    "items": [
+      [
+        "quark",
+        250
+      ],
+      [
+        "banana",
+        120
+      ],
+      [
+        "peanutbutter",
+        20
+      ],
+      [
+        "coconut",
+        10
+      ]
+    ],
+    "steps": [
+      "Spoon quark into a bowl and add sliced banana.",
+      "Swirl in peanut butter and sprinkle with coconut."
+    ],
+    "image": null,
+    "keep": "Keep chilled at 4°C or below. Eat within 2 days. Pack toppings separately."
+  },
+  {
+    "id": "cottage-toast",
+    "title": "Tomato Cottage Toast",
+    "slot": "Breakfast",
+    "minutes": 8,
+    "items": [
+      [
+        "bread",
+        100
+      ],
+      [
+        "cottage",
+        130
+      ],
+      [
+        "tomato",
+        80
+      ],
+      [
+        "balsamic",
+        10
+      ],
+      [
+        "oregano",
+        1
+      ]
+    ],
+    "steps": [
+      "Toast bread in a dry pan until golden.",
+      "Spoon cottage cheese over the toast, add sliced tomatoes, balsamic and oregano."
+    ],
+    "image": null,
+    "keep": "Keep cottage cheese and tomatoes chilled. Assemble toast just before eating."
+  },
+  {
+    "id": "banana-oat-pancake",
+    "title": "Banana Oat Pancakes",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "oats",
+        70
+      ],
+      [
+        "banana",
+        120
+      ],
+      [
+        "egg",
+        100
+      ],
+      [
+        "yogurt",
+        100
+      ],
+      [
+        "oil",
+        5
+      ],
+      [
+        "honey",
+        10
+      ]
+    ],
+    "steps": [
+      "Mash banana, beat in eggs, then stir in oats. Rest for 5 minutes.",
+      "Heat oil in a nonstick pan over medium-low heat. Spoon in small pancakes and cook for 2–3 minutes per side until set throughout.",
+      "Serve with yogurt and honey."
+    ],
+    "image": null,
+    "keep": "Refrigerate pancakes promptly and eat within 2 days. Reheat to 74°C. Add yogurt afterward."
+  },
+  {
+    "id": "new-lemon-pea-chicken-rice",
+    "title": "Lemon Pea Chicken Rice",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        100
+      ],
+      [
+        "peas",
+        120
+      ],
+      [
+        "carrot",
+        100
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "feta",
+        45
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice according to the package. Pan-fry diced carrot in oil until nearly tender, add peas prepared according to the package and wilt the spinach. Fold in the chicken and a squeeze of lemon; serve over rice with crumbled feta."
+    ],
+    "image": "new-lemon-pea-chicken-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-creamy-pesto-chicken-couscous",
+    "title": "Creamy Pesto Chicken Couscous",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        110
+      ],
+      [
+        "zucchini",
+        140
+      ],
+      [
+        "tomato",
+        120
+      ],
+      [
+        "spinach",
+        40
+      ],
+      [
+        "pesto",
+        20
+      ],
+      [
+        "yogurt",
+        50
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare couscous according to the package. Sauté sliced zucchini in oil until tender and wilt the spinach. Mix pesto and yogurt, then toss with the couscous, chicken and vegetables. Top with diced tomato."
+    ],
+    "image": "new-creamy-pesto-chicken-couscous.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-ginger-chicken-edamame-rice",
+    "title": "Ginger Chicken Edamame Rice",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        100
+      ],
+      [
+        "edamame",
+        120
+      ],
+      [
+        "carrot",
+        100
+      ],
+      [
+        "broccoli",
+        100
+      ],
+      [
+        "ginger",
+        6
+      ],
+      [
+        "soy",
+        15
+      ],
+      [
+        "sesame",
+        10
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice and edamame separately according to their packages. Stir-fry sliced carrot and broccoli in oil until tender-crisp, adding grated ginger for the final minute. Toss with chicken, edamame and soy sauce; serve over rice with sesame."
+    ],
+    "image": "new-ginger-chicken-edamame-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-mozzarella-tomato-pasta",
+    "title": "Chicken Mozzarella Tomato Pasta",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        110
+      ],
+      [
+        "tomato",
+        150
+      ],
+      [
+        "zucchini",
+        130
+      ],
+      [
+        "spinach",
+        40
+      ],
+      [
+        "mozzarella",
+        75
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook pasta according to the package. Sauté sliced zucchini in oil until tender; add chopped tomato and oregano and simmer until softened. Wilt in spinach, toss with pasta and chicken, and top with mozzarella."
+    ],
+    "image": "new-chicken-mozzarella-tomato-pasta.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-avocado-corn-wrap",
+    "title": "Chicken Avocado Corn Wrap",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "tortilla",
+        100
+      ],
+      [
+        "corn",
+        100
+      ],
+      [
+        "tomato",
+        120
+      ],
+      [
+        "spinach",
+        50
+      ],
+      [
+        "avocado",
+        90
+      ],
+      [
+        "yogurt",
+        50
+      ],
+      [
+        "lime",
+        10
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Warm the tortillas in a dry pan. Heat corn in oil and wilt the spinach. Mix yogurt with lime juice, then fill the tortillas with chicken, corn, spinach, diced tomato, sliced avocado and the lime yogurt."
+    ],
+    "image": "new-chicken-avocado-corn-wrap.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-peanut-chicken-broccoli-noodles",
+    "title": "Peanut Chicken Broccoli Noodles",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        250
+      ],
+      [
+        "broccoli",
+        160
+      ],
+      [
+        "carrot",
+        100
+      ],
+      [
+        "peanutbutter",
+        30
+      ],
+      [
+        "soy",
+        12
+      ],
+      [
+        "lime",
+        10
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare udon according to the package. Stir-fry broccoli and sliced carrot in oil until tender-crisp. Whisk peanut butter with soy sauce, lime juice and a little warm water; toss with the noodles, vegetables and chicken until heated through."
+    ],
+    "image": "new-peanut-chicken-broccoli-noodles.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-feta-chickpea-couscous",
+    "title": "Chicken Feta Chickpea Couscous",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        80
+      ],
+      [
+        "chickpeas",
+        100
+      ],
+      [
+        "cucumber",
+        100
+      ],
+      [
+        "tomato",
+        120
+      ],
+      [
+        "feta",
+        40
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare couscous according to the package. Drain and rinse chickpeas, then toss with diced cucumber and tomato, lemon juice and oil. Fold in couscous and chicken; crumble feta over the top."
+    ],
+    "image": "new-chicken-feta-chickpea-couscous.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-mushroom-spinach-chicken-rice",
+    "title": "Mushroom Spinach Chicken Rice",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        100
+      ],
+      [
+        "mushroom",
+        160
+      ],
+      [
+        "spinach",
+        100
+      ],
+      [
+        "peas",
+        80
+      ],
+      [
+        "cottage",
+        80
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice and peas according to their packages. Sauté sliced mushrooms in oil until browned, then cook minced garlic for 30 seconds. Add peas and spinach, cooking until wilted. Stir cottage cheese with a little warm water, then fold it into the pan off the heat with the chicken; serve over rice."
+    ],
+    "image": "new-mushroom-spinach-chicken-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-sweet-potato-black-bean-bowl",
+    "title": "Chicken Sweet Potato Black Bean Bowl",
+    "slot": "Lunch",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "sweetpotato",
+        350
+      ],
+      [
+        "beans",
+        120
+      ],
+      [
+        "pepper",
+        120
+      ],
+      [
+        "corn",
+        80
+      ],
+      [
+        "yogurt",
+        60
+      ],
+      [
+        "cumin",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube sweet potato and air-fry at 200°C for 18–22 minutes, shaking until tender. Sauté diced pepper in oil with cumin, then add drained, rinsed beans and corn; heat through. Serve with chicken and sweet potato, topped with yogurt."
+    ],
+    "image": "new-chicken-sweet-potato-black-bean-bowl.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-sesame-chicken-pea-udon",
+    "title": "Sesame Chicken Pea Udon",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        250
+      ],
+      [
+        "peas",
+        120
+      ],
+      [
+        "wok",
+        180
+      ],
+      [
+        "sesame",
+        15
+      ],
+      [
+        "soy",
+        15
+      ],
+      [
+        "ginger",
+        5
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare udon and peas according to their packages. Stir-fry wok vegetables in oil until tender-crisp, adding grated ginger for the final minute. Toss with the chicken, peas, udon and soy sauce until hot; sprinkle with sesame."
+    ],
+    "image": "new-sesame-chicken-pea-udon.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-lemon-chicken-lentil-potato-salad",
+    "title": "Lemon Chicken Lentil Potato Salad",
+    "slot": "Lunch",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        350
+      ],
+      [
+        "lentils",
+        140
+      ],
+      [
+        "cucumber",
+        100
+      ],
+      [
+        "tomato",
+        120
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "feta",
+        40
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube potatoes and air-fry at 200°C for 18–22 minutes, shaking until tender. Drain and rinse cooked lentils. Toss the potatoes and lentils with diced cucumber and tomato, lemon juice and oil; add chicken and crumbled feta."
+    ],
+    "image": "new-lemon-chicken-lentil-potato-salad.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-pesto-corn-pasta",
+    "title": "Chicken Pesto Corn Pasta",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        80
+      ],
+      [
+        "corn",
+        100
+      ],
+      [
+        "pepper",
+        120
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "pesto",
+        25
+      ],
+      [
+        "mozzarella",
+        50
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook pasta according to the package. Sauté diced pepper in oil until tender, add corn and wilt spinach. Toss with pasta, chicken and pesto; tear mozzarella over the top."
+    ],
+    "image": "new-chicken-pesto-corn-pasta.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-coconut-chicken-carrot-rice",
+    "title": "Coconut Chicken Carrot Rice",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        80
+      ],
+      [
+        "carrot",
+        150
+      ],
+      [
+        "peas",
+        100
+      ],
+      [
+        "spinach",
+        50
+      ],
+      [
+        "coconutmilk",
+        100
+      ],
+      [
+        "ginger",
+        5
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice and peas according to their packages. Sauté thinly sliced carrot and grated ginger in oil for 3–4 minutes. Add coconut milk and simmer until the carrot is tender, then add peas and spinach. Stir in chicken and serve over rice."
+    ],
+    "image": "new-coconut-chicken-carrot-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-hummus-style-chickpea-wrap",
+    "title": "Chicken Hummus-Style Chickpea Wrap",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "tortilla",
+        130
+      ],
+      [
+        "chickpeas",
+        120
+      ],
+      [
+        "cucumber",
+        100
+      ],
+      [
+        "carrot",
+        100
+      ],
+      [
+        "yogurt",
+        60
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "cumin",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Drain and rinse chickpeas, then mash with yogurt, lemon juice and cumin. Grate carrot and slice cucumber. Warm tortillas in a dry pan and fill with the chickpea mixture, chicken and vegetables."
+    ],
+    "image": "new-chicken-hummus-style-chickpea-wrap.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-balsamic-chicken-potato-bowl",
+    "title": "Balsamic Chicken Potato Bowl",
+    "slot": "Lunch",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        350
+      ],
+      [
+        "tomato",
+        150
+      ],
+      [
+        "mushroom",
+        140
+      ],
+      [
+        "spinach",
+        50
+      ],
+      [
+        "balsamic",
+        15
+      ],
+      [
+        "mozzarella",
+        75
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube potatoes and air-fry at 200°C for 18–22 minutes, shaking until tender. Sauté sliced mushrooms in oil until browned, add diced tomato and wilt spinach. Stir in balsamic, then serve with potatoes and chicken, topped with mozzarella."
+    ],
+    "image": "new-balsamic-chicken-potato-bowl.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-teriyaki-chicken-edamame-udon",
+    "title": "Teriyaki Chicken Edamame Udon",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        200
+      ],
+      [
+        "edamame",
+        120
+      ],
+      [
+        "wok",
+        200
+      ],
+      [
+        "teriyaki",
+        25
+      ],
+      [
+        "sesame",
+        10
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare udon and edamame according to their packages. Stir-fry wok vegetables in oil until tender-crisp, then add chicken, edamame, udon and teriyaki sauce. Toss until hot and sprinkle with sesame."
+    ],
+    "image": "new-teriyaki-chicken-edamame-udon.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-lentil-tomato-couscous",
+    "title": "Chicken Lentil Tomato Couscous",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        80
+      ],
+      [
+        "lentils",
+        140
+      ],
+      [
+        "tomato",
+        130
+      ],
+      [
+        "cucumber",
+        100
+      ],
+      [
+        "feta",
+        45
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare couscous according to the package. Drain and rinse cooked lentils, then toss with diced tomato and cucumber, oregano and oil. Mix with couscous and chicken; crumble feta over the top."
+    ],
+    "image": "new-chicken-lentil-tomato-couscous.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-avocado-rice-salad",
+    "title": "Chicken Avocado Rice Salad",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        100
+      ],
+      [
+        "corn",
+        100
+      ],
+      [
+        "cucumber",
+        120
+      ],
+      [
+        "tomato",
+        120
+      ],
+      [
+        "avocado",
+        90
+      ],
+      [
+        "lime",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice according to the package and let it cool slightly. Heat corn in oil, then toss with the rice, diced cucumber and tomato, sliced avocado and lime juice. Add the chicken."
+    ],
+    "image": "new-chicken-avocado-rice-salad.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-creamy-chicken-broccoli-pasta",
+    "title": "Creamy Chicken Broccoli Pasta",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        110
+      ],
+      [
+        "broccoli",
+        180
+      ],
+      [
+        "peas",
+        100
+      ],
+      [
+        "cottage",
+        100
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook pasta according to the package, adding broccoli florets for the last 4–5 minutes and peas prepared according to the package. Drain, reserving a little cooking water. Mix cottage cheese with lemon juice and a splash of that water; toss with pasta, vegetables and chicken off the heat."
+    ],
+    "image": "new-creamy-chicken-broccoli-pasta.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-peanut-carrot-couscous",
+    "title": "Chicken Peanut Carrot Couscous",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        80
+      ],
+      [
+        "carrot",
+        160
+      ],
+      [
+        "edamame",
+        100
+      ],
+      [
+        "spinach",
+        50
+      ],
+      [
+        "peanutbutter",
+        25
+      ],
+      [
+        "lime",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare couscous and edamame according to their packages. Sauté grated carrot in oil until tender and wilt the spinach. Whisk peanut butter with lime juice and a little warm water; toss with couscous, edamame, vegetables and chicken."
+    ],
+    "image": "new-chicken-peanut-carrot-couscous.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-feta-zucchini-wrap",
+    "title": "Chicken Feta Zucchini Wrap",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "tortilla",
+        130
+      ],
+      [
+        "zucchini",
+        160
+      ],
+      [
+        "pepper",
+        120
+      ],
+      [
+        "spinach",
+        50
+      ],
+      [
+        "feta",
+        45
+      ],
+      [
+        "yogurt",
+        60
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Sauté sliced zucchini and pepper in oil until tender, then wilt spinach. Mix crumbled feta with yogurt. Warm tortillas in a dry pan and fill with chicken, vegetables and the feta yogurt."
+    ],
+    "image": "new-chicken-feta-zucchini-wrap.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-soy-chicken-sweet-potato-bowl",
+    "title": "Soy Chicken Sweet Potato Bowl",
+    "slot": "Lunch",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "sweetpotato",
+        250
+      ],
+      [
+        "broccoli",
+        150
+      ],
+      [
+        "edamame",
+        120
+      ],
+      [
+        "carrot",
+        100
+      ],
+      [
+        "soy",
+        15
+      ],
+      [
+        "sesame",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube sweet potato and air-fry at 200°C for 18–22 minutes, shaking until tender. Prepare edamame according to the package. Stir-fry broccoli and sliced carrot in oil until tender-crisp; toss with edamame, chicken and soy sauce. Serve with sweet potato and sesame."
+    ],
+    "image": "new-soy-chicken-sweet-potato-bowl.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-tomato-bean-rice",
+    "title": "Chicken Tomato Bean Rice",
+    "slot": "Lunch",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        80
+      ],
+      [
+        "beans",
+        120
+      ],
+      [
+        "tomato",
+        140
+      ],
+      [
+        "pepper",
+        100
+      ],
+      [
+        "cheddar",
+        30
+      ],
+      [
+        "cumin",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice according to the package. Sauté diced pepper in oil with cumin until tender; add chopped tomato and drained, rinsed beans, and simmer until hot. Stir in chicken, spoon over rice and top with cheddar."
+    ],
+    "image": "new-chicken-tomato-bean-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-pea-lemon-pasta",
+    "title": "Chicken Pea Lemon Pasta",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        110
+      ],
+      [
+        "peas",
+        140
+      ],
+      [
+        "zucchini",
+        150
+      ],
+      [
+        "spinach",
+        50
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "feta",
+        40
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook pasta and peas according to their packages. Sauté sliced zucchini in oil until tender and wilt spinach. Toss with pasta, peas, chicken and lemon juice; crumble feta over the top."
+    ],
+    "image": "new-chicken-pea-lemon-pasta.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-coconut-chicken-lentil-rice",
+    "title": "Coconut Chicken Lentil Rice",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        80
+      ],
+      [
+        "lentils",
+        140
+      ],
+      [
+        "carrot",
+        140
+      ],
+      [
+        "spinach",
+        70
+      ],
+      [
+        "coconutmilk",
+        100
+      ],
+      [
+        "ginger",
+        5
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice according to the package. Sauté thinly sliced carrot and grated ginger in oil, then add coconut milk and simmer until carrot is tender. Stir in drained, rinsed cooked lentils and spinach; heat through and serve with chicken over rice."
+    ],
+    "image": "new-coconut-chicken-lentil-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-chickpea-tomato-pot",
+    "title": "Chicken Chickpea Tomato Pot",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        80
+      ],
+      [
+        "chickpeas",
+        140
+      ],
+      [
+        "passata",
+        180
+      ],
+      [
+        "zucchini",
+        150
+      ],
+      [
+        "yogurt",
+        60
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare couscous according to the package. Sauté diced zucchini in oil until softened, then add oregano, passata and drained, rinsed chickpeas. Simmer for 5–8 minutes, stir in chicken and serve over couscous with yogurt."
+    ],
+    "image": "new-chicken-chickpea-tomato-pot.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-broccoli-peanut-rice",
+    "title": "Chicken Broccoli Peanut Rice",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        80
+      ],
+      [
+        "broccoli",
+        180
+      ],
+      [
+        "carrot",
+        120
+      ],
+      [
+        "edamame",
+        100
+      ],
+      [
+        "peanutbutter",
+        25
+      ],
+      [
+        "soy",
+        12
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice and edamame according to their packages. Stir-fry broccoli and sliced carrot in oil until tender-crisp. Whisk peanut butter and soy sauce with a little warm water; toss with chicken, edamame and vegetables, then serve over rice."
+    ],
+    "image": "new-chicken-broccoli-peanut-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-potato-pea-skillet",
+    "title": "Chicken Potato Pea Skillet",
+    "slot": "Dinner",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        350
+      ],
+      [
+        "peas",
+        150
+      ],
+      [
+        "mushroom",
+        150
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "cottage",
+        100
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube potatoes and air-fry at 200°C for 18–22 minutes, shaking until tender. Prepare peas according to the package. Sauté sliced mushrooms in oil until browned, then wilt spinach. Toss with potatoes, peas and chicken; top with cottage cheese mixed with lemon juice."
+    ],
+    "image": "new-chicken-potato-pea-skillet.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-corn-cheddar-rice",
+    "title": "Chicken Corn Cheddar Rice",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        75
+      ],
+      [
+        "corn",
+        130
+      ],
+      [
+        "beans",
+        120
+      ],
+      [
+        "pepper",
+        150
+      ],
+      [
+        "cheddar",
+        35
+      ],
+      [
+        "yogurt",
+        50
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice according to the package. Sauté diced pepper in oil until tender, then add corn and drained, rinsed beans and heat through. Add chicken and serve over rice with cheddar and yogurt."
+    ],
+    "image": "new-chicken-corn-cheddar-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-ginger-coconut-chicken-udon",
+    "title": "Ginger Coconut Chicken Udon",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        200
+      ],
+      [
+        "wok",
+        200
+      ],
+      [
+        "edamame",
+        100
+      ],
+      [
+        "coconutmilk",
+        100
+      ],
+      [
+        "ginger",
+        8
+      ],
+      [
+        "soy",
+        10
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare udon and edamame according to their packages. Stir-fry wok vegetables and grated ginger in oil until tender-crisp. Add coconut milk and soy sauce, simmer briefly, then toss with udon, edamame and chicken until hot."
+    ],
+    "image": "new-ginger-coconut-chicken-udon.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-feta-lentil-pasta",
+    "title": "Chicken Feta Lentil Pasta",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        80
+      ],
+      [
+        "lentils",
+        130
+      ],
+      [
+        "tomato",
+        150
+      ],
+      [
+        "spinach",
+        80
+      ],
+      [
+        "feta",
+        45
+      ],
+      [
+        "lemon",
+        10
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook pasta according to the package. Warm drained, rinsed cooked lentils and chopped tomato in oil, then wilt spinach. Toss with pasta, chicken and lemon juice; top with crumbled feta."
+    ],
+    "image": "new-chicken-feta-lentil-pasta.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-pesto-sweet-potato-plate",
+    "title": "Chicken Pesto Sweet Potato Plate",
+    "slot": "Dinner",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "sweetpotato",
+        350
+      ],
+      [
+        "broccoli",
+        170
+      ],
+      [
+        "tomato",
+        130
+      ],
+      [
+        "pesto",
+        25
+      ],
+      [
+        "mozzarella",
+        70
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube sweet potato and air-fry at 200°C for 18–22 minutes, shaking until tender. Sauté broccoli in oil with a splash of water until tender. Serve with chicken, sliced tomato and mozzarella; spoon pesto over the plate."
+    ],
+    "image": "new-chicken-pesto-sweet-potato-plate.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-chickpea-spinach-rice",
+    "title": "Chicken Chickpea Spinach Rice",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        100
+      ],
+      [
+        "chickpeas",
+        130
+      ],
+      [
+        "spinach",
+        100
+      ],
+      [
+        "carrot",
+        120
+      ],
+      [
+        "yogurt",
+        70
+      ],
+      [
+        "cumin",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice according to the package. Sauté grated carrot in oil with cumin until tender; add drained, rinsed chickpeas and spinach and cook until hot and wilted. Serve with chicken over rice, topped with yogurt."
+    ],
+    "image": "new-chicken-chickpea-spinach-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-honey-ginger-chicken-noodles",
+    "title": "Honey Ginger Chicken Noodles",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        250
+      ],
+      [
+        "broccoli",
+        150
+      ],
+      [
+        "pepper",
+        120
+      ],
+      [
+        "peas",
+        80
+      ],
+      [
+        "honey",
+        10
+      ],
+      [
+        "ginger",
+        7
+      ],
+      [
+        "soy",
+        15
+      ],
+      [
+        "sesame",
+        10
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare udon and peas according to their packages. Stir-fry broccoli and sliced pepper in oil until tender-crisp. Mix honey, grated ginger and soy sauce; add to the pan with chicken, peas and noodles and toss until hot. Sprinkle with sesame."
+    ],
+    "image": "new-honey-ginger-chicken-noodles.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-tomato-mozzarella-potatoes",
+    "title": "Chicken Tomato Mozzarella Potatoes",
+    "slot": "Dinner",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        350
+      ],
+      [
+        "passata",
+        180
+      ],
+      [
+        "zucchini",
+        160
+      ],
+      [
+        "spinach",
+        50
+      ],
+      [
+        "mozzarella",
+        90
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube potatoes and air-fry at 200°C for 18–22 minutes, shaking until tender. Sauté sliced zucchini in oil, add passata and oregano, and simmer until tender. Wilt in spinach, add chicken and spoon over potatoes; top with mozzarella."
+    ],
+    "image": "new-chicken-tomato-mozzarella-potatoes.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-lemon-chicken-edamame-couscous",
+    "title": "Lemon Chicken Edamame Couscous",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        80
+      ],
+      [
+        "edamame",
+        130
+      ],
+      [
+        "carrot",
+        140
+      ],
+      [
+        "cucumber",
+        100
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "feta",
+        40
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare couscous and edamame according to their packages. Sauté grated carrot in oil until tender. Toss couscous with edamame, carrot, diced cucumber, chicken and lemon juice; top with crumbled feta."
+    ],
+    "image": "new-lemon-chicken-edamame-couscous.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-mushroom-pea-pasta",
+    "title": "Chicken Mushroom Pea Pasta",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        110
+      ],
+      [
+        "mushroom",
+        180
+      ],
+      [
+        "peas",
+        130
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "yogurt",
+        80
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook pasta and peas according to their packages, reserving a little pasta water. Sauté sliced mushrooms in oil until browned; add minced garlic for 30 seconds, then wilt spinach. Toss with pasta, peas and chicken. Remove from heat and stir in yogurt loosened with pasta water."
+    ],
+    "image": "new-chicken-mushroom-pea-pasta.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-black-bean-sweet-potato-skillet",
+    "title": "Chicken Black Bean Sweet Potato Skillet",
+    "slot": "Dinner",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "sweetpotato",
+        250
+      ],
+      [
+        "beans",
+        140
+      ],
+      [
+        "passata",
+        160
+      ],
+      [
+        "pepper",
+        150
+      ],
+      [
+        "cheddar",
+        35
+      ],
+      [
+        "cumin",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube sweet potato and air-fry at 200°C for 18–22 minutes, shaking until tender. Sauté diced pepper in oil with cumin, add passata and drained, rinsed beans, and simmer until tender and hot. Fold in chicken and sweet potato; top with cheddar."
+    ],
+    "image": "new-chicken-black-bean-sweet-potato-skillet.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-teriyaki-chicken-vegetable-rice",
+    "title": "Teriyaki Chicken Vegetable Rice",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        80
+      ],
+      [
+        "wok",
+        220
+      ],
+      [
+        "edamame",
+        100
+      ],
+      [
+        "teriyaki",
+        30
+      ],
+      [
+        "sesame",
+        12
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice and edamame according to their packages. Stir-fry wok vegetables in oil until tender-crisp; add chicken, edamame and teriyaki sauce and heat through. Serve over rice with sesame."
+    ],
+    "image": "new-teriyaki-chicken-vegetable-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-lentil-carrot-couscous",
+    "title": "Chicken Lentil Carrot Couscous",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        110
+      ],
+      [
+        "lentils",
+        150
+      ],
+      [
+        "carrot",
+        160
+      ],
+      [
+        "spinach",
+        70
+      ],
+      [
+        "yogurt",
+        70
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare couscous according to the package. Sauté grated carrot in oil until tender, add drained, rinsed cooked lentils and wilt spinach. Mix yogurt with lemon juice; serve the lentils, vegetables and chicken over couscous with the lemon yogurt."
+    ],
+    "image": "new-chicken-lentil-carrot-couscous.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-broccoli-mozzarella-pasta",
+    "title": "Chicken Broccoli Mozzarella Pasta",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "pasta",
+        110
+      ],
+      [
+        "broccoli",
+        180
+      ],
+      [
+        "tomato",
+        150
+      ],
+      [
+        "mozzarella",
+        90
+      ],
+      [
+        "pesto",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook pasta according to the package, adding broccoli for the last 4–5 minutes. Drain and toss with pesto, chicken, diced tomato and oil; top with mozzarella."
+    ],
+    "image": "new-chicken-broccoli-mozzarella-pasta.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-coconut-pea-potatoes",
+    "title": "Chicken Coconut Pea Potatoes",
+    "slot": "Dinner",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "potato",
+        350
+      ],
+      [
+        "peas",
+        150
+      ],
+      [
+        "carrot",
+        150
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "coconutmilk",
+        100
+      ],
+      [
+        "ginger",
+        5
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube potatoes and air-fry at 200°C for 18–22 minutes, shaking until tender. Prepare peas according to the package. Sauté sliced carrot and grated ginger in oil, add coconut milk and simmer until carrot is tender. Add peas and spinach, then serve with chicken and potatoes."
+    ],
+    "image": "new-chicken-coconut-pea-potatoes.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-chickpea-feta-rice",
+    "title": "Chicken Chickpea Feta Rice",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "rice",
+        80
+      ],
+      [
+        "chickpeas",
+        130
+      ],
+      [
+        "zucchini",
+        160
+      ],
+      [
+        "tomato",
+        130
+      ],
+      [
+        "feta",
+        40
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cook rice according to the package. Sauté diced zucchini in oil until tender, add drained, rinsed chickpeas and heat through. Serve with rice, chicken, diced tomato, lemon juice and crumbled feta."
+    ],
+    "image": "new-chicken-chickpea-feta-rice.jpg",
+    "keep": "Cool rice in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-sesame-mushroom-udon",
+    "title": "Chicken Sesame Mushroom Udon",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "udon",
+        250
+      ],
+      [
+        "mushroom",
+        160
+      ],
+      [
+        "wok",
+        180
+      ],
+      [
+        "edamame",
+        80
+      ],
+      [
+        "sesame",
+        15
+      ],
+      [
+        "soy",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare udon and edamame according to their packages. Stir-fry sliced mushrooms in oil until browned, then add wok vegetables and cook until tender-crisp. Toss with chicken, edamame, udon and soy sauce until hot; sprinkle with sesame."
+    ],
+    "image": "new-chicken-sesame-mushroom-udon.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-tomato-lentil-sweet-potato",
+    "title": "Chicken Tomato Lentil Sweet Potato",
+    "slot": "Dinner",
+    "minutes": 40,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "sweetpotato",
+        250
+      ],
+      [
+        "lentils",
+        150
+      ],
+      [
+        "passata",
+        180
+      ],
+      [
+        "spinach",
+        80
+      ],
+      [
+        "feta",
+        45
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Cube sweet potato and air-fry at 200°C for 18–22 minutes, shaking until tender. Warm passata and oregano in oil with drained, rinsed cooked lentils; wilt spinach into the sauce. Add chicken and serve over sweet potato with crumbled feta."
+    ],
+    "image": "new-chicken-tomato-lentil-sweet-potato.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-chicken-avocado-pea-couscous",
+    "title": "Chicken Avocado Pea Couscous",
+    "slot": "Dinner",
+    "minutes": 35,
+    "items": [
+      [
+        "chicken",
+        165
+      ],
+      [
+        "couscous",
+        80
+      ],
+      [
+        "peas",
+        130
+      ],
+      [
+        "cucumber",
+        120
+      ],
+      [
+        "tomato",
+        120
+      ],
+      [
+        "avocado",
+        80
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "oil",
+        10
+      ]
+    ],
+    "steps": [
+      "Cut chicken into pieces and pan-fry in oil for 8–12 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
+      "Prepare couscous and peas according to their packages. Toss with diced cucumber and tomato, sliced avocado, lemon juice and oil. Top with chicken."
+    ],
+    "image": "new-chicken-avocado-pea-couscous.jpg",
+    "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
+  },
+  {
+    "id": "new-spinach-feta-scramble-toast",
+    "title": "Spinach Feta Scramble Toast",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "egg",
+        100
+      ],
+      [
+        "spinach",
+        70
+      ],
+      [
+        "feta",
+        35
+      ],
+      [
+        "bread",
+        80
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Wilt spinach in oil, then scramble in the eggs until set. Serve on toasted bread with crumbled feta."
+    ],
+    "image": "new-spinach-feta-scramble-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-mushroom-cottage-toast",
+    "title": "Mushroom Cottage Toast",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "mushroom",
+        150
+      ],
+      [
+        "cottage",
+        100
+      ],
+      [
+        "bread",
+        100
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Sauté sliced mushrooms in oil until browned and tender. Toast the bread and top with cottage cheese and mushrooms."
+    ],
+    "image": "new-mushroom-cottage-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-tomato-mozzarella-pan-toast",
+    "title": "Tomato Mozzarella Pan Toast",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "tomato",
+        120
+      ],
+      [
+        "mozzarella",
+        70
+      ],
+      [
+        "bread",
+        100
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Toast bread in a pan with oil. Top with sliced tomato, mozzarella and oregano; cover briefly until the cheese melts."
+    ],
+    "image": "new-tomato-mozzarella-pan-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-avocado-egg-toast",
+    "title": "Avocado Egg Toast",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "avocado",
+        80
+      ],
+      [
+        "egg",
+        100
+      ],
+      [
+        "bread",
+        90
+      ],
+      [
+        "lemon",
+        10
+      ]
+    ],
+    "steps": [
+      "Boil the eggs until the whites and yolks are firm, about 9–10 minutes. Mash avocado with lemon, spread on toasted bread and top with sliced eggs."
+    ],
+    "image": "new-avocado-egg-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-cheddar-pepper-breakfast-wrap",
+    "title": "Cheddar Pepper Breakfast Wrap",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "egg",
+        100
+      ],
+      [
+        "pepper",
+        100
+      ],
+      [
+        "cheddar",
+        30
+      ],
+      [
+        "tortilla",
+        65
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Sauté diced pepper in oil until tender. Scramble in eggs until set, add cheddar and roll in the warmed tortilla."
+    ],
+    "image": "new-cheddar-pepper-breakfast-wrap.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-ham-spinach-breakfast-melt",
+    "title": "Ham Spinach Breakfast Melt",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "ham",
+        60
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "mozzarella",
+        60
+      ],
+      [
+        "bread",
+        90
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Wilt spinach in oil. Fill bread with spinach, ham and mozzarella and toast in a covered pan until hot and melted."
+    ],
+    "image": "new-ham-spinach-breakfast-melt.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-cottage-cucumber-lemon-toast",
+    "title": "Cottage Cucumber Lemon Toast",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "cottage",
+        120
+      ],
+      [
+        "cucumber",
+        120
+      ],
+      [
+        "bread",
+        100
+      ],
+      [
+        "lemon",
+        10
+      ]
+    ],
+    "steps": [
+      "Toast bread. Mix cottage cheese with lemon and spread over the toast; top with sliced cucumber."
+    ],
+    "image": "new-cottage-cucumber-lemon-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-pea-feta-egg-pan",
+    "title": "Pea Feta Egg Pan",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "peas",
+        100
+      ],
+      [
+        "egg",
+        100
+      ],
+      [
+        "feta",
+        35
+      ],
+      [
+        "bread",
+        80
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Cook peas according to the package. Warm in a pan with oil, add beaten eggs and cook until set; scatter over feta and serve with toasted bread."
+    ],
+    "image": "new-pea-feta-egg-pan.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-pesto-tomato-egg-toast",
+    "title": "Pesto Tomato Egg Toast",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "egg",
+        100
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "pesto",
+        15
+      ],
+      [
+        "bread",
+        90
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Cook eggs in oil until whites and yolks are firm. Toast bread, spread with pesto and top with sliced tomato and eggs."
+    ],
+    "image": "new-pesto-tomato-egg-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-mushroom-cheddar-breakfast-wrap",
+    "title": "Mushroom Cheddar Breakfast Wrap",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "mushroom",
+        120
+      ],
+      [
+        "egg",
+        100
+      ],
+      [
+        "cheddar",
+        30
+      ],
+      [
+        "tortilla",
+        65
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Sauté mushrooms in oil until tender. Scramble in eggs until set, sprinkle with cheddar and wrap in a warmed tortilla."
+    ],
+    "image": "new-mushroom-cheddar-breakfast-wrap.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-avocado-cottage-savory-toast",
+    "title": "Avocado Cottage Savory Toast",
+    "slot": "Breakfast",
+    "minutes": 15,
+    "items": [
+      [
+        "avocado",
+        70
+      ],
+      [
+        "cottage",
+        100
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "bread",
+        90
+      ],
+      [
+        "lemon",
+        10
+      ]
+    ],
+    "steps": [
+      "Toast bread and spread with cottage cheese. Top with sliced avocado and tomato, then drizzle with lemon."
+    ],
+    "image": "new-avocado-cottage-savory-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-banana-nut-yogurt-pot",
+    "title": "Banana Nut Yogurt Pot",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "banana",
+        100
+      ],
+      [
+        "yogurt",
+        150
+      ],
+      [
+        "nuts",
+        20
+      ]
+    ],
+    "steps": [
+      "Slice banana over yogurt and scatter with chopped nuts."
+    ],
+    "image": "new-banana-nut-yogurt-pot.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-cucumber-feta-bites",
+    "title": "Cucumber Feta Bites",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "cucumber",
+        150
+      ],
+      [
+        "feta",
+        40
+      ],
+      [
+        "tomato",
+        100
+      ]
+    ],
+    "steps": [
+      "Cut cucumber into thick slices and top with feta and halved tomatoes."
+    ],
+    "image": "new-cucumber-feta-bites.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-peanut-banana-toast",
+    "title": "Peanut Banana Toast",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "bread",
+        60
+      ],
+      [
+        "peanutbutter",
+        20
+      ],
+      [
+        "banana",
+        80
+      ]
+    ],
+    "steps": [
+      "Toast bread, spread with peanut butter and top with sliced banana."
+    ],
+    "image": "new-peanut-banana-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-coconut-raisin-quark",
+    "title": "Coconut Raisin Quark",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "quark",
+        180
+      ],
+      [
+        "raisins",
+        20
+      ],
+      [
+        "coconut",
+        10
+      ]
+    ],
+    "steps": [
+      "Stir raisins into quark and scatter coconut on top."
+    ],
+    "image": "new-coconut-raisin-quark.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-tomato-cottage-crisp-toast",
+    "title": "Tomato Cottage Crisp Toast",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "bread",
+        60
+      ],
+      [
+        "cottage",
+        80
+      ],
+      [
+        "tomato",
+        100
+      ]
+    ],
+    "steps": [
+      "Toast bread until crisp, spread with cottage cheese and top with sliced tomato."
+    ],
+    "image": "new-tomato-cottage-crisp-toast.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-carrot-yogurt-dip",
+    "title": "Carrot Yogurt Dip",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "carrot",
+        150
+      ],
+      [
+        "yogurt",
+        100
+      ],
+      [
+        "lemon",
+        10
+      ],
+      [
+        "cumin",
+        0.5
+      ]
+    ],
+    "steps": [
+      "Cut carrot into sticks. Stir lemon and cumin into yogurt and serve as a dip."
+    ],
+    "image": "new-carrot-yogurt-dip.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-cheddar-corn-mini-wrap",
+    "title": "Cheddar Corn Mini Wrap",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "tortilla",
+        65
+      ],
+      [
+        "corn",
+        70
+      ],
+      [
+        "cheddar",
+        25
+      ]
+    ],
+    "steps": [
+      "Fill the tortilla with drained corn and cheddar. Fold and toast in a dry covered pan until hot and melted."
+    ],
+    "image": "new-cheddar-corn-mini-wrap.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-peanut-coconut-banana-bowl",
+    "title": "Peanut Coconut Banana Bowl",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "banana",
+        100
+      ],
+      [
+        "peanutbutter",
+        15
+      ],
+      [
+        "coconut",
+        10
+      ],
+      [
+        "quark",
+        120
+      ]
+    ],
+    "steps": [
+      "Slice banana over quark, drizzle with peanut butter and sprinkle with coconut."
+    ],
+    "image": "new-peanut-coconut-banana-bowl.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-lemon-chickpea-cucumber-cup",
+    "title": "Lemon Chickpea Cucumber Cup",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "chickpeas",
+        100
+      ],
+      [
+        "cucumber",
+        100
+      ],
+      [
+        "lemon",
+        10
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Drain and rinse chickpeas. Toss with diced cucumber, lemon and olive oil."
+    ],
+    "image": "new-lemon-chickpea-cucumber-cup.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "new-warm-raisin-nut-oats",
+    "title": "Warm Raisin Nut Oats",
+    "slot": "Snack",
+    "minutes": 10,
+    "items": [
+      [
+        "oats",
+        40
+      ],
+      [
+        "raisins",
+        20
+      ],
+      [
+        "yogurt",
+        100
+      ],
+      [
+        "nuts",
+        15
+      ]
+    ],
+    "steps": [
+      "Simmer oats and raisins in water according to the oats package until soft. Cool slightly and top with yogurt and chopped nuts."
+    ],
+    "image": "new-warm-raisin-nut-oats.jpg",
+    "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  }
+]

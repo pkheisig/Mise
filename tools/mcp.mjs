@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import {randomBytes} from 'node:crypto'
+const root=process.env.MISE_URL||'https://mise-kitchen.pkheisig.workers.dev/'
+const owner=randomBytes(32).toString('hex')
+const send=async(path,key,body,method='POST',code=200)=>{
+ const r=await fetch(new URL(path,root),{headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},method,body:body?JSON.stringify(body):undefined})
+ assert.equal(r.status,code,path+' returned '+r.status)
+ return r.status===202?null:await r.json()
+}
+const grant=async scope=>(await send('api/connections',owner,{scope,name:'QA '+scope})).token
+const read=await grant('read'),write=await grant('write'),bridge=await grant('bridge')
+const rpc=(token,method,params={})=>send('mcp',token,{jsonrpc:'2.0',id:1,method,params})
+const run=async (key,name,args={},fail=false)=>{
+ const res=(await rpc(key,'tools/call',{name,arguments:args})).result
+ assert.equal(!!res.isError,fail,name+' '+res.content[0].text.slice(0,100))
+ return fail?null:JSON.parse(res.content[0].text)
+}
+await send('mcp',owner,{},'POST',401)
+await send('api/claim',write,{action:'claim'},'POST',403)
+await send('mcp',bridge,{},'POST',403)
+assert.equal((await rpc(read,'initialize',{protocolVersion:'2025-11-25'})).result.serverInfo.name,'Mise')
+await send('mcp',read,{jsonrpc:'2.0',method:'notifications/initialized'},'POST',202)
+const list=(await rpc(write,'tools/list')).result.tools
+const limited=(await rpc(read,'tools/list')).result.tools
+console.log('Tools',list.length,'Read-only',limited.length)
+assert.equal(new Set(list.map(t=>t.name)).size,list.length)
+assert(limited.every(t=>t.annotations.readOnlyHint))
+assert(list.length>limited.length)
+assert(list.some(t=>t.name==='get_shopping_list'))
+const ranked=(await run(read,'search_recipes',{limit:1,sort:'Most iron'})).result
+assert.equal(ranked.total,100)
+assert(ranked.recipes[0].rankValue>0)
+assert((await run(read,'get_recipe',{id:'honey',includeMicros:true})).result.nutrition)
+assert((await run(read,'generate_week',{seed:1})).result.found)
+assert.equal((await run(write,'rate_recipe',{revision:0,id:'honey',rating:5})).applied,false)
+const args={changes:{'rating:honey':5,'cart:2026-12-28':{oil:0},'staples:always':{oil:true}},revision:0}
+await run(read,'edit_records',{...args,apply:true},true)
+assert.equal((await run(write,'edit_records',args)).applied,false)
+assert.equal((await run(read,'kitchen_status')).revision,0)
+assert.equal((await run(write,'edit_records',{...args,apply:true})).revision,3)
+await run(write,'edit_records',{...args,apply:true},true)
+const sync=await send('api/sync',owner,{since:0,updates:[]})
+assert.equal(sync.rows.length,3)
+assert.equal(sync.rows[0].value,5)
+const items=[{sku:'wi1',url:'https://www.ah.nl/producten/product/wi1/qa',current:0,target:1}]
+await send('api/transfer',owner,{action:'queue',items},'POST',400)
+await send('api/transfer',owner,{action:'queue',items,confirmed:true})
+const job=await send('api/claim',bridge,{action:'claim'})
+assert.deepEqual(job.items,items)
+assert.deepEqual(await send('api/claim',bridge,{action:'claim'}),{})
+await send('api/claim',bridge,{id:job.id,added:1})
+assert.equal((await send('api/transfer',owner,{action:'status'})).state,'complete')
+for(const x of (await send('api/connections',owner,null,'GET')).grants)await send('api/connections',owner,{id:x.id},'DELETE')
+await send('mcp',write,{},'POST',401)
+console.log('Authenticated MCP handshake, grants, previews, revision checks, sync, single-claim queue and revocation OK')

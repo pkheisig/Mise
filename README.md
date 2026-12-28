@@ -1,0 +1,65 @@
+# Mise
+
+Installable personal meal planner at https://mise-kitchen.pkheisig.workers.dev/
+
+Open the app and use Synced to pair devices. Save a private link before clearing browser storage. Each new browser starts with a random kitchen key. The QR code and link grant full access to the matching kitchen. No email account, key recovery service or end-to-end encryption is provided. Default recipes and product references are public. Personal changes and diary entries sync to a separate SQLite Durable Object per private key. The client stores a copy in IndexedDB and reconnects when the tab is visible or comes online. Simultaneous changes to a record can be reviewed from the sync menu. Exported JSON contains personal data and excludes the private link.
+
+## Kitchen
+
+Recipes scale from one portion. Nutrition uses ingredient weights before cooking, ready-to-eat udon and drained canned foods. The shopping list pools the selected week by product, subtracts the manually entered stock, then rounds up. New stock edits apply to that week. Carry over previews leftover amounts for the following week. You can edit these before confirming. Checking a purchase only changes the amount remaining. Diary entries preserve nutrition when recipes are later edited.
+
+The initial week uses the six cookbook recipes. Plan also includes a budget week with four chicken mains. Selecting a preset replaces that week's plan after confirmation. The shopping estimate uses saved pack prices and excludes delivery and promotions. Direct links go to AH product pages. AH may decline server lookups. New product accepts pasted label text or manual values. Check the units, pack yield and price when importing. The app does not access order history or check out. Reviewed basket additions run through the paired Mac. Photo prompt copies instructions for an image generator. Change photo accepts a local file.
+
+## Data
+
+Each AH product includes its source page and date. Edible weights for produce and juice are approximate. Nutrients are generic estimates from Japan’s food composition tables for udon, the Norwegian Food Composition Table for quark and otherwise USDA FoodData Central SR Legacy (April 2018), https://fdc.nal.usda.gov/download-datasets/. Missing values remain unknown. Generic matches do not adjust for cooking losses. Recipes use original instructions with composition ideas from https://prepmymeal.com/products/susskartoffel-hahnchen-bowl-1 and other chicken bowls. The food images are generated illustrations. See https://www.voedingscentrum.nl/nl/thema/5xveilig/Kliekjes.aspx for storage guidance.
+
+## Build and verification
+
+Use Node 24 and npm ci. npm test runs the calculation and data checks. npm run build produces the static assets. Run npx wrangler dev for an isolated development Worker. npm run deploy updates the named Cloudflare Worker and retains its Durable Objects. The core app needs no local server. The optional Mac basket bridge and MCP image attachments are described below.
+
+After deployment, node tools/verify.mjs compares the public build to dist and exercises isolated sync records. python3 tools/check.py uses Python Playwright and Chrome against the live build. It creates ephemeral browser contexts and writes QA images under ~/.codex/runtime/pantry-check. Both test tools use independent random kitchen keys. The service worker caches the app and recipe photos after installation. AH thumbnails require network access.
+
+## Planner and cooking
+
+Build a week searches the recipe library for two chicken lunches and two chicken dinners in four-day and three-day batches, plus breakfast and a snack. It weighs checkout cost after stock, the daily protein and energy ranges, meal variety and preferences. A budget shortfall is shown before accepting. A lock keeps a dish in the next suggestion. Pack options compares available sizes for chicken, rice, broccoli and edamame. These are suggestions. A different pack can be selected in the recipe editor.
+
+Cook lets you choose recipes and batch sizes. It tracks the air fryer, rice cooker, pan and pot from the recipe wording. For matching first steps it shows the dry weights to cook together. Timers use the lower end of a stated range as a prompt to check progress. A cooking session can be resumed from Plan on paired devices.
+
+## Optional imports
+
+Scan a barcode, choose an image or enter the code in Products. The scanner loads on demand. Product lookup uses [Open Food Facts](https://world.openfoodfacts.org/) under ODbL. Confirm the label and enter the pack price. The editor accepts photo uploads. A connected chat can supply generated images through MCP. No image generation API or provider credentials are needed in Mise.
+
+## Mac basket bridge
+
+The Mac job requires a signed-in AH browser and the connected browse extension. Only the user's own Chrome session reads the cart. The bridge sends a dated basket snapshot and available pack prices to the paired kitchen on Cloudflare. It does not submit orders or change the basket. The snapshot is visible to anyone with the kitchen's private link. Remaining deducts exact matching SKU counts in the snapshot week. An unavailable or empty basket preserves the previous dated snapshot. A failed price lookup preserves the last price. Manual product edits take precedence.
+
+For a new Mac with the same browse CLI, first open the intended kitchen in Chrome. Run python3 bridge/ah_import.py to capture available data. Partial price coverage returns a nonzero exit status even if the basket was read. Run python3 bridge/sync_ah.py --pin --publish to pin the current kitchen and upload the snapshot. Run python3 bridge/verify_ah.py to verify it. Local files in ~/.config/mise are private. The pin prevents publishing to a different kitchen when Chrome changes kitchens.
+
+The installer python3 bridge/install.py copies the reader and catalog to ~/.local/share/mise and creates the com.pkheisig.mise-ah LaunchAgent for 07:15 local time. No server runs between imports. Stop the job with launchctl bootout gui/$(id -u)/com.pkheisig.mise-ah and remove its plist from ~/Library/LaunchAgents to disable it permanently.
+
+## Additional checks
+
+npm test includes sync, planner, barcode, cooking and basket parser tests. npm run bench measures synthetic sync payloads and local operations. python3 tools/features.py exercises the mobile and desktop features with a real barcode image and a photo upload. Use MISE_URL to point either browser suite at a local Worker. The smoke tests never use the owner's browser profile.
+
+## Finding meals
+
+The library has 100 illustrated meals. Recipe search matches all words across the dish and its ingredients. Include selects every requested ingredient, including alternate pack sizes. Avoid removes dishes containing those ingredients. Start with Filters or use the sort button for each tracked nutrient, price, protein per euro, rating, time or the balance score. Complete nutrient values sort before partial values. A dash means unknown. The score is a kitchen preference, not clinical advice. Open Balance score for the formula. Per-portion and batch values are under Vitamins, minerals & macros. The original source matches are available in Sources. Unmatched ingredients remain distinct from zeros.
+
+Settings stores theme on the device. Planner preferences, grid or list layout, default order, pack suggestions and recipe ratings sync with the kitchen. Use the stars on a recipe to rate it. Weekly generation considers favourites and ratings as well as time, food preferences, price and nutrition.
+
+## Basket
+
+Shop → Basket pools whole packs for the selected week. Set the desired pack totals, uncheck purchases or tick Usually have to skip a staple by default. Search to add other products. Lower-priced alternatives are offered when saved or refreshed prices support them. The estimates cannot guarantee live promotion eligibility. Accepting a new week resets that week's quantity overrides. Reset also clears ad hoc additions. Staples and pantry amounts are separate. The AH snapshot remains read-only in Mise. Only Add packs to AH followed by confirmation queues a request. Unlinked products must be purchased separately.
+
+The Mac checks for confirmed requests every 30 seconds. Unclaimed requests expire after three minutes. The processor uses the connected Chrome profile to check the current basket and the exact product on each page. It can only add the reviewed missing amounts. Nothing is removed or checked out. If a quantity disagrees or a page is unavailable, the run stops. Check AH for any partial additions before retrying. Keep the paired kitchen and Chrome profile private. Anyone with the kitchen's full pairing link can confirm a transfer.
+
+## MCP
+
+Mise exposes Streamable HTTP at https://mise-kitchen.pkheisig.workers.dev/mcp. For a client supporting a custom Authorization header, open Settings → MCP connections. Create a read-only or read-and-edit token, then save it as a private Bearer credential in the client. Never put the token in a prompt, URL or shared document. Revoke a grant from the same menu. OAuth-only clients need a compatible adapter.
+
+The Mac setup uses python3 bridge/connect.py after confirming the paired kitchen with bridge/verify_ah.py. Run python3 bridge/install_chat.py to install the stdio client and transfer processor. The two grants are separate. The stdio client runs with python3 -B ~/.local/share/mise/bridge/client.py and reads its credential from the owner's private settings. The com.pkheisig.mise-cart LaunchAgent runs the same client with --claim and the narrower transfer grant. Revoking the T3 grant does not stop the cart agent. To uninstall the cart agent, boot it out with launchctl and remove its plist, separately from the daily refresh job.
+
+Use kitchen_status for a revision and tools/list to discover the current operations. Calls that edit kitchen records preview changes by default. Require a matching revision and apply=true to commit. A stale revision must be refreshed. The chat can create a Mise basket draft. It cannot confirm transfers, grant access or check out. The Mac client can attach generated images under the owner's Codex generated images folder. The HTTP tool accepts small JPEG data URIs. The server does not call an AI provider.
+
+Run node tools/mcp.mjs with MISE_URL set to a local Worker or leave it unset for an isolated live kitchen. The test claims a synthetic request on an isolated grant, never through the Mac. python3 tools/expanded.py checks the UI with ephemeral credentials. Python browser tests require Playwright and Chrome.
