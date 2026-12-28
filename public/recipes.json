@@ -2038,7 +2038,7 @@
     "id": "new-chicken-avocado-corn-wrap",
     "title": "Chicken Avocado Corn Wrap",
     "slot": "Lunch",
-    "minutes": 35,
+    "minutes": 15,
     "items": [
       [
         "chicken",
@@ -2078,8 +2078,9 @@
       ]
     ],
     "steps": [
-      "Pan-fry the chicken thigh strips in oil over medium heat for about 7 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
-      "Warm the tortillas in a dry pan. Heat corn in oil and wilt the spinach. Mix yogurt with lime juice, then fill the tortillas with chicken, corn, spinach, diced tomato, sliced avocado and the lime yogurt."
+      "Heat a wide pan with the oil. Spread the chicken strips in one layer and cook for 7–10 minutes, turning until the thickest strips reach 74°C on a food thermometer. Use clean utensils for cooked chicken.",
+      "As the chicken browns, drain the corn and chop the tomato. Mash avocado with lime and yogurt.",
+      "Warm the tortillas in the microwave, spread with avocado and add spinach, tomato, corn and chicken. Fold in the ends and roll tightly. For meal prep, keep the filling separate."
     ],
     "image": "new-chicken-avocado-corn-wrap.jpg",
     "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
@@ -2134,7 +2135,7 @@
     "id": "new-chicken-feta-chickpea-couscous",
     "title": "Chicken Feta Chickpea Couscous",
     "slot": "Lunch",
-    "minutes": 35,
+    "minutes": 15,
     "items": [
       [
         "chicken",
@@ -2170,8 +2171,9 @@
       ]
     ],
     "steps": [
-      "Pan-fry the chicken thigh strips in oil over medium heat for about 7 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
-      "Prepare couscous according to the package. Drain and rinse chickpeas, then toss with diced cucumber and tomato, lemon juice and oil. Fold in couscous and chicken; crumble feta over the top."
+      "Cover the couscous with boiling water according to the pack. Leave covered while the chicken cooks, then fluff with a fork.",
+      "Heat a wide pan with the oil. Spread the chicken strips in one layer and cook for 7–10 minutes, turning until the thickest strips reach 74°C on a food thermometer. Use clean utensils for cooked chicken.",
+      "While the strips cook, drain and rinse the chickpeas, dice cucumber and tomato and crumble the feta. Toss with lemon juice and couscous. Serve the chicken on top."
     ],
     "image": "new-chicken-feta-chickpea-couscous.jpg",
     "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
@@ -2552,7 +2554,7 @@
     "id": "new-teriyaki-chicken-edamame-udon",
     "title": "Teriyaki Chicken Edamame Udon",
     "slot": "Lunch",
-    "minutes": 35,
+    "minutes": 20,
     "items": [
       [
         "chicken",
@@ -2584,8 +2586,9 @@
       ]
     ],
     "steps": [
-      "Pan-fry the chicken thigh strips in oil over medium heat for about 7 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
-      "Prepare udon and edamame according to their packages. Stir-fry wok vegetables in oil until tender-crisp, then add chicken, edamame, udon and teriyaki sauce. Toss until hot and sprinkle with sesame."
+      "Heat a wide pan with the oil. Spread the chicken strips in one layer and cook for 7–10 minutes, turning until the thickest strips reach 74°C on a food thermometer. Use clean utensils for cooked chicken.",
+      "Meanwhile, cook edamame according to the pack and drain. Move the cooked chicken to a clean plate.",
+      "Stir-fry the wok vegetables in the same pan for 4–5 minutes. Add the ready-to-heat udon, edamame, chicken, teriyaki and a splash of water. Toss until steaming hot and finish with sesame."
     ],
     "image": "new-teriyaki-chicken-edamame-udon.jpg",
     "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
@@ -2594,7 +2597,7 @@
     "id": "new-chicken-lentil-tomato-couscous",
     "title": "Chicken Lentil Tomato Couscous",
     "slot": "Lunch",
-    "minutes": 35,
+    "minutes": 15,
     "items": [
       [
         "chicken",
@@ -2630,8 +2633,9 @@
       ]
     ],
     "steps": [
-      "Pan-fry the chicken thigh strips in oil over medium heat for about 7 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
-      "Prepare couscous according to the package. Drain and rinse cooked lentils, then toss with diced tomato and cucumber, oregano and oil. Mix with couscous and chicken; crumble feta over the top."
+      "Cover the couscous with boiling water according to the pack. Leave covered while the chicken cooks, then fluff with a fork.",
+      "Heat a wide pan with the oil. Spread the chicken strips in one layer and cook for 7–10 minutes, turning until the thickest strips reach 74°C on a food thermometer. Use clean utensils for cooked chicken.",
+      "While the strips cook, drain and rinse the lentils. Dice cucumber and tomato. Toss with the lentils, couscous and oregano. Top with chicken and crumbled feta."
     ],
     "image": "new-chicken-lentil-tomato-couscous.jpg",
     "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
@@ -3188,7 +3192,7 @@
     "id": "new-ginger-coconut-chicken-udon",
     "title": "Ginger Coconut Chicken Udon",
     "slot": "Dinner",
-    "minutes": 35,
+    "minutes": 20,
     "items": [
       [
         "chicken",
@@ -3224,8 +3228,9 @@
       ]
     ],
     "steps": [
-      "Pan-fry the chicken thigh strips in oil over medium heat for about 7 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
-      "Prepare udon and edamame according to their packages. Stir-fry wok vegetables and grated ginger in oil until tender-crisp. Add coconut milk and soy sauce, simmer briefly, then toss with udon, edamame and chicken until hot."
+      "Heat a wide pan with the oil. Spread the chicken strips in one layer and cook for 7–10 minutes, turning until the thickest strips reach 74°C on a food thermometer. Use clean utensils for cooked chicken.",
+      "Meanwhile, cook edamame according to the pack, drain and finely grate the ginger. Move the cooked chicken to a clean plate.",
+      "Stir-fry the wok vegetables for 4–5 minutes. Add the ginger, coconut milk and soy sauce. Toss in the ready-to-heat udon, edamame and chicken and simmer until steaming hot."
     ],
     "image": "new-ginger-coconut-chicken-udon.jpg",
     "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
@@ -3468,7 +3473,7 @@
     "id": "new-lemon-chicken-edamame-couscous",
     "title": "Lemon Chicken Edamame Couscous",
     "slot": "Dinner",
-    "minutes": 35,
+    "minutes": 20,
     "items": [
       [
         "chicken",
@@ -3504,8 +3509,9 @@
       ]
     ],
     "steps": [
-      "Pan-fry the chicken thigh strips in oil over medium heat for about 7 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
-      "Prepare couscous and edamame according to their packages. Sauté grated carrot in oil until tender. Toss couscous with edamame, carrot, diced cucumber, chicken and lemon juice; top with crumbled feta."
+      "Cover the couscous with boiling water according to the pack. Leave covered while the chicken cooks, then fluff with a fork.",
+      "Heat a wide pan with the oil. Spread the chicken strips in one layer and cook for 7–10 minutes, turning until the thickest strips reach 74°C on a food thermometer. Use clean utensils for cooked chicken.",
+      "While the strips cook, cook the edamame according to the pack and drain. Shave carrot and cucumber into ribbons with a peeler. Toss with lemon, edamame and couscous. Finish with feta and chicken."
     ],
     "image": "new-lemon-chicken-edamame-couscous.jpg",
     "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
@@ -3648,7 +3654,7 @@
     "id": "new-chicken-lentil-carrot-couscous",
     "title": "Chicken Lentil Carrot Couscous",
     "slot": "Dinner",
-    "minutes": 35,
+    "minutes": 15,
     "items": [
       [
         "chicken",
@@ -3684,8 +3690,10 @@
       ]
     ],
     "steps": [
-      "Pan-fry the chicken thigh strips in oil over medium heat for about 7 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
-      "Prepare couscous according to the package. Sauté grated carrot in oil until tender, add drained, rinsed cooked lentils and wilt spinach. Mix yogurt with lemon juice; serve the lentils, vegetables and chicken over couscous with the lemon yogurt."
+      "Cover the couscous with boiling water according to the pack. Leave covered while the chicken cooks, then fluff with a fork.",
+      "Heat a wide pan with the oil. Spread the chicken strips in one layer and cook for 7–10 minutes, turning until the thickest strips reach 74°C on a food thermometer. Use clean utensils for cooked chicken.",
+      "Meanwhile, coarsely grate the carrot, drain and rinse the lentils and stir lemon juice into the yogurt.",
+      "Transfer cooked chicken to a clean plate. Toss the carrot, spinach and lentils in the hot pan until wilted. Fold into the couscous, top with chicken and spoon over the lemon yogurt."
     ],
     "image": "new-chicken-lentil-carrot-couscous.jpg",
     "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."
@@ -3920,7 +3928,7 @@
     "id": "new-chicken-avocado-pea-couscous",
     "title": "Chicken Avocado Pea Couscous",
     "slot": "Dinner",
-    "minutes": 35,
+    "minutes": 15,
     "items": [
       [
         "chicken",
@@ -3956,8 +3964,9 @@
       ]
     ],
     "steps": [
-      "Pan-fry the chicken thigh strips in oil over medium heat for about 7 minutes, turning, until the thickest pieces reach 74°C on a food thermometer. Use clean utensils for cooked food.",
-      "Prepare couscous and peas according to their packages. Toss with diced cucumber and tomato, sliced avocado, lemon juice and oil. Top with chicken."
+      "Cover the couscous with boiling water according to the pack. Leave covered while the chicken cooks, then fluff with a fork.",
+      "Heat a wide pan with the oil. Spread the chicken strips in one layer and cook for 7–10 minutes, turning until the thickest strips reach 74°C on a food thermometer. Use clean utensils for cooked chicken.",
+      "Meanwhile, cook peas according to the pack and drain. Dice the tomato, cucumber and avocado and toss with lemon juice. Fold in peas and couscous. Add chicken on top."
     ],
     "image": "new-chicken-avocado-pea-couscous.jpg",
     "keep": "Refrigerate in shallow containers within 2 hours at 4°C or below. Eat within 2 days or freeze. Reheat to 74°C. Add cold toppings afterward."

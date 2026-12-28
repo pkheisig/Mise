@@ -1,7 +1,7 @@
 import {stores,productLink,storeLabel,sameListing} from './markets.js'
-import {cheapest,combine,dateAt,macros,monday,slots,starter,budget,sumItems,totals,week} from './model.js'
+import {batchCapacity,remainingMeals,cheapest,combine,dateAt,macros,monday,slots,starter,budget,sumItems,totals,week} from './model.js'
 import {appliances,balance,foodName,limits,rankValue,selectRecipes,sorts,swapOffers,wholeThighs} from './library.js'
-import {basketLines,cartDraft,sku} from './basket.js'
+import {basketEstimate,basketLines,cartDraft,sku} from './basket.js'
 import {generate} from './generator.js'
 import {cookingBoard,sharedBases,workflow} from './cook.js'
 import {validRecord} from './validate.js'
@@ -181,7 +181,7 @@ function buildState(rawRecords){
     if(Object.hasOwn(records,key)&&Array.isArray(records[key])){
       list=records[key]
     }else if(fallbackStartWeek.includes(d)){
-      list=starter(week(d).indexOf(d))
+      list=(startWeek?starter:budget)(week(d).indexOf(d))
     }else{
       list=[]
     }
@@ -359,6 +359,7 @@ function makeSnapshot(state,item,isFood){
   assert(src,`${isFood?'Product':'Recipe'} not found: ${item.id}`)
   const t=state.info(isFood?[[item.id,1]]:src.items)
   return {
+    ...(!isFood&&{recipeId:item.id}),
     title:isFood?src.name:src.title,
     qty:item.qty,
     unit:isFood?src.unit:'portions',
@@ -1004,6 +1005,7 @@ const TOOL_SPECS=[
         preferred:{type:'array',items:{type:'string'},description:'Preferred food/ingredient IDs (defaults to saved preference).'},
         excluded:{type:'array',items:{type:'string'},description:'Excluded food/ingredient IDs (defaults to saved preference).'},
         locks:{type:'array',items:{type:'string'},description:'Recipe IDs to lock into the proposal.'},
+        lockedPortions:{type:'object',additionalProperties:{type:'number',exclusiveMinimum:0,maximum:100},description:'Portions per day by locked recipe ID.'},
         previous:{type:'array',items:{type:'string'},description:'Recipe IDs from a previous proposal to avoid repeating on reroll.'},
         seed:{type:'integer',description:'Random seed for deterministic variety/rerolling (default 1).'},
         includeMicros:{type:'boolean',description:'Include weekly micronutrient coverage in proposal (default false).'},
@@ -1023,6 +1025,8 @@ const TOOL_SPECS=[
       const preferred=args.preferred??prefs.preferred??[]
       const excluded=args.excluded??prefs.excluded??[]
       const locks=args.locks??[]
+      const lockedPortions=args.lockedPortions??{}
+      assert(isPlainObject(lockedPortions),'lockedPortions must be a map')
       const previous=args.previous??[]
       const seed=args.seed??1
 
@@ -1034,6 +1038,10 @@ const TOOL_SPECS=[
       assert(Array.isArray(preferred)&&Array.isArray(excluded),'preferred and excluded must be arrays')
       assert(!preferred.some(x=>excluded.includes(x)),'A food cannot be in both preferred and excluded')
       assert(Array.isArray(locks)&&Array.isArray(previous),'locks and previous must be arrays')
+      for(const [id,q] of Object.entries(lockedPortions)){
+        assert(locks.includes(id),'Portion overrides must be for locked recipes')
+        assertPositiveNumber(q,'Locked portions',100)
+      }
       for(const id of locks)assert(Object.hasOwn(state.recipes,id),`Locked recipe not found: ${id}`)
       assert(Number.isInteger(seed),'seed must be an integer')
 
@@ -1052,7 +1060,7 @@ const TOOL_SPECS=[
         minRating,
         seed,
         maxMinutes,
-        locks,
+        locks,lockedPortions,
         previous,
       })
 
@@ -1884,11 +1892,23 @@ const TOOL_SPECS=[
       }
       validateChanges(changes)
       const nextState=buildState({...state.records,...changes})
+      const stock=nextState.getStock(weekStart)
+      const meals=dates.flatMap(d=>nextState.getPlan(d))
+      const weekly=nextState.info(combine(meals,nextState.recipes),stock)
+      const bought=id=>nextState.getBought(weekStart,id)
+      const cart=basketLines({
+        lines:weekly.lines,products:nextState.products,overrides:nextState.getCartOverrides(weekStart),
+        always:nextState.getStaples(),checked:({p,packs})=>bought(p.id)===packs,
+        cart:dates.includes(nextState.feed?.cartWeek||nextState.feed?.cartDate)?nextState.feed.cart:[],
+      })
+      const portions=meals.filter(x=>x.id===id).reduce((s,x)=>s+x.qty,0)
       return {
         result:{
           recipeId:id,
           title:state.recipes[id].title,
           weekStart,
+          remainingBasketCost:basketEstimate(cart).total,
+          portionsCoveredByPacks:batchCapacity(state.recipes[id].items,cart,stock,portions,bought),
           scheduledByDate:Object.fromEntries(dates.map(d=>[d,round(nextState.getPlan(d).filter(x=>x.id===id).reduce((s,x)=>s+x.qty,0),2)])),
           updatedDates:Object.keys(changes).map(k=>k.slice(5)),
         },
@@ -2059,7 +2079,7 @@ const TOOL_SPECS=[
   },
   {
     name:'log_diary',
-    description:'Log one or more recipes, raw products, or all planned meals for a date into the food diary (log:YYYY-MM-DD) with frozen nutrition snapshots.',
+    description:'Log one or more recipes, raw products, or remaining unlogged planned portions for a date into the food diary (log:YYYY-MM-DD) with frozen nutrition snapshots.',
     annotations:{readOnlyHint:false},
     inputSchema:{
       type:'object',
@@ -2068,7 +2088,7 @@ const TOOL_SPECS=[
         recipeId:{type:'string',description:'Single recipe ID to log.'},
         productId:{type:'string',description:'Single product ID to log.'},
         qty:{type:'number',exclusiveMinimum:0,maximum:10000,description:'Quantity (portions for recipe, g/ml for product; defaults to 1 portion or 100 g/ml).'},
-        fromPlan:{type:'boolean',description:'Log all planned meals for this date.'},
+        fromPlan:{type:'boolean',description:'Log only the unlogged planned portions for this date.'},
         entries:{
           type:'array',
           description:'Multiple entries to log in one call.',
@@ -2090,7 +2110,7 @@ const TOOL_SPECS=[
       if(args.fromPlan){
         const planned=state.getPlan(d)
         assert(planned.length>0,`No planned meals found for ${d}`)
-        for(const m of planned)added.push(makeSnapshot(state,m,false))
+        for(const m of remainingMeals(planned,state.getLog(d),state.recipes))added.push(makeSnapshot(state,m,false))
       }
       if(args.recipeId||args.productId){
         assert(!(args.recipeId&&args.productId),'Provide either recipeId or productId, not both')
@@ -2113,10 +2133,10 @@ const TOOL_SPECS=[
         }
       }
 
-      assert(added.length>0,'Provide recipeId, productId, entries, or fromPlan: true')
+      assert(added.length>0||args.fromPlan,'Provide recipeId, productId, entries, or fromPlan: true')
       const next=[...state.getLog(d),...added]
       assert(next.length<500,'Diary entry limit (499 per day) exceeded')
-      const changes={['log:'+d]:next}
+      const changes=added.length?{['log:'+d]:next}:{}
       validateChanges(changes)
 
       const agg=intake(next)

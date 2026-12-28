@@ -71,7 +71,7 @@ def run(browser):
     assert 'Olive oil' in page.locator('#auto').inner_text() or 'Olive oil' in page.locator('#auto').text_content()
     assert 'Olijfolie' not in page.locator('#auto').text_content()
     tap('close')
-    page.locator('[data-do^="add "]').first.click()
+    page.locator('.day.focusDay [data-do^="add "]').first.click()
     tap('filter Breakfast')
     page.locator('#search').fill('overnight')
     page.locator('#sort').select_option(label='Most protein')
@@ -79,7 +79,7 @@ def run(browser):
     tap('quick apple-oats')
     tap('quickStep 1')
     page.locator('#quick button.primary').click()
-    first=page.locator('.day').first
+    first=page.locator('.day.focusDay')
     assert 'Apple Cinnamon Overnight Oats' in first.inner_text()
     first.locator('[data-do^="swap "]').last.click()
     tap('quick carrot-oats')

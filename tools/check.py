@@ -39,10 +39,10 @@ def run(b):
  def click(a,ctx=p):ctx.locator('[data-do="'+a+'"]').first.click()
  def go(a,ctx=p):ctx.locator('nav [data-go="'+a+'"]').click();check_width(ctx)
  def submit():p.locator('dialog form button.primary').last.click()
- click('recipe honey')
+ click('recipe balsamic-caprese')
  click('more')
  assert p.locator('#qty').input_value()=='5'
- click('schedule honey use')
+ click('schedule balsamic-caprese use')
  submit()
  go('Plan')
  click('presets')
@@ -109,7 +109,7 @@ def run(b):
  p2.locator('#search').fill('AH Test label')
  assert p2.locator('.products .row').count()==1
  go('Shop',p2)
- assert '€94.76' in p2.locator('.shopping').inner_text()
+ assert '€94.76' in p2.locator('.costs').text_content()
  print('2nd client synced')
  p2.evaluate("navigator.serviceWorker.ready.then(()=>true)")
  p2.wait_for_timeout(300)

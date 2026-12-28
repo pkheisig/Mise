@@ -54,3 +54,45 @@ export function cheapest(options,required){
  const {cost,picks}=memo.at(-1)
  return {cost:cost/100,picks:[...picks]}
 }
+
+// Consume each logged portion only once, including split meals and repeated plan rows.
+// Older snapshots have a title but no recipe ID. Only infer unambiguous matches.
+export function remainingMeals(plan,log,recipes){
+ const titles=new Map(),credit=new Map()
+ for(const {id} of plan){
+  const title=recipes[id].title
+  if(!titles.has(title))titles.set(title,id)
+  else if(titles.get(title)!==id)titles.set(title,null)
+ }
+ for(const x of log){
+  if(x.unit!=='portions')continue
+  const id=x.recipeId??titles.get(x.title)
+  if(id)credit.set(id,(credit.get(id)||0)+x.qty)
+ }
+ const remaining=[]
+ for(const {id,qty} of plan){
+  const logged=credit.get(id)||0
+  credit.set(id,Math.max(0,logged-qty))
+  const left=Math.round((qty-logged)*1e6)/1e6
+  if(left>0)remaining.push({id,qty:left})
+ }
+ return remaining
+}
+
+export const vegetables=new Set('broccoli pepper edamame spring zucchini onion cucumber tomato spinach wok beans corn carrot peas mushroom chickpeas passata lentils avocado'.split(' '))
+
+// The limiting ingredient determines how many portions fit after other meals.
+// Existing AH packs, bought packs and desired totals may describe the same packs.
+export function batchCapacity(items,cart,stock,portions,bought=()=>0){
+ const byId=new Map(cart.map(l=>[l.id,l]))
+ let capacity=Infinity
+ for(const [id,q] of sumItems(items)){
+  const line=byId.get(id)
+  if(!line)return 0
+  const packs=Math.max(line.target,line.current,bought(id))
+  const otherMeals=line.needed-q*portions
+  const available=(stock[id]||0)+packs*line.size-otherMeals
+  capacity=Math.min(capacity,Math.floor(available/q+1e-8))
+ }
+ return Number.isFinite(capacity)?Math.max(0,capacity):0
+}

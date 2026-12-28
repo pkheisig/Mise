@@ -19,3 +19,14 @@ export function basketLines({lines,products,cart=[],overrides={},always={},check
 export function cartDraft(items){
  return items.filter(x=>x.sku&&x.target>0&&x.delta>0).map(({sku,url,target,current})=>({sku,url,target,current}))
 }
+
+export function basketEstimate(lines){
+ let packs=0,cents=0,manual=0
+ for(const x of lines){
+  packs+=x.delta
+  const price=Math.round(x.extra*100)
+  cents+=price
+  if(!x.sku)manual+=price
+ }
+ return {packs,total:cents/100,manual:manual/100,transfer:(cents-manual)/100}
+}

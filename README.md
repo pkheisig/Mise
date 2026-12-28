@@ -6,11 +6,13 @@ Open the app and use Settings → Sync devices to pair devices. Save a private l
 
 ## Kitchen
 
-Use + on a recipe card to choose a day and portions. Add or swap from Plan to browse the same photos, filters and ranking for a particular day. A planned meal opens with its own portions and logs to that day. Sync is under Settings.
+Drag a recipe from the desktop grid or list to a weekday, or press + on any device. Choose individual dates or add a batch in one step. The three-day and four-day shortcuts on + cover Friday–Sunday and Monday–Thursday. Dropping onto a day anchors the range there when possible. Check the dates on the button before adding. Replace removes the other meals of that type on the selected dates. Undo restores the previous plan unless someone has edited it since.
+
+The preview shows the change in your remaining basket. Same packs means all ingredients for those portions fit after allocating the rest of the week, with pantry and basket quantities included. Open the basket in the sidebar to review packs before transfer. Add or swap from Plan to browse the same photos, filters and ranking for a particular day. A planned meal opens with its own portions and logs to that day. Sync is under Settings.
 
 Recipes scale from one portion. Nutrition uses ingredient weights before cooking, ready-to-eat udon and drained canned foods. The shopping list pools the selected week by product, subtracts the manually entered stock, then rounds up. New stock edits apply to that week. Carry over previews leftover amounts for the following week. You can edit these before confirming. Checking a purchase only changes the amount remaining. Diary entries preserve nutrition when recipes are later edited.
 
-The initial week uses the six cookbook recipes. Plan also includes a budget week with four chicken mains. Selecting a preset replaces that week's plan after confirmation. The shopping estimate uses saved pack prices and excludes delivery and promotions. Direct links go to AH product pages. AH may decline server lookups. New product accepts pasted label text or manual values. Check the units, pack yield and price when importing. The app does not access order history or check out. Reviewed basket additions run through the paired Mac. Photo prompt copies instructions for an image generator. Change photo accepts a local file.
+New kitchens start with the budget menu. Existing kitchens keep their plans. Selecting a preset asks before replacing meals or basket edits. Diary can log one meal or the remaining planned portions, including partially logged dishes. The shopping estimate uses saved pack prices and excludes delivery and promotions. Direct links go to AH product pages. AH may decline server lookups. New product accepts pasted label text or manual values. Check the units, pack yield and price when importing. The app does not access order history or check out. Reviewed basket additions run through the paired Mac. Photo prompt copies instructions for an image generator. Change photo accepts a local file.
 
 ## Supermarkets
 
@@ -30,6 +32,8 @@ Each AH product includes its source page and date. Edible weights for produce an
 
 Use Node 24 and npm ci. npm test runs the calculation and data checks. npm run build produces the static assets. Run npx wrangler dev for an isolated development Worker. npm run deploy updates the named Cloudflare Worker and retains its Durable Objects. The core app needs no local server. The optional Mac basket bridge and MCP image attachments are described below.
 
+Run MISE_WEEK_RUNS=3 python3 tools/week_check.py against a local Worker on port 8894 to time the desktop planner through basket review with synthetic kitchens. Each drag, click or field edit counts as one action. Times measure browser automation, excluding human reading and decision time.
+
 After deployment, node tools/verify.mjs compares the public build to dist and exercises isolated sync records. python3 tools/check.py uses Python Playwright and Chrome against the live build. It creates ephemeral browser contexts and writes QA images under ~/.codex/runtime/pantry-check. Both test tools use independent random kitchen keys. The service worker caches the app and recipe photos after installation. AH thumbnails require network access.
 
 ## Android
@@ -47,7 +51,7 @@ For native changes increment `android/version` and run `android/build.sh`. It si
 
 ## Planner and cooking
 
-Build a week searches the recipe library for two lunches and two dinners in four-day and three-day batches, plus breakfast and a snack. Mains can use chicken, minced beef, mixed beef and pork, lean pork or frozen Alaska pollock. The automatic planner caps the new meat and fish choices at €2 per portion. Excluding either pork or beef also excludes mixed mince. It weighs checkout cost after stock, the daily protein and energy ranges, meal variety and preferences. A budget shortfall is shown before accepting. A lock keeps a dish in the next suggestion. Pack options compares available sizes for chicken, rice, broccoli and edamame. These are suggestions. A different pack can be selected in the recipe editor.
+Build a week searches the recipe library for two lunches and two dinners in four-day and three-day batches, plus breakfast and a snack. Mains can use chicken, minced beef, mixed beef and pork, lean pork or frozen Alaska pollock. The automatic planner caps the new meat and fish choices at €2 per portion. Excluding either pork or beef also excludes mixed mince. It weighs checkout cost after stock, the daily protein and energy ranges, meal variety and preferences. A budget shortfall is shown before accepting. Adjust portions before accepting. A lock keeps the dish and its portion size in the next suggestion. The MCP tools generate_week and schedule_recipe also support lockedPortions and batch cost previews respectively. Pack options compares available sizes for chicken, rice, broccoli and edamame. These are suggestions. A different pack can be selected in the recipe editor.
 
 Cook lets you choose recipes and batch sizes. It tracks the air fryer, rice cooker, pan and pot from the recipe wording. For matching first steps it shows the dry weights to cook together. Timers use the lower end of a stated range as a prompt to check progress. A cooking session can be resumed from Plan on paired devices.
 

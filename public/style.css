@@ -98,10 +98,9 @@ aside .row,aside .total{border-color:#d6e0d1}
 .summary{display:grid;grid-template-columns:repeat(4,1fr);background:var(--wash);padding:17px 6px;border-radius:16px;margin:17px 0;gap:4px}
 .summary span{display:grid;text-align:center;align-content:start;color:var(--muted);font-size:.84rem;font-weight:550;gap:3px}
 .summary b{color:var(--ink);font-size:1.32rem;letter-spacing:-.04em}
-.shopping{background:var(--pine);padding:24px 4px}
+.shopping{background:var(--pine);padding:24px 4px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .shopping b{font-size:clamp(1.05rem,3vw,2rem);color:white}
 .shopping span{color:white}
-.shopping span:nth-child(3) b{color:var(--lime)}
 .row input[type=number]{width:96px}
 .shopline label{font-size:.82rem}
 .price{width:135px;text-align:right}
@@ -239,12 +238,8 @@ dialog .spread .grow{margin-right:auto}
 .shopHead h1{margin-right:auto}
 @media(max-width:540px){
  .shopHead .week{order:3;flex:0 0 100%;justify-content:space-between}
- .planActions{display:grid;grid-template-columns:repeat(6,1fr)}
- .planActions button{grid-column:span 2}
- .planActions button:first-child,.planActions button:nth-child(2){grid-column:span 3}
  .shopActions button{flex:1;white-space:nowrap}
  .shopActions .soft,.shopActions .primary{padding-inline:6px}
- .planActions .soft,.planActions .primary{padding-inline:4px}
 }
 @media(max-width:360px){.shopActions button,.planActions button{font-size:.77rem}.shopActions svg{display:none}}
 
@@ -376,7 +371,6 @@ dialog:has(.footer){padding-bottom:0}
 #quick .stepper input{width:62px}
 #quick .stepper{display:flex;align-items:center}
 #quick .spread{margin:18px 0}
-#quick .spread input[type=date]{width:auto}
 html[data-sync="Review changes"] #preferences{color:#b86a03}
 
 .cartline .thumb{width:42px;height:42px}
@@ -395,3 +389,98 @@ html[data-sync="Review changes"] #preferences{color:#b86a03}
 #logResults .row{justify-content:flex-start}
 #logResults .tiny,#logResults .thumb{width:44px;height:44px}
 @media(max-width:375px){.finder .search{padding-inline:7px;gap:4px}.finder .search svg{display:none}.finder .search input{font-size:14px}}
+
+/* Recipe shelf and shared batch calendar */
+.dropDay,.dayStamp,.sideTools{display:flex;align-items:center}
+.dropDay{min-height:clamp(46px,6.8vh,64px);border-top:1px solid var(--line);gap:4px}
+.dropDay .grow{align-self:stretch;gap:4px}
+.dropDay .tiny{width:clamp(27px,2.4vw,36px);border-radius:9px}
+.dropDay .round{width:32px;margin-left:auto}
+.dayStamp{gap:4px;width:66px;color:var(--muted);font-size:.88rem}
+.dayStamp b{color:var(--ink);font-variant-numeric:tabular-nums}
+.emptyDay{color:var(--muted);font-size:.83rem;font-weight:500;margin-inline:auto}
+.dropWeek{border-bottom:1px solid var(--line)}
+.dragging .dropDay{outline:1px dashed var(--muted);outline-offset:-3px;border-radius:12px;padding-inline:8px}
+.dragging .dropDay.over{background:var(--lime);outline:2px solid #144535;color:#144535}
+.dragging .over :is(.emptyDay,.dayStamp,.dayStamp b){color:#144535}
+.sideTools{gap:7px;flex-direction:column;margin-top:14px}
+.sideTools .full{margin:0}
+.sideTools .soft{background:var(--surface);border:1px solid var(--line)}
+[data-theme=dark] .sideTools .soft{background:var(--wash)}
+@media(min-width:981px){
+ article[draggable=true] :is(.cover,.title){cursor:grab}
+ article[draggable=true] .cover:active{cursor:grabbing}
+ aside{padding:16px 18px}
+ aside .week{margin:4px 0}
+}
+@media(min-width:981px) and (max-height:740px){
+ aside{padding-block:10px;top:6px;max-height:calc(100dvh - 12px)}
+ .sideTools{margin-top:8px}
+ .sideTools .full{min-height:38px;padding-block:8px}
+}
+#toast button{pointer-events:auto;color:inherit;margin-left:18px;text-decoration:underline;min-height:30px}
+#quick .week{justify-content:space-between;margin:9px 0}
+.dayStrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dayStrip label{position:relative}
+.dayStrip label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.dayStrip label span,.dayStrip button{display:grid;justify-items:center;gap:3px;color:var(--muted);font-size:.8rem;line-height:1.3;padding:8px 0;border-radius:12px}
+.dayStrip b{font-size:1.08rem}
+.dayStrip input:checked+span,.dayStrip button[aria-pressed=true]{background:var(--pine);color:var(--paper)}
+.dayStrip input:focus-visible+span{outline:3px solid #679bef;outline-offset:2px}
+#shortcuts{display:flex;gap:7px;margin-top:13px}
+
+#quick #batchPrice .spread{margin:6px 0;font-size:.95rem}
+#batchPrice{border-top:1px solid var(--line);padding-top:10px;font-variant-numeric:tabular-nums}
+#batchPrice b{white-space:nowrap}
+.planBasket{display:flex;width:100%;border-block:1px solid var(--line);font-size:1rem;padding:13px 0;margin-bottom:16px;color:var(--pine)}
+.jumpWeek{display:none;margin-bottom:12px}
+.shopping span:nth-child(2) b{color:var(--lime)}
+@media(max-width:760px){
+ .jumpWeek{display:grid}
+ .days .day:not(.focusDay){display:none}
+ .planActions{display:grid;grid-template-columns:repeat(4,minmax(0,auto))}
+ .planActions .soft,.planActions .primary{padding-inline:5px;font-size:.83rem}
+ .planActions svg{display:none}
+ .dayStrip{gap:2px}
+ .planBasket{margin:0 0 7px}
+}
+@media(max-width:370px){
+ .planActions{grid-template-columns:1fr 1fr}
+ .planActions svg{display:inline}
+}
+
+.layoutSwitch{padding-inline:13px}
+@media(max-width:980px){.layoutSwitch{display:none}}
+#shortcuts button{display:grid;flex:1;justify-content:center;gap:3px;text-align:center;padding:11px 1px;font-size:.86rem}
+#shortcuts span{font-size:.8rem;color:var(--muted);font-weight:550}
+#shortcuts:empty{display:none}
+@media(max-width:450px){#shortcuts:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}}
+#auto .choices label[hidden]{display:none}
+#auto .search{margin-top:12px}
+#proposal .footer button{flex:1}
+.proposalMeal select{width:84px;padding:8px;font-size:.94rem;font-weight:650}
+.proposalMeal{gap:9px}
+.proposalMeal .grow{line-height:1.2}
+@media(max-width:500px){
+ .proposalMeal{gap:6px;padding:10px 0}
+ .proposalMeal .tiny{width:42px}
+ .proposalMeal select{width:66px;padding:7px 3px;font-size:.85rem}
+ .proposalMeal small{font-size:.8rem}
+ .proposalMeal .lock{width:34px}
+}
+#replaceSlot[hidden]{display:none}
+#replaceSlot{margin-top:8px}
+.dropMeals{display:flex;align-items:center}
+.dropDay .dayStamp{justify-content:flex-start;align-self:stretch}
+.dropDay .tiny img{pointer-events:none}
+.dropDay .tiny{min-width:0;flex-shrink:1}
+@media(min-width:981px){#toast:not(:empty){bottom:18px}}
+
+#quick .footer button{margin:0}
+#proposal .summary{margin-top:5px}
+@media(max-width:370px){
+ #quick .tiny{width:50px}
+ #quick .spread{margin:10px 0}
+ #quick .stepper input{width:48px}
+ #quick .week{margin:5px 0}
+}

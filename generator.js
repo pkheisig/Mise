@@ -1,3 +1,4 @@
+import {vegetables} from './model.js'
 // Recipes have no meat or heat flags. Recognise the catalog's generic IDs
 // (including alternative packs) and explicit labels on custom foods.
 const unsuitable = /\b(ham|bacon|lamb|turkey|salmon|tuna|shrimp|prawn|zalm|tonijn|bang|spicy|pittig|chill?i|sriracha|sambal|jalapeño|habanero|cayenne|hot sauce)\b/i
@@ -83,7 +84,7 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
 
     const foods = new Set()
     const pooled = new Map()
-    let kcal = 0, protein = 0, cost = 0, valid = true, otherMeatCost = 0
+    let plants = 0, fiber = 0, kcal = 0, protein = 0, cost = 0, valid = true, otherMeatCost = 0
     for (const [key, q] of r.items) {
       const p = products[key], food = p?.generic || key
       if (!p || excluded.has(food) || excluded.has(key) || unsuitable.test(food + ' ' + p.name) ||
@@ -107,6 +108,8 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
         foods.add('pork')
       }
       if (food !== 'chicken' && affordableMains.has(food)) otherMeatCost += p.price * q / p.size
+      if (vegetables.has(food)) plants += q
+      fiber += (p.n.fiber || 0) * q / 100
       kcal += p.n.kcal * q / 100
       protein += p.n.protein * q / 100
       cost += p.price * q / p.size
@@ -125,6 +128,8 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
     const rand = draw()
     const explore = draw()
     let score = (favorites.has(id) ? 12 : 0) + ratingBonus(rating) + rand * 4
+    // A small tie-breaker within comparable price and nutrition matches.
+    score += Math.min(1, plants / 250) + Math.min(1, fiber / 10)
     for (const food of foods) if (preferred.has(food)) score += 6
     if (r.slot === 'Breakfast' && (savory.test([...foods, r.title].join(' ')) ||
         (foods.has('egg') && !foods.has('banana') && !foods.has('honey')))) score += 8
@@ -353,6 +358,7 @@ export function generate({
   seed = 1,
   maxMinutes = 60,
   locks = [],
+  lockedPortions = {},
   previous = [],
 }) {
   const targetKcal = Number.isFinite(kcal) ? kcal : 3000
@@ -360,6 +366,14 @@ export function generate({
   const minRatingFilter = Number.isFinite(minRating) && minRating > 0 ? minRating : 0
   const favSet = new Set(favorites)
   const lockSet = new Set(locks)
+  if (Object.keys(lockedPortions).length) {
+    recipes = {...recipes}
+    for (const [id,qty] of Object.entries(lockedPortions)) {
+      if (!lockSet.has(id) || !Object.hasOwn(recipes,id) || !Number.isFinite(qty) || qty <= 0 || qty > 100) return null
+      const r = recipes[id]
+      recipes[id] = {...r, items:r.items.map(([k,q])=>[k,q*qty])}
+    }
+  }
   const prevSet = new Set(previous)
   const hasPrev = prevSet.size > 0
 
@@ -562,7 +576,7 @@ export function generate({
   const {side, first, last, checkout, cost} = best
   const days = Array.from({length: 7}, (_, i) => {
     const main = i < 4 ? first : last
-    return [side.a, main.a, main.b, side.b].map(({id}) => ({id, qty: 1}))
+    return [side.a, main.a, main.b, side.b].map(({id}) => ({id, qty: Object.hasOwn(lockedPortions,id) ? lockedPortions[id] : 1}))
   })
   return {days, checkout, cost}
 }

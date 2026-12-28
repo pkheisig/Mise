@@ -61,3 +61,31 @@ test('fibre is counted once, including fallback, duplicate definitions and parti
  assert.equal(t.n.fiber,4.4)
  assert.deepEqual(t.missing.fiber,[P.bang.name])
 })
+
+import {batchCapacity,remainingMeals} from './model.js'
+import {basketEstimate,basketLines} from './basket.js'
+
+test('batch shortcuts use the limiting ingredient, unallocated weekly stock and whole packs',()=>{
+ const bowl=[['a',50],['b',30],['a',50]]
+ const a={id:'a',size:300,needed:100,target:1,current:0}
+ const b={id:'b',size:100,needed:30,target:1,current:0}
+ assert.equal(batchCapacity(bowl,[a,b],{},1),3)
+ assert.equal(batchCapacity(bowl,[{...a,needed:200},b],{},1),2)
+ assert.equal(batchCapacity(bowl,[a,{...b,target:0}],{b:30},1),1)
+ assert.equal(batchCapacity(bowl,[{...a,current:2},{...b,target:2}],{},1),6)
+ assert.equal(batchCapacity(bowl,[{...a,target:0},b],{},1,id=>id==='a'?1:0),3)
+ assert.equal(batchCapacity(bowl,[a,{...b,target:0}],{},1),0)
+ assert.equal(batchCapacity(bowl,[a,b,{id:'oil',target:0}],{},1),3)
+})
+test('basket summary counts only outstanding packs and separates manual purchases',()=>{
+ const lines=totals([['chicken',700],['oil',5]],P,m).lines
+ const estimate=basketEstimate(basketLines({lines,products:P,overrides:{oil:0},cart:[{sku:'wi531832',quantity:1}]}))
+ assert.deepEqual(estimate,{packs:1,total:4.99,manual:0,transfer:4.99})
+ assert.deepEqual(basketEstimate([{delta:2,extra:4.1},{delta:1,sku:'wi1',extra:1.99}]),{packs:3,total:6.09,manual:4.1,transfer:1.99})
+})
+test('diary deductions consume partial portions once and retain old snapshots',()=>{
+ const plan=[{id:'honey',qty:1},{id:'honey',qty:2},{id:'udon',qty:1}]
+ const log=[{unit:'portions',recipeId:'honey',title:'old title',qty:1.25},{unit:'portions',title:R.udon.title,qty:1},{unit:'g',title:R.honey.title,qty:50}]
+ assert.deepEqual(remainingMeals(plan,log,R),[{id:'honey',qty:1.75}])
+ assert.deepEqual(remainingMeals(plan,[...log,{recipeId:'honey',unit:'portions',qty:2}],R),[])
+})

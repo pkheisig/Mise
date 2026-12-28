@@ -1,10 +1,9 @@
 import {productName} from './product-names.js'
 import micro from './public/micros.json' with {type:'json'}
-import {macros} from './model.js'
+import {macros,vegetables as veg} from './model.js'
 export const nutrients={...macros,...micro.fields}
 export const metrics=Object.fromEntries(Object.entries(nutrients).flatMap(([k,[name]])=>[['Most '+name.toLowerCase(),[k,-1]],['Least '+name.toLowerCase(),[k,1]]]))
 export const sorts=['Default','Balance score','Highest rated','Quickest','Lowest cost','Highest cost','Protein per €','Fewest ingredients','Newest',...Object.keys(metrics),'Lowest calories']
-const veg=new Set('broccoli pepper edamame spring zucchini onion cucumber tomato spinach wok beans corn carrot peas mushroom chickpeas passata lentils avocado'.split(' '))
 export function balance(t){
  if(['kcal','protein','fiber','salt'].some(k=>!Number.isFinite(t.n[k])||t.missing[k])||!t.n.kcal)return null
  const f=500/t.n.kcal,plants=t.lines.reduce((g,{p,q})=>g+(veg.has(p.generic||p.id)?q:0),0)

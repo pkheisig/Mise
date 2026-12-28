@@ -32,7 +32,7 @@ export function validRecord({id,value:v}){
  case 'start':return key==='week'&&str(v,10)&&validDate(v)
  case 'step':case 'heart':return typeof v==='boolean'
  case 'stock':case 'bought':return nonnegative(v)
- case 'log':return validDate(key)&&Array.isArray(v)&&v.length<500&&v.every(x=>x&&str(x.title)&&positive(x.qty)&&['g','ml','portions'].includes(x.unit)&&numbers(x.n)&&numbers(x.partial)&&Number.isSafeInteger(x.count)&&x.count<1000&&x.count>=0&&nonnegative(x.cost))
+ case 'log':return validDate(key)&&Array.isArray(v)&&v.length<500&&v.every(x=>x&&(x.recipeId===undefined||idOK(x.recipeId))&&str(x.title)&&positive(x.qty)&&['g','ml','portions'].includes(x.unit)&&numbers(x.n)&&numbers(x.partial)&&Number.isSafeInteger(x.count)&&x.count<1000&&x.count>=0&&nonnegative(x.cost))
  case 'plan':return validDate(key)&&Array.isArray(v)&&v.length<500&&v.every(x=>x&&idOK(x.id)&&positive(x.qty))
  case 'recipe':return v&&v.id===key&&idOK(key)&&str(v.title)&&['Breakfast','Lunch','Dinner','Snack'].includes(v.slot)&&positive(v.minutes)&&str(v.keep,1000)&&Array.isArray(v.steps)&&v.steps.every(x=>str(x,16000))&&Array.isArray(v.items)&&v.items.length>0&&v.items.length<1000&&v.items.every(x=>Array.isArray(x)&&idOK(x[0])&&positive(x[1]))&&(!v.image||(str(v.image,580000)&&(/^[a-z0-9-]+\.jpg$/.test(v.image)||v.image.startsWith('data:image/jpeg;base64,'))))
  case 'product':return v&&validListing(v)&&v.id===key&&idOK(key)&&str(v.name)&&str(v.url,2000)&&(!v.image||str(v.image,2000))&&['ml','g'].includes(v.unit)&&nonnegative(v.price)&&positive(v.size)&&numbers(v.n)&&(!v.generic||idOK(v.generic))

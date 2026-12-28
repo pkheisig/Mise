@@ -406,6 +406,10 @@ test('food diary: log_diary, frozen snapshots, edit_diary_entry, day & week summ
   assert.equal(logged.result.addedCount,5)
   records=apply(records,logged.changes)
 
+  const again=execute('log_diary',{date:WEEK,fromPlan:true},records)
+  assert.equal(again.result.addedCount,0)
+  assert.equal(again.changes,undefined)
+
   // Edit a recipe's ingredients afterward — diary snapshot must stay frozen!
   const beforeDay=execute('get_diary',{date:WEEK,range:'day'},records).result
   const editRec=execute('save_recipe',{id:'honey',items:[{productId:'chicken',amount:10}]},records)
@@ -534,4 +538,17 @@ test('preferences: get_preferences and update_preferences validation',()=>{
 
   // Reject invalid date
   assert.throws(()=>execute('update_preferences',{startWeek:'2026-02-30'},records),/Invalid startWeek/)
+})
+
+test('batch preview counts unused packs and locked meal sizes survive generation',()=>{
+  const records={'start:week':WEEK}
+  const out=execute('schedule_recipe',{recipeId:'cottage-toast',week:NEXT_WEEK,totalPortions:1},records)
+  assert.equal(out.result.remainingBasketCost,8.75)
+  assert.equal(out.result.portionsCoveredByPacks,3)
+  const args={week:NEXT_WEEK,locks:['banana-oats'],lockedPortions:{'banana-oats':0.5}}
+  const result=execute('generate_week',args,records).result
+  assert(result.found)
+  assert(result.days.every(d=>d.meals.find(m=>m.id==='banana-oats').qty===0.5))
+  const applied=execute('set_week_plan',{week:NEXT_WEEK,days:result.days},records)
+  assert.equal(applied.result.weeklyCheckout,result.checkout)
 })

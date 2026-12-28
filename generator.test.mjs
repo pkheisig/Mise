@@ -122,7 +122,7 @@ test('preferences and favorites affect choices without overriding time, meat or 
   assert(!chosen.includes('honey') && !chosen.includes('breakfast'))
   const quick = plan({budget:160,maxMinutes:30,favorites:['shawarma']})
   assert(ids(quick).every(id=>recipes[id].minutes<=30))
-  assert.equal(plan({maxMinutes:24}),null)
+  assert.equal(plan({maxMinutes:14}),null)
   const mixed=plan({excluded:['chicken'],maxMinutes:30,budget:150})
   assert(mixed)
   assert(ids(mixed).every(id=>recipes[id].items.every(([k])=>k!=='chicken')))
@@ -372,4 +372,14 @@ test('mixed mince respects both exclusions and premium packs stay out of automat
   const fish=plan(opts)
   assert(ids(fish).includes('pollock-feta')&&ids(fish).includes('pollock-curry'))
   assert.equal(plan({...opts,products:{...products,pollock:{...products.pollock,price:8}}}),null)
+})
+
+test('quick weeks have two distinct lunches and dinners at both 15 and 20 minutes',()=>{
+ for(const maxMinutes of [15,20]){
+  const result=plan({maxMinutes})
+  assert(result.checkout<=100)
+  assert(ids(result).every(id=>recipes[id].minutes<=maxMinutes))
+  for(const slot of [1,2])assert.notEqual(result.days[0][slot].id,result.days[4][slot].id)
+  checkPrice(result)
+ }
 })
