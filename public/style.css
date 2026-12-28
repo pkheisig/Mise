@@ -484,3 +484,27 @@ html[data-sync="Review changes"] #preferences{color:#b86a03}
  #quick .stepper input{width:48px}
  #quick .week{margin:5px 0}
 }
+
+.weekTools{width:100%;display:grid;grid-template-columns:1fr auto;gap:7px}
+.weekTools button{padding-inline:10px}
+.menuRow{width:100%;justify-content:flex-start;min-height:64px}
+.menuRow .grow{line-height:1.3}
+.menuDay{align-items:flex-start}
+.menuDay b{width:76px;flex:none;color:var(--muted)}
+.menuDay .grow div+div{margin-top:5px}
+.menuDay~.footer button{flex:1}
+.unused{margin:0 0 16px}
+.unused .line b{white-space:nowrap}
+.library .tools.ideaTools{margin-bottom:10px}
+.ideaTools select{width:100%;max-width:100%;margin:0}
+.ideaTools .stepper b{min-width:80px;text-align:center;font-size:.9rem}
+.ideaTools .stepper button{min-height:44px}
+.basketLink+.basketLink{margin-left:16px}
+@media(max-width:760px){
+ .ideaTools .stepper button{width:32px}
+ .ideaTools .stepper b{min-width:62px;font-size:.81rem}
+ .menuRow .tiny{width:42px}
+ .menuRow{gap:7px}
+ .pickHead h1{font-size:1.35rem}
+ .basketLink+.basketLink{margin-left:0;display:flex;width:fit-content}
+}

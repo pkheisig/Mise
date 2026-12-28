@@ -1,3 +1,4 @@
+import {planSupply,matchMeals,menuSnapshot,unusedPacks} from './planning.js'
 import {stores,productLink,storeLabel,sameListing} from './markets.js'
 import {batchCapacity,remainingMeals,cheapest,combine,dateAt,macros,monday,slots,starter,budget,sumItems,totals,week} from './model.js'
 import {appliances,balance,foodName,limits,rankValue,selectRecipes,sorts,swapOffers,wholeThighs} from './library.js'
@@ -570,6 +571,70 @@ function normalizeMealsInput(state,meals){
 
 const TOOL_SPECS=[
   {
+    name:'list_menus',
+    description:'List saved weekly menus, with current prices and stock for the destination week.',
+    annotations:{readOnlyHint:true},
+    inputSchema:{type:'object',properties:{week:{type:'string'},offset:{type:'integer',minimum:0},limit:{type:'integer',minimum:1,maximum:50}}},
+    run(args,state){
+      const start=resolveWeek(args.week),stock=state.getStock(start)
+      const list=Object.entries(state.records).filter(([id,m])=>id.startsWith('menu:')&&m)
+        .sort(([a],[b])=>a.localeCompare(b))
+      const offset=args.offset??0
+      assert(Number.isSafeInteger(offset)&&offset>=0,'Invalid offset')
+      const menus=list.slice(offset,offset+clampLimit(args.limit)).map(([key,m])=>{
+        const meals=m.days.flat(),missing=meals.filter(x=>!Object.hasOwn(state.recipes,x.id)).map(x=>x.id)
+        return {id:key.slice(5),name:m.name,days:m.days,missing,checkout:missing.length?null:state.info(combine(meals,state.recipes),stock).checkout}
+      })
+      return {result:{weekStart:start,total:list.length,menus}}
+    },
+  },
+  {
+    name:'manage_menu',
+    description:'Save a week as a named reusable menu, update its meals from a week, rename or delete it. Supply a new lowercase slug for save. Apply via set_week_plan with menuId.',
+    annotations:{readOnlyHint:false},
+    inputSchema:{type:'object',required:['action','id'],properties:{
+      action:{enum:['save','update','rename','delete']},id:{type:'string'},name:{type:'string',maxLength:60},week:{type:'string'}
+    }},
+    run({action,id,name,week:source},state){
+      assert(isId(id)&&['save','update','rename','delete'].includes(action),'Invalid menu action or ID')
+      const key='menu:'+id,old=state.records[key]
+      assert(action==='save'?!old:!!old,old?'Menu already exists':'Menu missing')
+      if(action==='delete')return {result:{deleted:id},changes:{[key]:null}}
+      const title=action==='update'?old.name:name?.trim()
+      assert(typeof title==='string'&&title.length&&title.length<=60,'Use a menu name up to 60 characters')
+      assert(!Object.entries(state.records).some(([k,m])=>k!==key&&k.startsWith('menu:')&&m?.name.toLowerCase()===title.toLowerCase()),'Name already used')
+      const days=action==='rename'?old.days:week(resolveWeek(source)).map(state.getPlan)
+      assert(days.some(d=>d.length),'No meals planned')
+      const menu=menuSnapshot(title,days)
+      return {result:{id,...menu},changes:validateChanges({[key]:menu})}
+    },
+  },
+  {
+    name:'suggest_meals',
+    description:'Rank meals using remaining groceries after reservations, showing extra basket cost, added packs and uncovered products. Optionally replace a planned meal using date and zero-based index.',
+    annotations:{readOnlyHint:true},
+    inputSchema:{type:'object',properties:{date:{type:'string'},index:{type:'integer',minimum:0},ingredient:{type:'string'},slot:{enum:slots},qty:{type:'number',exclusiveMinimum:0,maximum:100},limit:{type:'integer',minimum:1,maximum:50}}},
+    run(args,state){
+      const date=resolveDate(args.date),dates=week(date),start=dates[0],stock=state.getStock(start)
+      const old=state.getPlan(date)[args.index]
+      if(args.index!==undefined)assert(Number.isInteger(args.index)&&old,'Meal not found')
+      const qty=assertPositiveNumber(args.qty??old?.qty??1,'qty',100)
+      const slot=args.slot??state.recipes[old?.id]?.slot
+      if(slot)assert(slots.includes(slot),'Invalid slot')
+      const available=planSupply({products:state.products,stock,
+        needed:combine(dates.flatMap(d=>state.getPlan(d).filter((_,i)=>!(d===date&&i===args.index))),state.recipes),
+        released:old?combine([old],state.recipes):[],
+        cart:dates.includes(state.feed?.cartWeek||state.feed?.cartDate)?state.feed.cart:[],
+        overrides:state.getCartOverrides(start),always:state.getStaples(),bought:id=>state.getBought(start,id)})
+      const recipes=Object.values(state.recipes).filter(r=>!slot||slot===r.slot)
+      const matches=matchMeals(available,recipes,{qty,ingredient:args.ingredient,omit:old?.id,excluded:state.getGeneratorPrefs().excluded})
+      const suggestions=matches.slice(0,clampLimit(args.limit)).map(({credit,delta,...x})=>({...x,title:state.recipes[x.id].title,delta,basket:money(available.total+delta)}))
+      return {result:{date,qty,suggestions}}
+    }
+  },
+
+
+  {
     name:'search_recipes',
     description:'Search, filter, and rank recipes by text, meal slot, saved status, equipment, ingredients, cost, time, nutrition limits, pantry availability, or dynamic sort order (including nutrient rankings). Returns compact paginated summaries.',
     annotations:{readOnlyHint:true},
@@ -1004,6 +1069,7 @@ const TOOL_SPECS=[
         minRating:{type:'integer',minimum:0,maximum:5,description:'Minimum star rating filter (defaults to saved preference or 0).'},
         preferred:{type:'array',items:{type:'string'},description:'Preferred food/ingredient IDs (defaults to saved preference).'},
         excluded:{type:'array',items:{type:'string'},description:'Excluded food/ingredient IDs (defaults to saved preference).'},
+        usePacks:{type:'boolean',description:'Prefer fewer leftovers, especially fresh foods (default true).'},
         locks:{type:'array',items:{type:'string'},description:'Recipe IDs to lock into the proposal.'},
         lockedPortions:{type:'object',additionalProperties:{type:'number',exclusiveMinimum:0,maximum:100},description:'Portions per day by locked recipe ID.'},
         previous:{type:'array',items:{type:'string'},description:'Recipe IDs from a previous proposal to avoid repeating on reroll.'},
@@ -1017,6 +1083,8 @@ const TOOL_SPECS=[
       const stock=state.getStock(weekStart)
       const prefs=state.getGeneratorPrefs()
 
+      const usePacks=args.usePacks??prefs.usePacks??true
+      assert(typeof usePacks==='boolean','Invalid usePacks')
       const budgetVal=args.budget??prefs.budget??100
       const maxMinutes=args.maxMinutes??prefs.maxMinutes??60
       const kcal=args.kcal??prefs.kcal??3000
@@ -1050,7 +1118,7 @@ const TOOL_SPECS=[
         recipes:state.recipes,
         products:state.products,
         stock,
-        budget:budgetVal,
+        budget:budgetVal,usePacks,
         preferred,
         excluded,
         favorites,
@@ -1090,6 +1158,7 @@ const TOOL_SPECS=[
         budget:money(budgetVal),
         checkout:money(t.checkout),
         overBudget:money(Math.max(0,t.checkout-budgetVal)),
+        unused:unusedPacks(t.lines),
         cost:money(t.cost),
         dailyAverage:{
           cost:money(t.cost/7),
@@ -1138,14 +1207,14 @@ const TOOL_SPECS=[
       const cartMatchesWeek=Boolean(state.feed?.cartDate&&dates.includes(state.feed.cartWeek||state.feed.cartDate))
       const activeCart=cartMatchesWeek&&Array.isArray(state.feed.cart)?state.feed.cart:[]
 
-      const isChecked=({p,packs})=>packs>0&&state.getBought(weekStart,p.id)===packs
+      const isChecked=({p,packs})=>packs>0&&state.getBought(weekStart,p.id)>=packs
       const bLines=basketLines({
         lines:weekly.lines,
         products:state.products,
         cart:activeCart,
         overrides,
         always,
-        checked:isChecked,
+        bought:id=>state.getBought(weekStart,id),
       })
       const lineById=new Map(weekly.lines.map(l=>[l.p.id,l]))
       const enriched=bLines.map(b=>{
@@ -1783,12 +1852,13 @@ const TOOL_SPECS=[
   },
   {
     name:'set_week_plan',
-    description:'Replace an entire 7-day week plan (Mon–Sun) using a preset (starter, budget, copy_previous, clear) or explicit 7-day meals (e.g. from generate_week).',
+    description:'Replace an entire 7-day week plan (Mon–Sun) using a saved menuId, a preset (starter, budget, copy_previous, clear) or explicit 7-day meals (e.g. from generate_week).',
     annotations:{readOnlyHint:false},
     inputSchema:{
       type:'object',
       properties:{
         week:{type:'string',description:'YYYY-MM-DD date within the target week (normalized to Monday; defaults to today).'},
+        menuId:{type:'string',description:'Saved menu ID from list_menus.'},
         preset:{type:'string',enum:['starter','budget','copy_previous','clear'],description:'Preset menu to apply across the 7 days.'},
         days:{
           type:'array',
@@ -1807,10 +1877,15 @@ const TOOL_SPECS=[
     run(args,state){
       const weekStart=resolveWeek(args.week)
       const dates=week(weekStart)
-      assert(Boolean(args.preset)!==Boolean(args.days),'Provide exactly one of preset or days')
+      assert([args.preset,args.days,args.menuId].filter(Boolean).length===1,'Provide exactly one of preset or days or menuId')
 
       let plannedDays
-      if(args.preset){
+      if(args.menuId){
+        const menu=state.records['menu:'+args.menuId]
+        assert(isId(args.menuId)&&menu,'Menu missing')
+        assert(menu.days.flat().every(x=>Object.hasOwn(state.recipes,x.id)),'Missing recipe')
+        plannedDays=menuSnapshot(menu.name,menu.days).days
+      }else if(args.preset){
         if(args.preset==='starter')plannedDays=dates.map((_,i)=>starter(i).filter(x=>Object.hasOwn(state.recipes,x.id)))
         else if(args.preset==='budget')plannedDays=dates.map((_,i)=>budget(i).filter(x=>Object.hasOwn(state.recipes,x.id)))
         else if(args.preset==='copy_previous')plannedDays=dates.map(d=>state.getPlan(dateAt(d,-7)).map(x=>({id:x.id,qty:x.qty})))
@@ -1823,7 +1898,10 @@ const TOOL_SPECS=[
 
       const changes={}
       for(let i=0;i<7;i++)changes['plan:'+dates[i]]=plannedDays[i]
-      if(state.records['cart:'+weekStart])changes['cart:'+weekStart]={}
+      if(state.records['cart:'+weekStart]){
+        const plannedItems=new Set(combine([...dates.flatMap(state.getPlan),...plannedDays.flat()],state.recipes).map(([id])=>id))
+        changes['cart:'+weekStart]=args.menuId?Object.fromEntries(Object.entries(state.getCartOverrides(weekStart)).filter(([id])=>!plannedItems.has(id))):{}
+      }
       validateChanges(changes)
 
       const nextState=buildState({...state.records,...changes})
@@ -1898,7 +1976,7 @@ const TOOL_SPECS=[
       const bought=id=>nextState.getBought(weekStart,id)
       const cart=basketLines({
         lines:weekly.lines,products:nextState.products,overrides:nextState.getCartOverrides(weekStart),
-        always:nextState.getStaples(),checked:({p,packs})=>bought(p.id)===packs,
+        always:nextState.getStaples(),bought,
         cart:dates.includes(nextState.feed?.cartWeek||nextState.feed?.cartDate)?nextState.feed.cart:[],
       })
       const portions=meals.filter(x=>x.id===id).reduce((s,x)=>s+x.qty,0)
@@ -2328,6 +2406,7 @@ const TOOL_SPECS=[
             maxMinutes:{type:'number',exclusiveMinimum:0,maximum:1440},
             kcal:{type:'number',minimum:0,maximum:20000},
             protein:{type:'number',minimum:0,maximum:1000},
+            usePacks:{type:'boolean'},
             minRating:{type:'integer',minimum:0,maximum:5},
             preferred:{type:'array',items:{type:'string'}},
             excluded:{type:'array',items:{type:'string'}},
@@ -2365,6 +2444,10 @@ const TOOL_SPECS=[
         if(args.generator.maxMinutes!==undefined)next.maxMinutes=assertPositiveNumber(args.generator.maxMinutes,'generator.maxMinutes',1440)
         if(args.generator.kcal!==undefined)next.kcal=assertNonNegativeNumber(args.generator.kcal,'generator.kcal',20000)
         if(args.generator.protein!==undefined)next.protein=assertNonNegativeNumber(args.generator.protein,'generator.protein',1000)
+        if(args.generator.usePacks!==undefined){
+          assert(typeof args.generator.usePacks==='boolean','Invalid usePacks')
+          next.usePacks=args.generator.usePacks
+        }
         if(args.generator.minRating!==undefined){
           assert(Number.isInteger(args.generator.minRating)&&args.generator.minRating>=0&&args.generator.minRating<=5,'generator.minRating must be an integer 0..5')
           next.minRating=args.generator.minRating

@@ -12,7 +12,7 @@ const object=(properties,required=[])=>({type:'object',properties,required,addit
 const str={type:'string'}
 const local=[
  ['kitchen_status','Get current revision, client permissions and local date.',true,object({})],
- ['export_records','Read saved data by prefix, e.g. plan, recipe, log, prefs, cart, cook. Paginated, without image bytes.',true,object({prefix:str,offset:{type:'integer',minimum:0}})],
+ ['export_records','Read saved data by prefix, e.g. plan, menu, recipe, log, prefs, cart, cook. Paginated, without image bytes.',true,object({prefix:str,offset:{type:'integer',minimum:0}})],
  ['edit_records','Advanced batch update. Preview first. Use precise record ids and complete values from export_records. Does not send to AH.',false,object({changes:{type:'object',additionalProperties:true}},['changes'])],
  ['set_recipe_photo','Attach a JPEG as data:image/jpeg;base64,... to a recipe. Max 500000 characters.',false,object({id:str,image:str},['id','image'])],
  ['list_retailers','List Dutch and German store snapshots with listing and observed price counts.',true,object({})],
@@ -24,7 +24,7 @@ const catalog=[...local,...tools].map(t=>t.annotations?.readOnlyHint?t:{...t,
  description:t.description+' Use the latest revision. Preview by default. Set apply=true only for user-requested edits.',
  inputSchema:{...t.inputSchema,properties:{...t.inputSchema.properties,revision:{type:'integer',minimum:0},apply:{type:'boolean',default:false}},required:[...new Set([...(t.inputSchema.required||[]),'revision'])]}})
 const safe=(k,v)=>typeof v==='string'&&v.startsWith('data:image/')?'[attached image]':v
-const permitted=/^(prefs|recipe|rating|heart|stock|pantry|cart|staples|bought|plan|start|step|log|cook|product):[a-zA-Z0-9._-]{1,125}$/
+const permitted=/^(prefs|recipe|rating|heart|stock|pantry|cart|staples|bought|plan|menu|start|step|log|cook|product):[a-zA-Z0-9._-]{1,125}$/
 function validate(changes){
  const list=Object.entries(changes)
  if(!list.length||list.length>200||new TextEncoder().encode(JSON.stringify(changes)).length>850000)throw Error('Use 1–200 edits under 850 KB')

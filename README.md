@@ -53,6 +53,12 @@ For native changes increment `android/version` and run `android/build.sh`. It si
 
 Build a week searches the recipe library for two lunches and two dinners in four-day and three-day batches, plus breakfast and a snack. Mains can use chicken, minced beef, mixed beef and pork, lean pork or frozen Alaska pollock. The automatic planner caps the new meat and fish choices at €2 per portion. Excluding either pork or beef also excludes mixed mince. It weighs checkout cost after stock, the daily protein and energy ranges, meal variety and preferences. A budget shortfall is shown before accepting. Adjust portions before accepting. A lock keeps the dish and its portion size in the next suggestion. The MCP tools generate_week and schedule_recipe also support lockedPortions and batch cost previews respectively. Pack options compares available sizes for chicken, rice, broccoli and edamame. These are suggestions. A different pack can be selected in the recipe editor.
 
+**Prioritize fewer leftovers** ranks combinations by the estimated value left in newly purchased packs, with extra weight for fresh ingredients. Budget and daily nutrition still come first. Expand the pack value in the proposed week to see the amounts. Estimates assume ingredients are used as planned.
+
+**Use leftovers** in Shop or the Plan recipe picker reserves the week’s other meals first. Choose an ingredient and portion count to see what fits. Open a dish for the exact quantities, additional packs and projected basket. A swap compares against the original basket. Check stock flags a shortage when a product is skipped or capped.
+
+**Menus** in Plan and the desktop Recipes sidebar saves the seven days, including empty days and portion counts. A saved menu uses current recipes, prices and the destination week’s pantry. Applying it replaces that week’s meals and resets overrides on the old and new ingredients. Unrelated basket extras stay. Menus sync across paired devices. MCP clients can use `list_menus`, `manage_menu`, `set_week_plan` with `menuId`, `suggest_meals` and `generate_week` with `usePacks`.
+
 Cook lets you choose recipes and batch sizes. It tracks the air fryer, rice cooker, pan and pot from the recipe wording. For matching first steps it shows the dry weights to cook together. Timers use the lower end of a stated range as a prompt to check progress. A cooking session can be resumed from Plan on paired devices.
 
 ## Optional imports

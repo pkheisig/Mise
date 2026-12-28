@@ -89,7 +89,7 @@ export function batchCapacity(items,cart,stock,portions,bought=()=>0){
  for(const [id,q] of sumItems(items)){
   const line=byId.get(id)
   if(!line)return 0
-  const packs=Math.max(line.target,line.current,bought(id))
+  const packs=line.coveredPacks??Math.max(line.target,line.current,bought(id))
   const otherMeals=line.needed-q*portions
   const available=(stock[id]||0)+packs*line.size-otherMeals
   capacity=Math.min(capacity,Math.floor(available/q+1e-8))

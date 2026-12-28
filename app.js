@@ -1,3 +1,4 @@
+import {planSupply,matchMeals,menuSnapshot,unusedPacks} from './planning.js'
 import './product-photos.js'
 import {productName} from './product-names.js'
 import {marketBrowser} from './market-ui.js'
@@ -136,7 +137,7 @@ function readFilters(){
  return f
 }
 function updateCount(){
- const n=results(readFilters()).length
+ const list=results(readFilters()),n=picking?.ideas?ideaList(list).length:list.length
  $('#showResults').textContent='Show '+n+' recipe'+(n===1?'':'s')
 }
 const androidVersion=Number(navigator.userAgent.match(/\bMiseAndroid\/(\d+)/)?.[1]||0)
@@ -220,12 +221,52 @@ document.addEventListener('input',e=>{
 })
 D.addEventListener('close',()=>{if(!D.open&&$('#token'))$('#token').value=''})
 
+function weekSupply(){
+ const meals=dates.flatMap(d=>plan(d).filter((_,i)=>!picking?.original||d!==picking.date||i!==Number(picking.index)))
+ return planSupply({products:P,stock,needed:combine(meals,R),released:picking?.original?combine([picking.original],R):[],
+  cart:dates.includes(feed()?.cartWeek||feed()?.cartDate)?feed().cart:[],
+  overrides:overrides(),always:staples(),bought:id=>get('bought:'+dates[0]+'.'+id,0)})
+}
+function ideaControls(){
+ const free=weekSupply().free
+ if(picking.ingredient&&!free[picking.ingredient])picking.ingredient=''
+ const ids=Object.keys(free).sort((a,b)=>short(P[a]).localeCompare(short(P[b])))
+ return `<div class="tools ideaTools"><label><select aria-label="Use ingredient" id="useIngredient">${opt('','All leftovers',picking.ingredient)}${join(ids,id=>opt(id,short(P[id])+' · '+amount(P[id],free[id]),picking.ingredient))}</select></label>
+ <div class="stepper">${btn('ideaQty -1',icon(Minus,16),'round','Fewer portions')}<b>${num(picking.qty,2)} ${picking.qty===1?'portion':'portions'}</b>${btn('ideaQty 1',icon(Plus,16),'round','More portions')}</div></div>`
+}
+function ideaList(list){
+ const supply=weekSupply()
+ const excluded=get('prefs:generator',{}).excluded||[]
+ const fits=matchMeals(supply,list.map(([r])=>r),{qty:picking.qty,omit:picking.original?.id,ingredient:picking.ingredient,excluded})
+ const order=new Map(fits.map((f,i)=>[f.id,{...f,position:i}]))
+ const rows=list.filter(([r])=>order.has(r.id)).map(([r,t])=>[r,t,order.get(r.id)])
+ if(sort==='Best fit')rows.sort((a,b)=>a[2].position-b[2].position)
+ return rows
+}
+function fitDetail(p,fit,supply){
+ const used=fit.used.find(x=>x.id===p.id),added=fit.added.find(x=>x.id===p.id)
+ const parts=[]
+ if(used)parts.push('Uses '+num(used.q,2)+' of '+amount(p,supply.free[p.id]))
+ if(added)parts.push('Buy '+added.packs+' × '+amount(p,p.size))
+ if(fit.short.includes(p.id))parts.push('Check stock')
+ return parts.join(' · ')
+}
+function fitLabel(fit){
+ const cost=fit.delta<0?'Save '+money(-fit.delta):fit.delta?'+'+money(fit.delta):'No extra cost'
+ const detail=fit.short.length?'Check '+short(P[fit.short[0]])+(fit.short.length>1?' +'+(fit.short.length-1):''):
+  fit.added.length?fit.added.reduce((n,x)=>n+x.packs,0)+' extra pack'+(fit.added.length===1&&fit.added[0].packs===1?'':'s'):'Fits existing packs'
+ return `<small class="rank">${esc(detail)}${fit.short.length&&!fit.delta?'':' · '+cost}</small>`
+}
+
+
 function recipes(){
- return `<div class="library ${picking?'picking':''}"><section>${picking?`<div class="pickHead">${btn('cancelPick',icon(ChevronLeft),'round','Back to '+picking.page.toLowerCase())}<h1>${picking.original?'Swap':'Add'} · ${date(picking.date,true)}</h1></div>`:heading('Recipes',btn('new',icon(Plus)+'New recipe','primary'))}
+ return `<div class="library ${picking?'picking':''}"><section>${picking?`<div class="pickHead">${btn('cancelPick',icon(ChevronLeft),'round','Back to '+picking.page.toLowerCase())}<h1>${picking.ideas?(picking.original?'Swap with leftovers':'Use leftovers'):picking.original?'Swap':'Add'} · ${date(picking.date,true)}</h1></div>`:heading('Recipes',btn('new',icon(Plus)+'New recipe','primary'))}
+ ${picking?.ideas?ideaControls():''}
  <div class="tools finder">${search('search','Search recipes',query)}
  ${btn('filters',icon(SlidersHorizontal)+'Filters'+(filterCount(filters)?' '+filterCount(filters):''),filterCount(filters)?'primary':'soft')}
- <label class="sorting">${icon(ArrowDownWideNarrow)}<select id="sort" aria-label="Sort recipes">${join(sorts,v=>opt(v,v,sort))}</select></label>
+ <label class="sorting">${icon(ArrowDownWideNarrow)}<select id="sort" aria-label="Sort recipes">${join(picking?.ideas?['Best fit',...sorts]:sorts,v=>opt(v,v,sort))}</select></label>
  ${btn('layout',preferences().layout==='List'?icon(LayoutGrid):icon(List),'soft layoutSwitch',preferences().layout==='List'?'Grid view':'List view')}</div><div id="activeSort">${sort!=='Default'?esc(sort):''}</div>${badges()}
+ ${picking&&!picking.ideas?btn('ideas','Use leftovers'+icon(ChevronRight,16),'basketLink'):''}
  <div class="tabs">${join(['All',...slots,'Saved'],v=>btn('filter '+v,(v==='Saved'?icon(Heart,16):'')+v,v===filter?'active':'',v))}</div>
  <div class="grid ${preferences().layout==='List'?'compact':''}" id="results">${cards()}</div></section><aside>${picking?'':sidePlan()}</aside></div>`
 }
@@ -243,7 +284,7 @@ function sidePlan(){
    ${meals.length?join(meals.slice(0,4),x=>btn('schedule '+x.id,pic(R[x.id]),'tiny','Change portions of '+R[x.id].title))+(meals.length>4?btn('openDay '+d,'+'+(meals.length-4)):''):'<span class="emptyDay">Drop meal</span>'}</div>
    ${btn('add '+d,icon(Plus,17),'round','Add meal on '+date(d,true))}</div>`
  })}</div>
- <div class="sideTools">${btn('generate now',icon(Sparkles)+'Build a week','soft full')}
+ <div class="sideTools"><div class="weekTools">${btn('generate now',icon(Sparkles)+'Build a week','soft')}${btn('presets','Menus','soft')}</div>
  ${btn('reviewCart',icon(ShoppingBasket)+'Basket <b>'+money(estimate.total)+'</b>','primary full')}</div>`
 }
 let dragging
@@ -300,18 +341,21 @@ function nutrientPanel(r,t,q){
 }
 
 function cards(){
- const list=results(filters)
- return join(list,([r,t])=>`<article data-dish="${r.id}" draggable="${!picking}">
+ const filtered=results(filters)
+ const list=picking?.ideas?ideaList(filtered):filtered
+ return join(list,([r,t,fit])=>`<article data-dish="${r.id}" draggable="${!picking}">
  <button class="cover" data-do="recipe ${r.id}" aria-label="${esc(r.title)}">${pic(r)}<span class="minutes">${icon(Clock3,14)} ${r.minutes} min</span></button>
  ${btn('quick '+r.id,icon(picking?.original?ArrowLeftRight:Plus,22),'round quickPlan',(picking?.original?'Swap for ':'Plan ')+r.title)}
  ${btn('heart '+r.id,icon(Heart),'round heart '+(get('heart:'+r.id)?'liked':''),'Save '+r.title)}
- <div class="spread caption"><button class="title" data-do="recipe ${r.id}">${esc(r.title)}</button><strong>${money(t.cost)}</strong></div>
- ${rankLine(r,t)}<small>${rated(r.id)?`<b class="grade">★ ${rated(r.id)}</b> `:''}${num(t.n.kcal,0)} kcal${t.missing.kcal?'*':''} · ${num(t.n.protein,0)} g protein${t.missing.protein?'*':''}</small></article>`)||`<div><p>No matching recipes</p>${btn('resetFilters','Clear filters','soft')}</div>`
+ <div class="spread caption"><button class="title" data-do="recipe ${r.id}">${esc(r.title)}</button><strong>${money(t.cost)}${fit?' / portion':''}</strong></div>
+ ${fit?fitLabel(fit):rankLine(r,t)}<small>${rated(r.id)?`<b class="grade">★ ${rated(r.id)}</b> `:''}${num(t.n.kcal,0)} kcal${t.missing.kcal?'*':''} · ${num(t.n.protein,0)} g protein${t.missing.protein?'*':''}</small></article>`)||`<div><p>${picking?.ideas?'No meals use these leftovers':'No matching recipes'}</p>${btn('resetFilters','Clear filters','soft')}</div>`
 }
 function recipe(id,q){
  selected=id
  const r=R[id], t=info(r.items)
- portions=q??picking?.original?.qty??(picking?1:undefined)??counts.find(([i])=>i===id)?.[1]??1
+ portions=q??picking?.qty??picking?.original?.qty??(picking?1:undefined)??counts.find(([i])=>i===id)?.[1]??1
+ const supply=picking?.ideas?weekSupply():null
+ const fit=supply?.estimate(r.items,portions)
  const batch=info(r.items.map(([i,v])=>[i,v*portions]),stock)
  modal(r.title,`<div class="split"><section><div class="hero">${pic(r)}</div>
  <div class="spread total">${icon(Clock3)}<span class="grow">${r.minutes} min</span><b>${money(t.cost)} / portion</b></div>
@@ -320,9 +364,9 @@ function recipe(id,q){
  </section><section>
  <div class="spread"><h3>Portions</h3><div class="stepper">${btn('less',icon(Minus),'round','Fewer portions')}<input type="number" step="0.01" min="0.01" max="100" value="${portions}" id="qty" aria-label="Portions">${btn('more',icon(Plus),'round','More portions')}</div></div>
  <div class="spread total">Batch cost<b>${money(batch.cost)}</b></div>
- <div class="spread">Packs to buy<b>${money(batch.checkout)}</b></div>
+ <div class="spread">${fit?'Week’s basket':'Packs to buy'}<b>${money(fit?supply.total+fit.delta:batch.checkout)}</b></div>
  ${planRow?btn('updateRow',icon(CalendarDays)+'Update '+date(planRow.d,true),'primary full'):picking?btn('pickDetail '+id,icon(CalendarDays)+(picking.original?'Swap':'Add')+' · '+date(picking.date,true),'primary full'):btn('schedule '+id+' use',icon(CalendarDays)+'Plan portions','primary full')}
- <h3>Ingredients</h3>${join(batch.lines,({p,q,packs,used})=>`<div class="row">${thumb(p)}<button class="grow name" data-do="inspect ${p.id}">${esc(short(p))}<small>${amount(p,q)} · ${packs} × ${amount(p,p.size)}</small></button><span>${money(used)}</span>${ah(p,'')}</div>`)}
+ <h3>Ingredients</h3>${join(batch.lines,({p,q,packs,used})=>`<div class="row">${thumb(p)}<button class="grow name" data-do="inspect ${p.id}">${esc(short(p))}<small>${amount(p,q)}${fit?'<br>'+fitDetail(p,fit,supply):' · '+packs+' × '+amount(p,p.size)}</small></button><span>${money(used)}</span>${ah(p,'')}</div>`)}
  </section></div><h3>Method</h3>${join(r.steps,(s,i)=>`<label class="row step"><input type="checkbox" data-mark="step:${id}.${i}" ${get('step:'+id+'.'+i)?'checked':''}><span>${esc(s)}</span></label>`)}
  <p>${esc(r.keep)}</p>${btn('resetsteps','Reset steps','soft')}`,true)
 }
@@ -355,7 +399,7 @@ const overrides=()=>get('cart:'+dates[0],{})
 const staples=()=>get('staples:always',{})
 const phoneCart=androidVersion>=4
 function myCart(lines=weekly.lines,ds=dates){
- return basketLines({lines,products:P,cart:ds.includes(feed()?.cartWeek||feed()?.cartDate)?feed().cart:[],overrides:get('cart:'+ds[0],{}),always:staples(),checked:l=>checked(l,ds[0])})
+ return basketLines({lines,products:P,cart:ds.includes(feed()?.cartWeek||feed()?.cartDate)?feed().cart:[],overrides:get('cart:'+ds[0],{}),always:staples(),bought:id=>get('bought:'+ds[0]+'.'+id,0)})
 }
 function cartChange(changes){
  const y=D.scrollTop
@@ -465,6 +509,7 @@ function shop(){
  <div class="spread line">All planned packs<b>${money(weekly.checkout)}</b></div>
  <div class="spread line">To add at AH<b>${money(estimate.transfer)}</b></div>${estimate.manual?`<div class="spread line">Other stores<b>${money(estimate.manual)}</b></div>`:''}</details>
  <div class="tools wraprow shopActions">${btn('reviewCart',icon(ShoppingBasket)+'Send to AH','primary')}${btn('compare','Pack options','soft')}${btn('carry','Carry over','soft')}</div>
+ ${btn('ideas','Use leftovers'+icon(ChevronRight,16),'basketLink')}
  ${feed()?btn('basket','Last AH basket · '+esc(feed().cartDate)+icon(ChevronRight,16),'basketLink'):''}
  ${join(lines,l=>{const {p,q,packs,have,left}=l
  return `<div class="row shopline"><input type="checkbox" aria-label="Bought ${esc(short(p))}" data-mark="bought:${dates[0]}.${p.id}" data-packs="${packs}" ${checked(l)?'checked':''} ${!packs?'disabled':''}>
@@ -472,7 +517,7 @@ function shop(){
  <label>At home (${p.unit})<input data-stock="${p.id}" type="number" max="10000000" min="0" step="any" value="${have}"></label>
  <div class="price"><b>${money(packs*p.price)}</b><small>${packs} × ${amount(p,p.size)}</small></div>${ah(p,'')}</div>`})||'<p>Add recipes to the plan first.</p>'}`
 }
-function checked(l,start=dates[0]){return get('bought:'+start+'.'+l.p.id,0)===l.packs}
+function checked(l,start=dates[0]){return get('bought:'+start+'.'+l.p.id,0)>=l.packs}
 
 function intake(list){
  const n={},missing={},lines=[]
@@ -522,11 +567,11 @@ function snapshot(x,food=false){
  const t=info(food?[[x.id,1]]:r.items)
  return {...(!food&&{recipeId:x.id}),title:food?short(r):r.title,qty:x.qty,unit:food?r.unit:'portions',cost:t.cost,n:t.n,count:t.lines.length,partial:Object.fromEntries(Object.entries(t.missing).map(([k,v])=>[k,v.length]))}
 }
-function beginPick(date,index){
+function beginPick(date,index,ideas=false){
  const original=plan(date)[index]
- picking={date,index,original,filters,scroll:scrollY,page,filter,query,sort}
+ picking={date,index,original,ideas,qty:original?.qty??1,filters,scroll:scrollY,page,filter,query,sort}
  filters={};filter=original?R[original.id].slot:'All';query=''
- sort=preferences().order||'Default';page='Recipes'
+ sort=ideas?'Best fit':preferences().order||'Default';page='Recipes'
  render();scrollTo(0,0)
 }
 function endPick(){
@@ -547,6 +592,7 @@ function quickMeal(id,qty,d=picking?.date||day,dropped=false){
  <div id="batchPrice" aria-live="polite"></div>${swap?'':'<div id="shortcuts"></div>'}
  <div class="footer"><button class="primary full">${swap?'Swap meal':'Add to plan'}</button></div></form>`)
  if(!swap){$('#quick').dataset.split=(!dropped&&!picking)?'yes':'';batchDays(d)}
+ else batchPrice()
 }
 function batchDays(d){
  const days=week(d)
@@ -556,7 +602,14 @@ function batchDays(d){
 }
 function batchPrice(){
  const form=$('#quick')
- if(!form||!$('#batchDays'))return
+ if(!form)return
+ if(picking?.original){
+  const supply=weekSupply(),r=R[form.elements.id.value]
+  if(!r||!form.elements.qty.validity.valid){$('#batchPrice').textContent='';return}
+  const fit=supply.estimate(r.items,+form.elements.qty.value)
+  $('#batchPrice').innerHTML=`<div class="spread">To buy<b>${money(supply.total+fit.delta)} / ${money(weeklyBudget())}</b></div>${fit.short.length?`<small>Check ${esc(fit.short.map(id=>short(P[id])).join(', '))}</small>`:''}`
+  return
+ }
  const f=new FormData(form),days=f.getAll('days'),qty=Number(f.get('qty')),n=days.length
  const start=form.elements.days[0].value,ds=week(start)
  const r=R[f.get('id')]
@@ -579,10 +632,11 @@ function batchPrice(){
   const target=info(combine([...meals.flat(),{id:r.id,qty:total}],R),pantry)
   const cart=myCart(target.lines,ds)
   const price=basketEstimate(cart).total
+  const uncovered=cart.filter(l=>r.items.some(([id])=>id===l.id)&&l.packs>l.coveredPacks).map(l=>l.id)
   const capacity=batchCapacity(r.items,cart,pantry,total,id=>get('bought:'+start+'.'+id,0))
-  return {price,total,capacity,delta:Math.round((price-before)*100)/100}
+  return {price,total,capacity,short:uncovered,delta:Math.round((price-before)*100)/100}
  }
- const {price,total,capacity,delta}=project(days)
+ const {price,total,capacity,short:missing,delta}=project(days)
  const change=amt=>amt>0?'+'+money(amt):amt<0?'−'+money(-amt):'No extra cost'
  const more=Math.min(7,Math.floor(capacity/qty))
  const presets=[...new Set([3,4,7,...(more>1?[more]:[])])].sort((a,b)=>a-b)
@@ -591,10 +645,10 @@ function batchPrice(){
   const first=spanStart(k)
   const projected=project(ds.slice(first,first+k))
   const label=k===7?'Full week':dayName(ds[first])+'–'+dayName(ds[first+k-1])
-  return btn('spanDays '+k,`<b>${action} ${k} days</b><span>${label}</span><span>${!replace&&capacity>=qty*k&&projected.price===price?'Same packs':change(projected.delta)}</span>`,'soft')
+  return btn('spanDays '+k,`<b>${action} ${k} days</b><span>${label}</span><span>${projected.short.length?'Check packs':!replace&&capacity>=qty*k&&projected.price===price?'Same packs':change(projected.delta)}</span>`,'soft')
  })
  $('#batchPrice').innerHTML=`<div class="spread"><span>${num(total,2)} ${total===1?'portion':'portions'}</span><b>${change(delta)}</b></div>
- <div class="spread"><span>To buy</span><b>${money(price)} / ${money(weeklyBudget())}</b></div>${capacity>total?`<small>Same packs cover ${capacity} portions</small>`:''}`
+ <div class="spread"><span>To buy</span><b>${money(price)} / ${money(weeklyBudget())}</b></div>${missing.length?`<small>Check ${esc(missing.map(id=>short(P[id])).join(', '))}</small>`:''}${capacity>total?`<small>Same packs cover ${capacity} portions</small>`:''}`
  submit.textContent=action+' '+num(total,2)+(total===1?' portion':' portions')
 }
 function withoutSlot(list,slot){
@@ -755,7 +809,7 @@ async function pairing(){
  await QR.toCanvas($('#qr'),url,{width:245,margin:2})
 }
 function exportData(){
- const data={recipes:Object.values(R),products:Object.values(P),micros:micro,plan:Object.fromEntries([...dates.map(d=>[d,plan(d)]),...entries('plan')]),diary:Object.fromEntries(entries('log')),stock,saved:entries('heart'),checked:entries('bought'),ratings:entries('rating'),preferences:entries('prefs'),pantry:entries('pantry'),cooking:entries('cook')}
+ const data={menus:Object.fromEntries(savedMenus()),recipes:Object.values(R),products:Object.values(P),micros:micro,plan:Object.fromEntries([...dates.map(d=>[d,plan(d)]),...entries('plan')]),diary:Object.fromEntries(entries('log')),stock,saved:entries('heart'),checked:entries('bought'),ratings:entries('rating'),preferences:entries('prefs'),pantry:entries('pantry'),cooking:entries('cook')}
  if(androidVersion){window.miseExport=JSON.stringify(data,null,2);location.href='/native/export';return}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='mise-'+dateAt()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
@@ -773,13 +827,71 @@ function restoreEditor(){
  modal(draft.title?'Edit recipe':'New recipe','')
  D.append(editorForm);inputs();editorForm=null
 }
-function replaceWeek(fn){
+function savedMenus(){
+ return entries('menu').filter(([,m])=>m).sort(([,a],[,b])=>a.name.localeCompare(b.name))
+}
+function menus(){
+ const repeat=i=>plan(dateAt(dates[i],-7))
+ const preset=(action,label,fn)=>btn(action,label+' · '+money(info(combine(dates.flatMap((_,i)=>fn(i)),R),stock).checkout),'soft full')
+ modal('Menus',`<div class="spread"><b>${date(dates[0])} – ${date(dates[6])}</b>${all.length?btn('saveMenu',icon(Plus,17)+'Save week','primary'):''}</div>
+ ${join(savedMenus(),([id,m])=>{
+  const meals=m.days.flat(),ready=meals.every(x=>R[x.id])
+  return `<button class="row menuRow" data-do="menu ${id}"><span class="tiny">${pic(R[meals[0].id]||{})}</span>
+   <b class="grow">${esc(m.name)}<small>${num(meals.reduce((sum,x)=>sum+x.qty,0),2)} portions</small></b>
+   ${ready?money(info(combine(meals,R),stock).checkout):'Missing recipe'}${icon(ChevronRight,17)}</button>`
+ })}
+ ${preset('budget','Budget week',budget)}${preset('starter','Original week',starter)}${dates.some((_,i)=>repeat(i).length)?preset('repeat','Copy last week',repeat):''}`)
+}
+let menuPreview
+function menuDetail(id){
+ const m=get('menu:'+id)
+ if(!m)return menus()
+ menuPreview=JSON.stringify(m)
+ const meals=m.days.flat(),ready=meals.every(x=>R[x.id])
+ const t=ready?info(combine(meals,R),stock):null
+ const groups=[]
+ m.days.forEach((list,i)=>{
+  const prior=groups.at(-1)
+  if(prior&&JSON.stringify(prior.list)===JSON.stringify(list))prior.end=i
+  else groups.push({list,start:i,end:i})
+ })
+ modal(m.name,`<div class="spread">${btn('presets',icon(ChevronLeft,16)+'Menus','soft')}
+ <span class="tools">${btn('renameMenu '+id,icon(Pencil),'round','Rename menu')}${btn('deleteMenu '+id,icon(Trash2),'round','Delete menu')}</span></div>
+ <div class="spread"><b>${date(dates[0])} – ${date(dates[6])}</b>${ready?money(t.checkout)+' in packs':'Missing recipe'}</div>
+ ${join(groups,({list,start,end})=>`<div class="row menuDay"><b>${dayName(dates[start])}${end===start?'':'–'+dayName(dates[end])}</b><div class="grow">${join(list,x=>`<div>${num(x.qty,2)} × ${esc(R[x.id]?.title||'Missing recipe')}</div>`)||'—'}</div></div>`)}
+ <div class="footer">${all.length?btn('updateMenu '+id,'Overwrite menu','soft'):''}${ready?btn('applyMenu '+id,'Use menu','primary'):''}</div>`)
+}
+function menuForm(id=''){
+ const previous=get('menu:'+id)
+ modal(id?'Rename menu':'Save week',`<form id="menuForm"><input type="hidden" name="key" value="${id}">${field('Menu name','title',previous?.name||'','required maxlength="60" autocomplete="off"')}
+ <button class="primary full">Save</button></form>`)
+ $('#menuForm [name=title]').focus()
+}
+function menuAction(action,id){
+ const key='menu:'+id,m=get(key)
+ if(!m||JSON.stringify(m)!==menuPreview){menus();return toast('Menu changed. Open it again.')}
+ if(action==='renameMenu')return menuForm(id)
+ if(action==='deleteMenu'){
+  if(confirm('Delete '+m.name+'?')){save({[key]:null});menus()}
+ }else if(action==='updateMenu'){
+  if(all.length&&confirm('Replace '+m.name+' with this week?')){
+   save({[key]:menuSnapshot(m.name,dates.map(plan))})
+   menuDetail(id)
+  }
+ }else if(m.days.flat().every(x=>R[x.id]))replaceWeek(i=>m.days[i],true)
+ else menuDetail(id)
+}
+
+
+function replaceWeek(fn,keepExtras=false){
  const plans=dates.map((d,i)=>fn(i))
- const cost=info(combine(plans.flat(),R),stock).checkout
+ const needed=combine(plans.flat(),R),cost=info(needed,stock).checkout
  const cart='cart:'+dates[0]
+ const plannedItems=new Set([...weekly.lines.map(l=>l.p.id),...needed.map(([id])=>id)])
+ const extras=keepExtras?Object.fromEntries(Object.entries(overrides()).filter(([id])=>!plannedItems.has(id))):{}
  if((all.length||Object.keys(overrides()).length)&&!confirm('Replace this week’s meals and basket for an estimated '+money(cost)+'?'))return
  const previous={...Object.fromEntries(dates.map(d=>['plan:'+d,plan(d)])),[cart]:overrides()}
- reversible({...Object.fromEntries(dates.map((d,i)=>['plan:'+d,plans[i]])),[cart]:{}},previous,'Plan updated')
+ reversible({...Object.fromEntries(dates.map((d,i)=>['plan:'+d,plans[i]])),[cart]:extras},previous,'Plan updated')
 }
 function portionChange(q){
  if(!Number.isFinite(q)||q<0.01||q>100)return toast('Choose 0.01 to 100 portions')
@@ -794,11 +906,10 @@ document.addEventListener('click',async e=>{
  switch(a){
  case 'batches':batches();break
  case 'prompt':copyText(photoPrompt());break
- case 'presets':{
-  const repeat=i=>plan(dateAt(dates[i],-7))
-  const menu=(action,label,fn)=>btn(action,label+' · '+money(info(combine(dates.flatMap((_,i)=>fn(i)),R),stock).checkout),action==='budget'?'primary full':'soft full')
-  modal('Menus',menu('budget','Budget week',budget)+menu('starter','Original week',starter)+(dates.some((_,i)=>repeat(i).length)?menu('repeat','Copy last week',repeat):''));break
- }
+ case 'presets':menus();break
+ case 'menu':menuDetail(v);break
+ case 'saveMenu':menuForm();break
+ case 'renameMenu':case 'updateMenu':case 'applyMenu':case 'deleteMenu':menuAction(a,v);break
  case 'shopMore':modal('Shopping list',btn('copyshop',icon(Copy)+'Copy remaining','soft full')+link('https://www.ah.nl/mijnlijst','Open AH','soft full')+btn('resetshop','Uncheck all','soft full'));break
  case 'reviewCart':reviewCart();break
  case 'cartReset':if(confirm('Reset basket to this week’s plan?'))cartChange({['cart:'+dates[0]]:{}});break
@@ -855,7 +966,7 @@ document.addEventListener('click',async e=>{
  case 'filters':filterUI();break
  case 'clearOne':if(i)filters[v]=filters[v].filter(x=>x!==i);else delete filters[v];render();break
  case 'resetDraft':filterUI({});break
- case 'resetFilters':filters={};query='';filter='All';render();break
+ case 'resetFilters':if(picking?.ideas)picking.ingredient='';filters={};query='';filter='All';render();break
  case 'rate':save({['rating:'+v]:+i});D.querySelector('.stars').outerHTML=stars(v);render();break
  case 'heart':save({['heart:'+v]:!get('heart:'+v)});if(filter==='Saved')render();else b.classList.toggle('liked');break
  case 'planned':{
@@ -907,9 +1018,16 @@ document.addEventListener('click',async e=>{
  case 'load':await lookup(v);break
  case 'import':await lookup($('#productForm').elements.url.value,true);break
  case 'parse':pasteLabel();break
+ case 'ideas':
+  if(picking){picking.ideas=true;sort='Best fit';render();scrollTo(0,0)}
+  else beginPick(day,undefined,true)
+  break
+ case 'ideaQty':
+  picking.qty=Math.min(100,Math.max(.25,picking.qty+Number(v)))
+  render();break
  case 'add':case 'swap':beginPick(v,i);break
  case 'cancelPick':endPick();break
- case 'quick':quickMeal(v,picking?.original?.qty??1);break
+ case 'quick':quickMeal(v,picking?.qty??1);break
  case 'pickDetail':quickMeal(v,portions);break
  case 'batchWeek':batchDays(dateAt($('#batchDays input:checked')?.value||$('#batchDays input').value,7*Number(v)));break
  case 'spanDays':selectSpan(+v);$('#quick').requestSubmit();break
@@ -969,6 +1087,7 @@ document.addEventListener('change',async e=>{
   D.querySelector('[data-portion="'+x.dataset.portion+'"]').focus({preventScroll:true})
   D.scrollTop=y
  }
+ if(x.id==='useIngredient'){picking.ingredient=x.value;$('#results').innerHTML=cards()}
  if(x.id==='retailer')return market.load(x.value,refreshMarket)
  if(x.id==='coverage'){market.filter(x.value);refreshMarket(true)}
  if(x.id==='marketOrder'){market.sort(x.value);refreshMarket(true)}
@@ -989,6 +1108,15 @@ document.addEventListener('submit',e=>{
  e.preventDefault()
  const form=e.target,f=Object.fromEntries(new FormData(form))
  switch(form.getAttribute('id')){
+ case 'menuForm':{
+  const id=f.key||uid(),key='menu:'+id,old=get(key)
+  if(f.key&&(!old||JSON.stringify(old)!==menuPreview)){menus();return toast('Menu changed. Open it again.')}
+  const menu=menuSnapshot(f.title,old?old.days:dates.map(plan))
+  if(!menu.name)return toast('Enter a menu name')
+  if(savedMenus().some(([k,m])=>k!==id&&m.name.toLowerCase()===menu.name.toLowerCase()))return toast('Name already used')
+  if(!validRecord({id:key,value:menu}))return toast('Add a meal first')
+  save({[key]:menu});menus();toast('Menu saved');break
+ }
  case 'filters':filters=readFilters();D.close();render();break
  case 'connect':manage('POST',f);break
  case 'settings':{
@@ -1139,7 +1267,7 @@ D.addEventListener('close',()=>{clearInterval(tick);wake?.release().catch(()=>{}
 let generated,seed=Date.now()
 function proposalView(locks){
  const meals=generated.days.flat(),t=info(combine(meals,R),stock)
- const over=t.checkout-weeklyBudget()
+ const over=t.checkout-weeklyBudget(),unused=unusedPacks(t.lines)
  const rows=[...new Set(meals.map(x=>x.id))].map(id=>{
   const r=R[id],portion=meals.find(x=>x.id===id).qty,nutrition=info(r.items)
   const days=generated.days.flatMap((list,i)=>list.some(x=>x.id===id)?[dates[i]]:[])
@@ -1151,7 +1279,9 @@ function proposalView(locks){
  }).join('')
  $('#auto').hidden=true
  $('#proposal').innerHTML=`<div class="spread"><b>${date(dates[0])} – ${date(dates[6])}</b>${btn('criteria',icon(SlidersHorizontal,16)+'Adjust','soft')}</div>
- <div class="spread total">Week’s packs<b>${money(t.checkout)}${over>0?' · '+money(over)+' over':' / '+money(weeklyBudget())}</b></div><small>Daily average</small>${summary(t,7)}
+ <div class="spread total">Week’s packs<b>${money(t.checkout)}${over>0?' · '+money(over)+' over':' / '+money(weeklyBudget())}</b></div>
+ ${unused.items.length?`<details class="unused"><summary>${money(unused.total)} left in new packs</summary>${join(unused.items,x=>`<div class="spread line">${esc(short(P[x.id]))}<b>${amount(P[x.id],x.quantity)}</b></div>`)}</details>`:''}
+ <small>Daily average</small>${summary(t,7)}
  ${rows}<div class="footer">${btn('reroll','Try another','soft')}${btn('acceptWeek','Use this week','primary')}</div>`
 }
 
@@ -1161,11 +1291,11 @@ function suggest(){
  function prefs(k,title){
   return `<details><summary>${title}</summary>${search('find-'+k,'Find ingredient')}<div class="choices">${join(Object.values(P).filter(p=>!p.generic||p.generic===p.id).sort((a,b)=>short(a).localeCompare(short(b))),p=>`<label><input type="checkbox" name="${k}" value="${p.id}" ${pref[k]?.includes(p.id)?'checked':''}>${esc(short(p))}</label>`)}</div></details>`
  }
- modal('Build a week',`<form id="auto"><div class="pair">${field('Budget (€)','budget',pref.budget??100,'type="number" min="1" max="10000" step=".01" required')}${field('Max minutes per recipe','minutes',pref.maxMinutes??60,'type="number" min="1" max="1440" required')}</div>${prefs('preferred','Prefer')}${prefs('excluded','Avoid')}
+ modal('Build a week',`<form id="auto"><div class="pair">${field('Budget (€)','budget',pref.budget??100,'type="number" min="1" max="10000" step=".01" required')}${field('Max minutes per recipe','minutes',pref.maxMinutes??60,'type="number" min="1" max="1440" required')}</div><label class="inline"><input name="usePacks" type="checkbox" ${pref.usePacks!==false?'checked':''}>Prioritize fewer leftovers</label>${prefs('preferred','Prefer')}${prefs('excluded','Avoid')}
  <button class="primary full">Generate</button></form><div id="proposal"></div>`)
 }
 async function propose(form){
- const f=new FormData(form),opts={...get('prefs:generator',{}),budget:+f.get('budget'),maxMinutes:+f.get('minutes'),preferred:f.getAll('preferred'),excluded:f.getAll('excluded')}
+ const f=new FormData(form),opts={...get('prefs:generator',{}),budget:+f.get('budget'),maxMinutes:+f.get('minutes'),usePacks:f.has('usePacks'),preferred:f.getAll('preferred'),excluded:f.getAll('excluded')}
  if(opts.preferred.some(x=>opts.excluded.includes(x)))return toast('A food is on both lists')
  if(form.dataset.busy)return
  save({'prefs:generator':opts})

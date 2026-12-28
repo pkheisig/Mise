@@ -1,3 +1,4 @@
+import {surplusWeight} from './planning.js'
 import {vegetables} from './model.js'
 // Recipes have no meat or heat flags. Recognise the catalog's generic IDs
 // (including alternative packs) and explicit labels on custom foods.
@@ -67,7 +68,7 @@ function packCheckout(idx, qty, count, pHave, pSize, pPrice) {
 function candidates(recipes, products, stock, maxMinutes, preferred, excluded, favorites, ratings, minRating, prevSet, seed) {
   const slots = {Breakfast: [], Lunch: [], Dinner: [], Snack: []}
   const prodIndex = new Map()
-  const pSizeList = [], pPriceList = [], pHaveList = []
+  const weights = [], pSizeList = [], pPriceList = [], pHaveList = []
 
   // Give each recipe stable draws, independent of dictionary insertion order.
   function draw() {
@@ -96,6 +97,7 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
       if (pi === undefined) {
         pi = pSizeList.length
         prodIndex.set(key, pi)
+        weights.push(surplusWeight(food)*p.price/p.size)
         pSizeList.push(p.size)
         pPriceList.push(p.price)
         pHaveList.push(stock[key] || 0)
@@ -155,6 +157,7 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
     pSize: Float64Array.from(pSizeList),
     pPrice: Float64Array.from(pPriceList),
     pHave: Float64Array.from(pHaveList),
+    weights: Float64Array.from(weights),
   }
 }
 
@@ -348,6 +351,7 @@ export function generate({
   products,
   stock = {},
   budget = 100,
+  usePacks = true,
   preferred = [],
   excluded = [],
   favorites = [],
@@ -377,7 +381,7 @@ export function generate({
   const prevSet = new Set(previous)
   const hasPrev = prevSet.size > 0
 
-  const {slots, pSize, pPrice, pHave} = candidates(
+  const {slots, pSize, pPrice, pHave, weights} = candidates(
     recipes, products, stock, maxMinutes,
     new Set(preferred), new Set(excluded), favSet, ratings || {}, minRatingFilter, prevSet, seed
   )
@@ -450,11 +454,20 @@ export function generate({
     }
   }
 
-  function deltaItems(idx, qty, count, limit) {
+  // Only charge the unused fraction of newly opened packs. Keep this
+  // penalty nonnegative so the optimistic pruning bounds remain valid.
+  function surplus(i,need,packs) {
+    return packs ? Math.max(0,pHave[i]+packs*pSize[i]-need)*weights[i] : 0
+  }
+  let unused = 0
+  function deltaItems(idx, qty, count, limit, initial) {
+    unused = initial
     let delta = 0
     for (let k = 0; k < idx.length; k++) {
       const i = idx[k]
-      const after = calcPacks(pNeeded[i] + qty[k] * count, pHave[i], pSize[i])
+      const next = pNeeded[i] + qty[k] * count
+      const after = calcPacks(next, pHave[i], pSize[i])
+      if (usePacks) unused += surplus(i,next,after) - surplus(i,pNeeded[i],pPacks[i])
       const diff = after - pPacks[i]
       if (diff > 0) {
         delta += diff * pPrice[i]
@@ -531,6 +544,10 @@ export function generate({
         continue
       }
 
+      let initial = 0
+      if (usePacks) {
+        for (let i=0;i<pSize.length;i++) initial += surplus(i,pNeeded[i],pPacks[i])
+      }
       const needL = reqL && first.a !== reqL ? reqL : null
       const needD = reqD && first.b !== reqD ? reqD : null
       const sideAndFirstPrev = hasPrev && side.allPrev && first.allPrev
@@ -552,14 +569,14 @@ export function generate({
         if (best && best.over === 0 && miss === best.miss &&
             baseFirstScore + last.val3 + varPenalty - partial / 5 + 0.002 <= best.score) continue
 
-        const delta = deltaItems(last.idx, last.qty, 3, maxCheckout - partial)
+        const delta = deltaItems(last.idx, last.qty, 3, maxCheckout - partial, initial)
         if (delta < 0) continue
 
         const checkout = Math.round((partial + delta) * 100) / 100
         const over = Math.max(0, checkout - budget)
         if (best && over > best.over) continue
 
-        const score = baseFirstScore + last.val3 + varPenalty - checkout / 5
+        const score = baseFirstScore + last.val3 + varPenalty - checkout / 5 - Math.max(0,unused)
         if (!best || over < best.over || miss < best.miss || (miss === best.miss && score > best.score)) {
           const cost = side.cost * 7 + first.cost * 4 + last.cost * 3
           best = {side, first, last, checkout, cost, over, miss, score}
