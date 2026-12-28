@@ -21,7 +21,7 @@ export const limits={
  minutes:'Max minutes',price:'Max €/portion',protein:'Min protein (g)',fiber:'Min fibre (g)',minKcal:'Min kcal',maxKcal:'Max kcal',ingredients:'Max ingredients',rating:'Min stars'
 }
 export const appliances={'Air fryer':/air[- ]?fr/i,'Rice cooker':/rice cooker/i,'Stovetop':/pan[- ]?fr|pot\b|skillet|boil|sauté|simmer|cook (?:the )?pasta/i,'Microwave':/microwave/i}
-export const names={sweetpotato:'Sweet potato',cottage:'Cottage cheese',spring:'Spring onion',peanutbutter:'Peanut butter',coconutmilk:'Coconut milk',wok:'Wok vegetables',bang:'Bang bang sauce',soy:'Soy sauce',oil:'Olive oil',nuts:'Mixed nuts',bread:'Sourdough',beans:'Black beans',pepper:'Bell pepper',peanut:'Peanuts'}
+export const names={beef:'Ground beef',mixedmince:'Pork & beef mince',pork:'Lean pork',pollock:'Alaska pollock (fish)',sweetpotato:'Sweet potato',cottage:'Cottage cheese',spring:'Spring onion',peanutbutter:'Peanut butter',coconutmilk:'Coconut milk',wok:'Wok vegetables',bang:'Bang bang sauce',soy:'Soy sauce',oil:'Olive oil',nuts:'Mixed nuts',bread:'Sourdough',beans:'Black beans',pepper:'Bell pepper',peanut:'Peanuts'}
 export const foodName=p=>names[p.id]||(/^[a-z]+$/.test(p.id)?p.id[0].toUpperCase()+p.id.slice(1):p.name)
 export function selectRecipes({recipes,products,info,rated,saved,filters:f={},slot='All',query='',sort='Default'}){
  const words=query.trim().toLowerCase().split(/\s+/)
@@ -31,6 +31,7 @@ export function selectRecipes({recipes,products,info,rated,saved,filters:f={},sl
   if(f.minutes&&r.minutes>f.minutes||f.ingredients&&r.items.length>f.ingredients||f.rating&&rated(r.id)<f.rating)continue
   if(f.appliance&&appliances[f.appliance]&&!appliances[f.appliance].test(r.steps.join(' ')))continue
   const keys=new Set(r.items.flatMap(([k])=>[k,products[k]?.generic||k]))
+  if(keys.has('mixedmince')){keys.add('beef');keys.add('pork')}
   if(f.include?.some(k=>!keys.has(k))||f.exclude?.some(k=>keys.has(k)))continue
   if(words[0]){
    const hay=[r.title,r.slot,...Array.from(keys,k=>k+' '+(products[k]?foodName(products[k])+' '+products[k].name:''))].join(' ').toLowerCase()

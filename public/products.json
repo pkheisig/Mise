@@ -1276,5 +1276,89 @@
     },
     "source": "AH label",
     "date": "2026-12-28"
+  },
+  {
+    "id": "beef",
+    "name": "AH Rundergehakt",
+    "unit": "g",
+    "size": 500,
+    "price": 6.49,
+    "url": "https://www.ah.nl/producten/product/wi4011/ah-rundergehakt",
+    "image": "https://static.ah.nl/dam/product/AHI_4354523130323031313537?fileType=binary&rendition=400x400_WEBP&revLabel=1",
+    "n": {
+      "kcal": 226,
+      "fat": 16,
+      "saturated": 7.1,
+      "carbs": 0.5,
+      "sugar": 0,
+      "fiber": 0,
+      "protein": 20,
+      "salt": 0.18
+    },
+    "source": "AH label",
+    "date": "2026-12-12"
+  },
+  {
+    "id": "mixedmince",
+    "name": "AH Half-om-half gehakt",
+    "unit": "g",
+    "size": 500,
+    "price": 5.29,
+    "url": "https://www.ah.nl/producten/product/wi4007/ah-half-om-half-gehakt",
+    "image": "https://static.ah.nl/dam/product/AHI_4354523130313939383131?fileType=binary&rendition=400x400_WEBP&revLabel=1",
+    "n": {
+      "kcal": 226,
+      "fat": 16,
+      "saturated": 6.7,
+      "carbs": 0.5,
+      "sugar": 0,
+      "fiber": 0,
+      "protein": 20,
+      "salt": 0.18
+    },
+    "source": "AH label",
+    "date": "2026-12-12"
+  },
+  {
+    "id": "pork",
+    "name": "AH Magere hamlap",
+    "unit": "g",
+    "size": 500,
+    "price": 5.75,
+    "url": "https://www.ah.nl/producten/product/wi561365/ah-magere-hamlap",
+    "image": "https://static.ah.nl/dam/product/AHI_4354523130313939383734?fileType=binary&rendition=400x400_WEBP&revLabel=1",
+    "n": {
+      "kcal": 113,
+      "fat": 2.8,
+      "saturated": 0.9,
+      "carbs": 0,
+      "sugar": 0,
+      "fiber": 0,
+      "protein": 22,
+      "salt": 0.13
+    },
+    "source": "AH label",
+    "date": "2026-12-12"
+  },
+  {
+    "id": "pollock",
+    "name": "AH Koolvisfilet",
+    "unit": "g",
+    "size": 400,
+    "price": 2.69,
+    "url": "https://www.ah.nl/producten/product/wi39826/ah-koolvisfilet",
+    "image": "https://static.ah.nl/dam/product/AHI_475570507841343353584f7541777a56456d6f346567?fileType=binary&rendition=400x400_WEBP&revLabel=1",
+    "n": {
+      "kcal": 70,
+      "fat": 0.6,
+      "saturated": 0.1,
+      "carbs": 0,
+      "sugar": 0,
+      "fiber": 0,
+      "protein": 13,
+      "salt": 0.2
+    },
+    "source": "AH label",
+    "date": "2026-12-12"
   }
 ]

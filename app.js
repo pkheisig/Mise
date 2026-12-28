@@ -133,6 +133,29 @@ function updateCount(){
  const n=results(readFilters()).length
  $('#showResults').textContent='Show '+n+' recipe'+(n===1?'':'s')
 }
+const androidVersion=Number(navigator.userAgent.match(/\bMiseAndroid\/(\d+)/)?.[1]||0)
+let available=0
+function apkControl(){
+ return available>androidVersion?`<a href="/native/update" class="soft full">${icon(Download)}Update Mise · 1.${available}</a>`:btn('checkApk',icon(RefreshCw)+'Check for updates','soft full')
+}
+async function checkApk(manual=false){
+ if(!androidVersion)return
+ try{
+  const response=await fetch('/android/latest.json',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+  if(!response.ok)throw Error()
+  const {versionCode}=await response.json()
+  if(!Number.isSafeInteger(versionCode)||versionCode<=0)throw Error()
+  available=versionCode
+  if($('#apkControl'))$('#apkControl').innerHTML=apkControl()
+  if(available>androidVersion){
+   if(!$('#updateApk'))$('#sync').insertAdjacentHTML('beforebegin','<a class="soft" id="updateApk" href="/native/update">Update</a>')
+  }else if(manual)toast('Mise is up to date')
+ }catch{if(manual)toast('Update check failed')}
+}
+if(androidVersion){
+ checkApk()
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkApk()})
+}
 function settings(){
  const p=preferences(),g=get('prefs:generator',{})
  modal('Settings',`<form id="settings">
@@ -145,6 +168,7 @@ function settings(){
  ${field('Daily kcal','kcal',g.kcal??3000,'type="number" min="1" max="20000" required')}
  ${field('Daily protein (g)','protein',g.protein??150,'type="number" min="0" max="1000" required')}
  </div><label>Minimum rating<select name="minRating">${join([0,1,2,3,4,5],v=>opt(v,v?v+' stars or more':'Any',g.minRating||0))}</select></label>
+ ${androidVersion?`<div id="apkControl">${apkControl()}</div>`:''}
  ${btn('connections',icon(Plug)+'MCP connections','soft full')}
  <button class="primary full">Save settings</button></form>`)
 }
@@ -496,11 +520,12 @@ async function pairing(){
  modal('Sync devices',`<p>${esc(status)}</p>
  ${join(conflicts(),id=>`<div class="line"><b>${esc(id)}</b><div class="tools">${btn('local '+id,'Keep here','soft')}${btn('remote '+id,'Use cloud','soft')}</div></div>`)}
  <canvas id="qr"></canvas><p>Scan on your other device. Anyone with the link can read and edit this kitchen.</p>
- <div class="tools wraprow">${btn('share',icon(Copy)+'Copy private link','primary')}${btn('refresh',icon(RefreshCw)+'Sync now','soft')}${btn('export',icon(Download)+'Export data','soft')}</div>`)
+ <div class="tools wraprow">${btn('share',icon(Copy)+'Copy private link','primary')}${androidVersion?btn('joinKitchen','Join kitchen','soft'):''}${btn('refresh',icon(RefreshCw)+'Sync now','soft')}${btn('export',icon(Download)+'Export data','soft')}</div>`)
  await QR.toCanvas($('#qr'),url,{width:245,margin:2})
 }
 function exportData(){
  const data={recipes:Object.values(R),products:Object.values(P),micros:micro,plan:Object.fromEntries([...dates.map(d=>[d,plan(d)]),...entries('plan')]),diary:Object.fromEntries(entries('log')),stock,saved:entries('heart'),checked:entries('bought'),ratings:entries('rating'),preferences:entries('prefs'),pantry:entries('pantry'),cooking:entries('cook')}
+ if(androidVersion){window.miseExport=JSON.stringify(data,null,2);location.href='/native/export';return}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='mise-'+dateAt()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
@@ -568,6 +593,15 @@ document.addEventListener('click',async e=>{
  case 'today':case 'prev':case 'next':day=a==='today'?dateAt():dateAt(day,(a==='prev'?-1:1)*(page==='Diary'?1:7));render();break
  case 'filter':filter=v;render();document.querySelector('.tabs .active').scrollIntoView({block:'nearest',inline:'nearest'});break
  case 'settings':settings();break
+ case 'checkApk':await checkApk(true);break
+ case 'joinKitchen':{
+  const link=prompt('Private Mise link')?.trim()
+  if(!link)break
+  if(!link.startsWith(location.origin+'/#join=')||!/^#join=[a-f0-9]{64}$/.test(link.slice(location.origin.length+1)))return toast('Invalid link')
+  location.hash=link.split('#')[1]
+  location.reload()
+  break
+ }
  case 'connections':connections();break
  case 'copyEndpoint':copyText(location.origin+'/mcp');break
  case 'copyToken':copyText($('#token').value);break
@@ -920,7 +954,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')
 function batches(){
  const group=slot=>counts.filter(([id])=>R[id].slot===slot)
  modal('Batch prep',`<div class="spread total">${date(dates[0])} – ${date(dates[6])}<b>${money(weekly.cost)}</b></div>
- <p>Raw chicken, dry rice and pasta, cooked udon, drained beans. Cook in a single layer. Freeze later portions promptly.</p>
+ <p>Raw meat and fish, dry rice and pasta, cooked udon, drained beans. Cook in a single layer. Freeze later portions promptly.</p>
  ${join(['Lunch','Dinner','Breakfast','Snack'],slot=>group(slot).length?`<h3>${slot}</h3>${join(group(slot),([id,q])=>`<div class="row"><button data-do="recipe ${id}" class="grow"><span class="tiny">${pic(R[id])}</span><span>${esc(R[id].title)}<small>${num(q,2)} portions · ${money(info(R[id].items).cost*q)}</small></span></button>${btn('schedule '+id,icon(Pencil),'round','Change portions')}</div>`)}`:'')}
  <h3>Planned daily average</h3>${summary(weekly,7)}
  <details><summary>Weekly totals</summary>${summary(weekly)}${details(weekly,true)}</details>`)

@@ -1,6 +1,7 @@
 // Recipes have no meat or heat flags. Recognise the catalog's generic IDs
 // (including alternative packs) and explicit labels on custom foods.
-const unsuitable = /\b(ham|bacon|beef|pork|lamb|turkey|salmon|tuna|fish|shrimp|prawn|rundvlees|varkensvlees|zalm|tonijn|bang|spicy|pittig|chill?i|sriracha|sambal|jalapeño|habanero|cayenne|hot sauce)\b/i
+const unsuitable = /\b(ham|bacon|lamb|turkey|salmon|tuna|shrimp|prawn|zalm|tonijn|bang|spicy|pittig|chill?i|sriracha|sambal|jalapeño|habanero|cayenne|hot sauce)\b/i
+const affordableMains = new Set(['chicken','beef','pork','mixedmince','pollock'])
 const savory = /\b(bread|toast|cottage|spinach|cheese|tomato|avocado|omelette|savou?ry)\b/i
 const staples = ['rice','udon','pasta','potato','sweetpotato','tortilla','couscous']
 const flavors = ['pesto','curry','shawarma','teriyaki','soy','cumin','balsamic','lemon','oregano']
@@ -82,7 +83,7 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
 
     const foods = new Set()
     const pooled = new Map()
-    let kcal = 0, protein = 0, cost = 0, valid = true
+    let kcal = 0, protein = 0, cost = 0, valid = true, otherMeatCost = 0
     for (const [key, q] of r.items) {
       const p = products[key], food = p?.generic || key
       if (!p || excluded.has(food) || excluded.has(key) || unsuitable.test(food + ' ' + p.name) ||
@@ -100,12 +101,18 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
       }
       pooled.set(pi, (pooled.get(pi) || 0) + q)
       foods.add(food)
+      if (food === 'mixedmince') {
+        if (excluded.has('pork') || excluded.has('beef')) { valid = false; break }
+        foods.add('beef')
+        foods.add('pork')
+      }
+      if (food !== 'chicken' && affordableMains.has(food)) otherMeatCost += p.price * q / p.size
       kcal += p.n.kcal * q / 100
       protein += p.n.protein * q / 100
       cost += p.price * q / p.size
     }
     if (!valid) continue
-    if ((r.slot === 'Lunch' || r.slot === 'Dinner') && !foods.has('chicken')) continue
+    if ((r.slot === 'Lunch' || r.slot === 'Dinner') && (otherMeatCost > 2.000001 || ![...foods].some(f=>affordableMains.has(f)))) continue
 
     const entries = [...pooled].sort((a, b) => a[0] - b[0])
     const idx = new Int32Array(entries.length)

@@ -122,8 +122,11 @@ test('preferences and favorites affect choices without overriding time, meat or 
   assert(!chosen.includes('honey') && !chosen.includes('breakfast'))
   const quick = plan({budget:160,maxMinutes:30,favorites:['shawarma']})
   assert(ids(quick).every(id=>recipes[id].minutes<=30))
-  assert.equal(plan({maxMinutes:29}),null)
-  assert.equal(plan({excluded:['chicken']}),null)
+  assert.equal(plan({maxMinutes:24}),null)
+  const mixed=plan({excluded:['chicken'],maxMinutes:30,budget:150})
+  assert(mixed)
+  assert(ids(mixed).every(id=>recipes[id].items.every(([k])=>k!=='chicken')))
+  assert.equal(plan({excluded:['chicken','pork','beef','pollock']}),null)
   assert.equal(plan({recipes:{}}),null)
 })
 
@@ -132,7 +135,7 @@ test('generic exclusions cover alternate packs even when preferred, stocked and 
   const book = dict(library.map(r=>({...r,items:r.items.map(([id,q])=>[id==='chicken'?alt.id:id,q])})))
   const stock = {[alt.id]:2310}
   const options = {recipes:book,stock,budget:0,preferred:['chicken','rice'],favorites:['peanut-lime']}
-  assert.equal(plan({...options,excluded:['chicken']}),null)
+  assert.equal(plan({...options,excluded:['chicken','pork','beef','pollock']}),null)
   const result = plan({...options,excluded:['rice']})
   const t = checkPrice(result,book,products,stock)
   assert(t.lines.some(l=>l.p.id===alt.id && l.packs===0))
@@ -358,4 +361,15 @@ test('custom kcal and protein targets steer meal selection in both small and lar
 
   const highTarget = generate({recipes:book,products:catalog,kcal:2500,protein:90,favorites:['lightB']})
   assert.deepEqual(highTarget.days[0].map(x=>x.id),['heavyB','l1','d1','lowProtS'])
+})
+
+test('mixed mince respects both exclusions and premium packs stay out of automatic plans',()=>{
+  for(const key of ['beef','pork']){
+    const result=plan({excluded:[key],favorites:['greek-meatballs','smoky-mince']})
+    assert(ids(result).every(id=>recipes[id].items.every(([k])=>k!==key&&k!=='mixedmince')))
+  }
+  const opts={excluded:['beef','pork','chicken'],budget:150}
+  const fish=plan(opts)
+  assert(ids(fish).includes('pollock-feta')&&ids(fish).includes('pollock-curry'))
+  assert.equal(plan({...opts,products:{...products,pollock:{...products.pollock,price:8}}}),null)
 })

@@ -990,7 +990,7 @@ const TOOL_SPECS=[
   },
   {
     name:'generate_week',
-    description:'Generate an optimized 7-day meal plan proposal (2 chicken lunches + 2 chicken dinners in 4/3-day batches, plus breakfast & snack) using pantry stock, ratings, favorites, budget, time, and calorie/protein targets. Pure read-only proposal; apply with set_week_plan.',
+    description:'Generate an optimized 7-day meal plan proposal (2 lunches + 2 dinners with chicken, mince, pork or pollock in 4/3-day batches, plus breakfast & snack) using pantry stock, ratings, favorites, budget, time, and calorie/protein targets. Pure read-only proposal; apply with set_week_plan.',
     annotations:{readOnlyHint:true},
     inputSchema:{
       type:'object',

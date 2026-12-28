@@ -4578,5 +4578,431 @@
     ],
     "image": "new-warm-raisin-nut-oats.jpg",
     "keep": "Refrigerate at 4°C or below and eat within 2 days. Keep toast or wraps separate until serving."
+  },
+  {
+    "id": "ginger-beef",
+    "title": "Ginger Beef & Broccoli",
+    "slot": "Lunch",
+    "minutes": 30,
+    "items": [
+      [
+        "beef",
+        125
+      ],
+      [
+        "rice",
+        85
+      ],
+      [
+        "broccoli",
+        160
+      ],
+      [
+        "carrot",
+        90
+      ],
+      [
+        "edamame",
+        75
+      ],
+      [
+        "soy",
+        12
+      ],
+      [
+        "ginger",
+        6
+      ],
+      [
+        "honey",
+        8
+      ],
+      [
+        "sesame",
+        6
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker.",
+      "Steam broccoli, carrot sticks and edamame until tender, following the edamame packet. Drain well.",
+      "Press the beef into a hot skillet. Leave it undisturbed for 2 minutes to build a brown crust, then crumble and cook to 71°C throughout.",
+      "Stir in grated ginger, soy, honey and a splash of water. Toss with the vegetables until glossy. Serve over rice with sesame."
+    ],
+    "keep": "Cool in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Keep cold toppings separate."
+  },
+  {
+    "id": "beef-ragu",
+    "title": "Beef & Lentil Ragù",
+    "slot": "Dinner",
+    "minutes": 25,
+    "items": [
+      [
+        "beef",
+        125
+      ],
+      [
+        "pasta",
+        90
+      ],
+      [
+        "lentils",
+        80
+      ],
+      [
+        "mushroom",
+        130
+      ],
+      [
+        "spinach",
+        60
+      ],
+      [
+        "passata",
+        150
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "mozzarella",
+        35
+      ]
+    ],
+    "steps": [
+      "Cook pasta according to its packet. Reserve a splash of pasta water.",
+      "Brown beef in a wide pan, breaking it up as it cooks. Once it reaches 71°C, add chopped mushrooms. Cook for 4 minutes until their liquid evaporates.",
+      "Add garlic, oregano, drained lentils and passata. Simmer for 6 minutes. Fold in spinach, pasta and enough pasta water to coat the spirals.",
+      "Pack with torn mozzarella on top so it melts during reheating."
+    ],
+    "keep": "Cool in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Keep cold toppings separate."
+  },
+  {
+    "id": "greek-meatballs",
+    "title": "Lemon Meatball Couscous",
+    "slot": "Lunch",
+    "minutes": 25,
+    "items": [
+      [
+        "mixedmince",
+        125
+      ],
+      [
+        "couscous",
+        90
+      ],
+      [
+        "zucchini",
+        120
+      ],
+      [
+        "tomato",
+        100
+      ],
+      [
+        "cucumber",
+        80
+      ],
+      [
+        "onion",
+        40
+      ],
+      [
+        "yogurt",
+        90
+      ],
+      [
+        "lemon",
+        12
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Mix pork and beef mince with oregano and half the garlic. Roll four meatballs per portion.",
+      "Air-fry meatballs in one layer at 190°C for 10–14 minutes, turning halfway. Check the centre reaches 71°C.",
+      "Cover couscous with boiling water according to its packet. Fluff with a fork.",
+      "Pan-fry diced courgette and onion in oil for 5 minutes. Add halved tomatoes until they blister. Fold into the couscous.",
+      "Mix yogurt with lemon and remaining garlic. Pack separately with diced cucumber to add after reheating."
+    ],
+    "keep": "Cool in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Keep cold toppings separate."
+  },
+  {
+    "id": "smoky-mince",
+    "title": "Smoky Mince & Sweet Potato",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "mixedmince",
+        125
+      ],
+      [
+        "sweetpotato",
+        260
+      ],
+      [
+        "beans",
+        100
+      ],
+      [
+        "pepper",
+        120
+      ],
+      [
+        "corn",
+        60
+      ],
+      [
+        "paprika",
+        2
+      ],
+      [
+        "cumin",
+        1
+      ],
+      [
+        "lime",
+        12
+      ],
+      [
+        "yogurt",
+        75
+      ],
+      [
+        "oil",
+        5
+      ]
+    ],
+    "steps": [
+      "Toss small sweet potato cubes with oil and half the paprika. Air-fry at 200°C for 16–20 minutes, shaking twice.",
+      "Brown the pork and beef mince in a wide pan. Break up the clumps and cook to 71°C throughout.",
+      "Stir in diced pepper, cumin and remaining paprika. Cook for 5 minutes. Add drained black beans and corn and heat through.",
+      "Pack over the potatoes. Stir lime into yogurt and keep cold for serving."
+    ],
+    "keep": "Cool in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Keep cold toppings separate."
+  },
+  {
+    "id": "pork-udon",
+    "title": "Teriyaki Pork Udon",
+    "slot": "Lunch",
+    "minutes": 25,
+    "items": [
+      [
+        "pork",
+        165
+      ],
+      [
+        "udon",
+        200
+      ],
+      [
+        "broccoli",
+        150
+      ],
+      [
+        "pepper",
+        100
+      ],
+      [
+        "edamame",
+        70
+      ],
+      [
+        "teriyaki",
+        30
+      ],
+      [
+        "ginger",
+        6
+      ],
+      [
+        "oil",
+        6
+      ],
+      [
+        "sesame",
+        5
+      ]
+    ],
+    "steps": [
+      "Steam broccoli and edamame until tender, following the edamame packet. Drain.",
+      "Slice pork thinly across the grain. Pan-fry in oil in small batches until browned and cooked through to 71°C. Transfer to a clean plate.",
+      "Stir-fry sliced pepper and grated ginger in the same pan for 3 minutes. Loosen the udon with a splash of water and heat according to the packet.",
+      "Add pork, broccoli, edamame and teriyaki. Toss until hot and finish with sesame."
+    ],
+    "keep": "Cool in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Keep cold toppings separate."
+  },
+  {
+    "id": "lemon-pork",
+    "title": "Lemon Pork & Crispy Potatoes",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "pork",
+        165
+      ],
+      [
+        "potato",
+        300
+      ],
+      [
+        "mushroom",
+        150
+      ],
+      [
+        "onion",
+        60
+      ],
+      [
+        "spinach",
+        80
+      ],
+      [
+        "lemon",
+        12
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "yogurt",
+        80
+      ],
+      [
+        "oregano",
+        1
+      ],
+      [
+        "oil",
+        12
+      ]
+    ],
+    "steps": [
+      "Halve the baby potatoes and toss with half the oil and oregano. Air-fry at 200°C for 16–20 minutes until tender, shaking halfway.",
+      "Pan-fry sliced mushrooms and onion in half the remaining oil for 6 minutes. Wilt in spinach. Transfer to a clean bowl.",
+      "Slice pork across the grain. Pan-fry in the rest of the oil in small batches until browned and cooked through to 71°C. Add half the lemon juice and scrape up the browned bits.",
+      "Pack pork with vegetables and potatoes. Mix yogurt with garlic and the rest of the lemon juice and keep cold."
+    ],
+    "keep": "Cool in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Keep cold toppings separate."
+  },
+  {
+    "id": "pollock-feta",
+    "title": "Lemon Pollock & Feta",
+    "slot": "Lunch",
+    "minutes": 25,
+    "items": [
+      [
+        "pollock",
+        200
+      ],
+      [
+        "couscous",
+        85
+      ],
+      [
+        "chickpeas",
+        75
+      ],
+      [
+        "tomato",
+        160
+      ],
+      [
+        "spinach",
+        80
+      ],
+      [
+        "lemon",
+        15
+      ],
+      [
+        "feta",
+        30
+      ],
+      [
+        "garlic",
+        1
+      ],
+      [
+        "oil",
+        7
+      ]
+    ],
+    "steps": [
+      "Pan-fry halved tomatoes in oil until blistered. Add garlic and a splash of water.",
+      "Nestle frozen pollock into the tomatoes in a single layer. Cover and simmer for 12–15 minutes or until the centre reaches 63°C and flakes easily.",
+      "Prepare couscous according to its packet. Fluff with lemon juice.",
+      "Lift out the fish. Heat drained chickpeas and spinach in the tomato juices. Spoon over couscous, top with fish and crumble over feta."
+    ],
+    "keep": "Cool in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Keep cold toppings separate."
+  },
+  {
+    "id": "pollock-curry",
+    "title": "Mild Coconut Fish Curry",
+    "slot": "Dinner",
+    "minutes": 30,
+    "items": [
+      [
+        "pollock",
+        200
+      ],
+      [
+        "rice",
+        90
+      ],
+      [
+        "peas",
+        100
+      ],
+      [
+        "carrot",
+        90
+      ],
+      [
+        "broccoli",
+        120
+      ],
+      [
+        "curry",
+        18
+      ],
+      [
+        "coconutmilk",
+        85
+      ],
+      [
+        "ginger",
+        5
+      ],
+      [
+        "lime",
+        10
+      ]
+    ],
+    "steps": [
+      "Cook rice in the rice cooker.",
+      "Warm grated ginger and mild curry paste in a wide pan with a spoonful of coconut milk for 1 minute. Stir in the remaining milk and a splash of water.",
+      "Add thinly sliced carrot and frozen pollock in a single layer. Cover and simmer gently for 12–15 minutes, until the centre of the fish reaches 63°C.",
+      "Steam broccoli and peas according to the packet. Fold into the curry without breaking up the fish.",
+      "Finish with lime and pack alongside rice."
+    ],
+    "keep": "Cool in shallow portions within 1 hour. Refrigerate at 4°C or below and eat within 24 hours, or freeze promptly. Reheat once to 74°C. Keep cold toppings separate."
   }
 ]

@@ -8,6 +8,13 @@ for(const file of readdirSync('dist').filter(f=>/\.js$|\.css$|^index\.html$|webm
  assert.ok(readFileSync('dist/'+file).equals(Buffer.from(await res.arrayBuffer())),file)
  console.log('Matches',file)
 }
+for(const file of ['android/latest.json','android/mise.apk',...readdirSync('dist/catalog').filter(f=>/^(de-rewe|nl-jumbo)-/.test(f)).map(f=>'catalog/'+f)]){
+ const response=await fetch(root+'/'+file,{cache:'no-store'})
+ assert.equal(response.status,200)
+ if(file.endsWith('.apk'))assert.match(response.headers.get('Content-Type'),/android.package-archive/)
+ assert.ok(readFileSync('dist/'+file).equals(Buffer.from(await response.arrayBuffer())),file)
+ console.log('Matches',file)
+}
 const auth=()=>({Authorization:'Bearer '+randomBytes(32).toString('hex')})
 const call=(headers,updates=[],since=0)=>fetch(root+'/api/sync',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({since,updates})})
 const a=auth(),b=auth()

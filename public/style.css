@@ -347,3 +347,6 @@ dialog:has(.footer){padding-bottom:0}
  .marketTools{justify-content:space-between}
  .shelfItem{gap:9px}
 }
+
+#updateApk{min-height:40px;padding:8px 12px}
+@media(max-width:440px){#updateApk+#sync{font-size:0;padding:8px;gap:0}}

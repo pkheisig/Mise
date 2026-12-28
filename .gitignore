@@ -17,3 +17,8 @@ ah.json
 *.duckdb*
 *.log
 *.zip
+*.jks
+*.keystore
+*.p12
+*.apk
+*.idsig

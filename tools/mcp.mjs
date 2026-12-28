@@ -39,7 +39,7 @@ const preview=await run(write,'save_product',{name,unit,size,price,listing,retai
 assert.equal(preview.applied,false)
 assert.equal(preview.result.product.retailer,'nl-jumbo')
 const ranked=(await run(read,'search_recipes',{limit:1,sort:'Most iron'})).result
-assert.equal(ranked.total,100)
+assert.equal(ranked.total,108)
 assert(ranked.recipes[0].rankValue>0)
 assert((await run(read,'get_recipe',{id:'honey',includeMicros:true})).result.nutrition)
 assert((await run(read,'generate_week',{seed:1})).result.found)

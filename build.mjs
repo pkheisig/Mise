@@ -1,3 +1,5 @@
+import {homedir} from 'node:os'
+import {existsSync} from 'node:fs'
 import {build} from 'esbuild'
 import {cpSync,writeFileSync,readFileSync,readdirSync,renameSync,rmSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -34,3 +36,14 @@ for(const [id,{hash}] of Object.entries(stores)){
  cpSync(path,'dist/catalog/'+id+'-'+hash+'.json')
 }
 cpSync('catalog/sources.txt','dist/catalog/sources.txt')
+
+// Keep signed binaries and signing credentials outside the web bundle and Git.
+const release=process.env.MISE_APK_OUT||homedir()+'/.local/share/mise/android'
+if(existsSync(release+'/latest.json')){
+ const metadata=JSON.parse(readFileSync(release+'/latest.json'))
+ const apk=readFileSync(release+'/mise.apk')
+ if(metadata.versionCode!==Number(readFileSync('android/version'))||
+   metadata.sha256!==createHash('sha256').update(apk).digest('hex'))throw Error('Rebuild the signed Android release')
+ cpSync(release+'/mise.apk','dist/android/mise.apk')
+ cpSync(release+'/latest.json','dist/android/latest.json')
+}else if(process.argv.includes('--release'))throw Error('Run android/build.sh before publishing')

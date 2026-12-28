@@ -20,7 +20,7 @@ MCP clients can use `list_retailers`, `search_retailer` and `save_product`. See 
 
 ## Data
 
-Each AH product includes its source page and date. Edible weights for produce and juice are approximate. Nutrients are generic estimates from Japan’s food composition tables for udon, the Norwegian Food Composition Table for quark and otherwise USDA FoodData Central SR Legacy (April 2018), https://fdc.nal.usda.gov/download-datasets/. Missing values remain unknown. Generic matches do not adjust for cooking losses. Recipes use original instructions with composition ideas from https://prepmymeal.com/products/susskartoffel-hahnchen-bowl-1 and other chicken bowls. The food images are generated illustrations. See https://www.voedingscentrum.nl/nl/thema/5xveilig/Kliekjes.aspx for storage guidance.
+Each AH product includes its source page and date. Edible weights for produce and juice are approximate. Nutrients are generic estimates from Japan’s food composition tables for udon, the Norwegian Food Composition Table for quark and otherwise USDA FoodData Central SR Legacy (April 2018), https://fdc.nal.usda.gov/download-datasets/. Missing values remain unknown. Generic matches do not adjust for cooking losses. Recipes use original instructions with composition ideas from https://prepmymeal.com/products/susskartoffel-hahnchen-bowl-1 and other chicken bowls. The food images are generated illustrations. Meat and fish temperatures follow [FoodSafety.gov](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures). See https://www.voedingscentrum.nl/nl/thema/5xveilig/Kliekjes.aspx for storage guidance.
 
 ## Build and verification
 
@@ -28,9 +28,22 @@ Use Node 24 and npm ci. npm test runs the calculation and data checks. npm run b
 
 After deployment, node tools/verify.mjs compares the public build to dist and exercises isolated sync records. python3 tools/check.py uses Python Playwright and Chrome against the live build. It creates ephemeral browser contexts and writes QA images under ~/.codex/runtime/pantry-check. Both test tools use independent random kitchen keys. The service worker caches the app and recipe photos after installation. AH thumbnails require network access.
 
+## Android
+
+[Download Mise](https://mise-kitchen.pkheisig.workers.dev/android/mise.apk) for Android 8 or later. The signed app opens the Cloudflare kitchen in Android WebView. Allow the first sync to finish while online. The web app and installed APK have separate local storage. To use the same kitchen, copy its private link from Sync devices and paste it into Join kitchen in the Android app.
+
+The app checks for native updates at launch, on returning to the foreground and from Settings. Tap Update to download the APK from Cloudflare. If Android asks, allow installs from Mise and confirm the update. Mise verifies the SHA-256 digest, application ID, higher version code and installed signing certificate before giving the file to Android's package installer. The app requests a restart for a user-initiated update. A device may require tapping Open. Recipes and web features update independently of the APK.
+
+### Publishing
+
+Use JDK 21, Android SDK 36 with build tools 36.0.0, and a private PKCS12 keystore with alias `mise`. Set `ANDROID_HOME` to the SDK root and `MISE_KEYS` to a private directory containing `mise.p12` and a one-line `pass` file. The default is `~/.config/mise/android`. Keep a secure backup of the original signing key. A new key cannot update existing installs.
+
+For native changes increment `android/version` and run `android/build.sh`. It signs and verifies the APK, then writes it and the manifest to `~/.local/share/mise/android` or `MISE_APK_OUT`. Run `npm run deploy` from the published commit. Deployments reuse this signed release for web-only changes and fail if it is missing or inconsistent. Run `node tools/verify.mjs` to verify the live app and APK. The ordinary web development build works without a signing key.
+
+
 ## Planner and cooking
 
-Build a week searches the recipe library for two chicken lunches and two chicken dinners in four-day and three-day batches, plus breakfast and a snack. It weighs checkout cost after stock, the daily protein and energy ranges, meal variety and preferences. A budget shortfall is shown before accepting. A lock keeps a dish in the next suggestion. Pack options compares available sizes for chicken, rice, broccoli and edamame. These are suggestions. A different pack can be selected in the recipe editor.
+Build a week searches the recipe library for two lunches and two dinners in four-day and three-day batches, plus breakfast and a snack. Mains can use chicken, minced beef, mixed beef and pork, lean pork or frozen Alaska pollock. The automatic planner caps the new meat and fish choices at €2 per portion. Excluding either pork or beef also excludes mixed mince. It weighs checkout cost after stock, the daily protein and energy ranges, meal variety and preferences. A budget shortfall is shown before accepting. A lock keeps a dish in the next suggestion. Pack options compares available sizes for chicken, rice, broccoli and edamame. These are suggestions. A different pack can be selected in the recipe editor.
 
 Cook lets you choose recipes and batch sizes. It tracks the air fryer, rice cooker, pan and pot from the recipe wording. For matching first steps it shows the dry weights to cook together. Timers use the lower end of a stated range as a prompt to check progress. A cooking session can be resumed from Plan on paired devices.
 
@@ -52,7 +65,7 @@ npm test includes sync, planner, barcode, cooking and basket parser tests. npm r
 
 ## Finding meals
 
-The library has 100 illustrated meals. Recipe search matches all words across the dish and its ingredients. Include selects every requested ingredient, including alternate pack sizes. Avoid removes dishes containing those ingredients. Start with Filters or use the sort button for each tracked nutrient, price, protein per euro, rating, time or the balance score. Complete nutrient values sort before partial values. A dash means unknown. The score is a kitchen preference, not clinical advice. Open Balance score for the formula. Per-portion and batch values are under Vitamins, minerals & macros. The original source matches are available in Sources. Unmatched ingredients remain distinct from zeros.
+The library has 108 illustrated meals. Recipe search matches all words across the dish and its ingredients. Include selects every requested ingredient, including alternate pack sizes. Avoid removes dishes containing those ingredients. Start with Filters or use the sort button for each tracked nutrient, price, protein per euro, rating, time or the balance score. Complete nutrient values sort before partial values. A dash means unknown. The score is a kitchen preference, not clinical advice. Open Balance score for the formula. Per-portion and batch values are under Vitamins, minerals & macros. The original source matches are available in Sources. Unmatched ingredients remain distinct from zeros.
 
 Settings stores theme on the device. Planner preferences, grid or list layout, default order, pack suggestions and recipe ratings sync with the kitchen. Use the stars on a recipe to rate it. Weekly generation considers favourites and ratings as well as time, food preferences, price and nutrition.
 
