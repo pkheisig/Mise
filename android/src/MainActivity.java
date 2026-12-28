@@ -29,6 +29,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        getSystemService(NotificationManager.class).cancel(Updates.NOTICE);
         web = new WebView(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(20,69,53));
@@ -108,6 +109,10 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {
         super.onRequestPermissionsResult(code,permissions,grants);
+        if (code==5) {
+            startUpdate();
+            return;
+        }
         if (code==2 && camera!=null) {
             if (grants.length>0 && grants[0]==PackageManager.PERMISSION_GRANTED) camera.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
             else camera.deny();
@@ -153,6 +158,13 @@ public final class MainActivity extends Activity {
             try {
                 startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())),4);
             } catch(ActivityNotFoundException e) { message("Allow installs from Mise in Settings"); }
+            return;
+        }
+        // Only ask once, when an update is requested. Declining never blocks installation.
+        if (Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED
+                && !getPreferences(0).getBoolean("asked",false)) {
+            getPreferences(0).edit().putBoolean("asked",true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},5);
             return;
         }
         message("Downloading update…");

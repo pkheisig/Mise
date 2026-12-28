@@ -1,6 +1,9 @@
 package dev.pkheisig.mise;
 
 import android.app.PendingIntent;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.*;
 import android.content.pm.*;
 import android.os.Build;
@@ -12,6 +15,7 @@ import java.util.Arrays;
 import org.json.JSONObject;
 
 public final class Updates extends BroadcastReceiver {
+    static final int NOTICE=8;
     private static final String STATUS = "dev.pkheisig.mise.INSTALL_STATUS";
     private static final String PENDING = "install";
     static int version(Context c) {
@@ -107,7 +111,19 @@ public final class Updates extends BroadcastReceiver {
         } else if (!Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) return;
         if (prefs.getInt("version",-1)==version(c) && prefs.getLong("until",0)>System.currentTimeMillis()) {
             prefs.edit().clear().commit();
-            c.startActivity(new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            Intent open=new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            // Android can restrict launches from a replacement broadcast. Keep a direct
+            // user-initiated way back into Mise even when the OS declines that launch.
+            NotificationManager manager=c.getSystemService(NotificationManager.class);
+            if (manager.areNotificationsEnabled()) {
+                manager.createNotificationChannel(new NotificationChannel("updates","App updates",NotificationManager.IMPORTANCE_HIGH));
+                PendingIntent tap=PendingIntent.getActivity(c,NOTICE,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+                Notification note=new Notification.Builder(c,"updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
+                    .setContentTitle("Mise updated").setContentText("Open Mise").setContentIntent(tap)
+                    .setAutoCancel(true).setTimeoutAfter(3600000).build();
+                manager.notify(NOTICE,note);
+            }
+            c.startActivity(open);
         }
     }
 }
