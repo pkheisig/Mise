@@ -10,7 +10,7 @@ class ImportTests(unittest.TestCase):
     def test_explicit_empty_on_cart_only(self):
         raw=dict(url='https://www.ah.nl/mijnlijst', title='Winkelmandje', empty=True, items=[])
         self.assertEqual(parse_cart(raw), [])
-        for change in (dict(url='https://www.ah.nl'),dict(empty=False),dict(title='Inloggen')):
+        for change in (dict(url='https://www.ah.nl'),dict(empty=False),dict(guest=True),dict(title='Inloggen')):
             with self.assertRaises(ValueError): parse_cart({**raw, **change})
 
     def test_week_follows_only_the_same_cart(self):

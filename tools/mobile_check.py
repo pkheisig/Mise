@@ -131,6 +131,8 @@ def ah_fixture(browser):
     assert read('null,0,false') is None
     page.locator('main').evaluate("e=>e.innerText='Winkelmandje\\nJe winkelmandje is nog leeg'")
     assert read('null,0,false')=={}
+    page.evaluate("document.body.insertAdjacentHTML('afterbegin','<header><button>Inloggen</button></header>')")
+    assert read('null,0,false')=='login'
     page.set_content("""<main>Winkelmandje<div data-testid="myl-lane-product"><a href="/producten/product/wi123/foo">Example</a><input data-testid="quantity-stepper-quantity-input" value="2"></div></main>""")
     assert read('null,0,false')=={'wi123':2}
     page.goto('https://www.ah.nl/producten/product/wi123/foo')

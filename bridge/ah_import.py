@@ -47,11 +47,11 @@ def write(data):
     finally:
         if os.path.exists(path): os.unlink(path)
 
-CART_JS = r'''(() => ({url:location.href, empty:/^\s*(?:je|jouw|uw) winkelmandje is (?:nog )?leeg[.!]?\s*$/im.test(document.querySelector('main')?.innerText||''), title:document.querySelector('main')?.innerText.slice(0,200), items:[...document.querySelectorAll('[data-testid="myl-lane-product"]')].map(e=>{let a=e.querySelector('a[href*="/producten/product/wi"]'), p=e.querySelector('[id^="current-price-"]'), q=e.querySelector('input[data-testid="quantity-stepper-quantity-input"]'); return {url:a?.href, name:e.querySelector('[data-testid="product-card-text-container"] p')?.textContent?.trim(), quantity:q?.value, price:p?.textContent, image:e.querySelector('img')?.src}})}))()'''
+CART_JS = r'''(() => ({url:location.href, guest:[...document.querySelectorAll('button,a,[role="button"]')].some(e=>e.getClientRects().length && /^(?:inloggen|log in|sign in)$/i.test((e.innerText||e.getAttribute('aria-label')||'').trim())), empty:/^\s*(?:je|jouw|uw) winkelmandje is (?:nog )?leeg[.!]?\s*$/im.test(document.querySelector('main')?.innerText||''), title:document.querySelector('main')?.innerText.slice(0,200), items:[...document.querySelectorAll('[data-testid="myl-lane-product"]')].map(e=>{let a=e.querySelector('a[href*="/producten/product/wi"]'), p=e.querySelector('[id^="current-price-"]'), q=e.querySelector('input[data-testid="quantity-stepper-quantity-input"]'); return {url:a?.href, name:e.querySelector('[data-testid="product-card-text-container"] p')?.textContent?.trim(), quantity:q?.value, price:p?.textContent, image:e.querySelector('img')?.src}})}))()'''
 PRICE_JS = r'''(() => ({url:location.href, title:document.querySelector('h1')?.textContent?.trim(), price:document.querySelector('[data-testid="pdp-hero-price"]')?.textContent}))()'''
 
 def parse_cart(raw):
-    if not isinstance(raw,dict) or not str(raw.get('title','')).startswith('Winkelmandje'): raise ValueError('basket unavailable or sign-in required')
+    if not isinstance(raw,dict) or raw.get('guest') is True or not str(raw.get('title','')).startswith('Winkelmandje'): raise ValueError('basket unavailable or sign-in required')
     rows = raw.get('items')
     # No cards alone is ambiguous during hydration. Require AH's explicit empty state.
     if rows == [] and raw.get('empty') is True and raw.get('url','').rstrip('/') == 'https://www.ah.nl/mijnlijst':

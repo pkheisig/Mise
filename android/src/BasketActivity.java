@@ -116,6 +116,7 @@ public final class BasketActivity extends Activity {
     }
     private void readBasket(boolean last,int attempt){
         evaluate("null,0,false",value->{
+            if ("\"login\"".equals(value)){stop("Sign in at AH");return;}
             if (value==null || value.equals("null")){
                 if(attempt<18) timer.postDelayed(()->readBasket(last,attempt+1),500);
                 else stop(last?"Check AH basket":"Sign in and open your AH basket");
@@ -163,6 +164,7 @@ public final class BasketActivity extends Activity {
     private void check(Line line,boolean after,int attempt){
         String args=JSONObject.quote(line.sku)+","+line.qty+",";
         evaluate(args+"false",value->{
+            if ("\"login\"".equals(value)){stop("Sign in at AH");return;}
             int wanted=line.qty+(after?1:0);
             if(!String.valueOf(wanted).equals(value)){
                 if(attempt<24 && ("null".equals(value) || String.valueOf(line.qty).equals(value) || !after))

@@ -64,6 +64,7 @@ def _hero(tab, sku, expected, click=False):
       const path=location.pathname.split('/');
       const heroes=document.querySelectorAll('[data-testid="pdp-hero-basket-actions"]');
       if(location.origin!=='https://www.ah.nl' || path[1]!=='producten' || path[2]!=='product' || path[3]!==sku || heroes.length!==1) return {ok:false};
+      if([...document.querySelectorAll('button,a,[role="button"]')].some(e=>e.getClientRects().length && /^(?:inloggen|log in|sign in)$/i.test((e.innerText||e.getAttribute('aria-label')||'').trim()))) return {ok:false};
       const hero=heroes[0], inputs=hero.querySelectorAll('[data-testid="quantity-stepper-quantity-input"]');
       if(inputs.length!==1 || !/^(?:0|[1-9][0-9]?)$/.test(inputs[0].value)) return {ok:false};
       const quantity=Number(inputs[0].value);

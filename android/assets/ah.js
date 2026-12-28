@@ -1,6 +1,7 @@
 // Called only in the dedicated AH WebView. Never read credentials or cookies.
 ((sku, expected, increment) => {
  if (location.origin !== 'https://www.ah.nl' || document.readyState !== 'complete') return null
+ if ([...document.querySelectorAll('button,a,[role="button"]')].some(e=>e.getClientRects().length && /^(?:inloggen|log in|sign in)$/i.test((e.innerText||e.getAttribute('aria-label')||'').trim()))) return 'login'
  if (location.pathname.replace(/\/$/,'') === '/mijnlijst' && !sku) {
   const text = document.querySelector('main')?.innerText || ''
   if (!text.startsWith('Winkelmandje') || /\b(inloggen|log in om)\b/i.test(text)) return null
