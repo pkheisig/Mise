@@ -2,7 +2,7 @@ import {openDB} from 'idb'
 import {createSyncClient,blankState,packRecord,unpackRecords} from './sync-core.js'
 
 const joined=location.hash.match(/^#join=([a-f0-9]{64})$/)?.[1]
-if(location.hash)history.replaceState(null,'','/')
+if(location.hash||location.pathname==='/open')history.replaceState(null,'','/')
 const current=localStorage.getItem('kitchen')
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('')
 export const key=joined&&(!current||current===joined||confirm('Switch to the linked kitchen? Save your current sync link first.'))?joined:current||random()

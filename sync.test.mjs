@@ -911,3 +911,20 @@ test('sync.js exports exact public API and syntax-checks cleanly',async()=>{
     assert(new RegExp(`export\\s+(?:const|let|async\\s+function|function)\\s+${sym}\\b`).test(src),'missing export '+sym)
   }
 })
+
+test('fresh Android entry falls back offline and a failed photo cannot block the next catalog',async()=>{
+  let offline=false
+  const sw=runSW('mise-new',['/','/app-new.js','/images/a.jpg'],[],async request=>{
+    if(offline||request==='/images/a.jpg')throw new Error('unreachable')
+    return new Response(request.url?'fresh':'cached')
+  })
+  await sw.install()
+  await sw.activate()
+  const open=()=>sw.dispatchFetch('https://mise.test/open',{mode:'navigate'})
+  assert.equal(await (await open()).response.text(),'fresh')
+  offline=true
+  assert.equal(await (await open()).response.text(),'cached')
+  assert.equal((await sw.dispatchFetch('https://mise.test/android/latest.json')).responded,false)
+  const bad=runSW('mise-bad',['/','/app-fail.js'],[],async()=>new Response('',{status:404}))
+  await assert.rejects(bad.install(),/Asset fetch failed/)
+})

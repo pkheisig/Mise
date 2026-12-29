@@ -1,3 +1,4 @@
+import {deadline} from './sync-core.js'
 import {rankPairs} from './pairing.js'
 import {planSupply,matchMeals,menuSnapshot,unusedPacks} from './planning.js'
 import './product-photos.js'
@@ -57,7 +58,9 @@ const feed=()=>get('feed:ah')
 const cartQty=p=>dates.includes(feed()?.cartWeek||feed()?.cartDate)?feed()?.cart.find(x=>x.sku===sku(p))?.quantity||0:0
 
 const amount=(p,q)=>num(q,2)+' '+p.unit
-const plan=d=>get('plan:'+d,week(get('start:week',dateAt())).includes(d)?(get('start:week')?starter:budget)(week(d).indexOf(d)):[]).filter(x=>Object.hasOwn(R,x.id))
+const storedPlan=d=>get('plan:'+d,week(get('start:week',dateAt())).includes(d)?(get('start:week')?starter:budget)(week(d).indexOf(d)):[])
+const plan=d=>storedPlan(d).filter(x=>Object.hasOwn(R,x.id))
+const missingRecipes=ds=>ds.some(d=>storedPlan(d).some(x=>!Object.hasOwn(R,x.id)))
 const log=d=>get('log:'+d,[])
 function data(){
   R={...dict(base),...Object.fromEntries(entries('recipe'))}
@@ -84,7 +87,15 @@ function modal(title,body,wide=false){
   if(!D.open)D.showModal()
   D.scrollTop=0
 }
-function done(changes,msg='Saved'){save(changes);D.close();render();if(msg)toast(msg)}
+function done(changes,msg='Saved'){
+ const affected=Object.keys(changes).filter(k=>k.startsWith('plan:')).map(k=>k.slice(5))
+ if(missingRecipes(affected)){
+  toast('Reload Mise before changing this week')
+  return false
+ }
+ save(changes);D.close();render();if(msg)toast(msg)
+ return true
+}
 const nav=(p)=>`<button data-go="${p}" ${page===p?'aria-current="page"':''}>${icon(icons[p])}${p}</button>`
 function state(){
  document.documentElement.dataset.sync=status
@@ -94,6 +105,10 @@ function state(){
 function render(){
   data();state()
   $('nav').innerHTML=join(Object.keys(icons),nav)
+  if(['Plan','Shop','Diary'].includes(page)&&missingRecipes(dates)){
+   main.innerHTML=heading(page==='Plan'?'Meal plan':page==='Shop'?'Shopping list':'Diary',weekBar(page==='Diary'))+`<p>Some planned recipes are unavailable on this device.</p>${btn('refreshApp',icon(RefreshCw)+'Reload Mise','primary')}`
+   return
+  }
   main.innerHTML=({Recipes:recipes,Plan:planner,Shop:shop,Diary:diary,Products:catalog})[page]()
 }
 const heading=(title,actions='')=>`<div class="spread heading"><h1>${title}</h1>${actions}</div>`
@@ -147,27 +162,51 @@ function updateCount(){
  $('#showResults').textContent='Show '+n+' recipe'+(n===1?'':'s')
 }
 const androidVersion=Number(navigator.userAgent.match(/\bMiseAndroid\/(\d+)/)?.[1]||0)
-let available=0
+let available=0,refreshReady=false,checking
+const currentApp=document.querySelector('script[type=module]').getAttribute('src')
 function apkControl(){
- return available>androidVersion?`<a href="/native/update" class="soft full">${icon(Download)}Update Mise · 1.${available}</a>`:btn('checkApk',icon(RefreshCw)+'Check for updates','soft full')
+ if(available>androidVersion)return `<a href="/native/update" class="soft full">${icon(Download)}Update Mise · 1.${available}</a>`
+ if(refreshReady)return btn('refreshApp',icon(RefreshCw)+'Reload Mise','soft full')
+ return btn('checkApk',icon(RefreshCw)+'Check for updates','soft full')
+}
+async function releaseInfo(){
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const url='/android/latest.json'+(attempt?'?retry='+Date.now():'')
+   const response=await fetch(url,{cache:'no-store',signal:deadline(6000)})
+   if(!response.ok)throw Error()
+   const release=await response.json()
+   if(!Number.isSafeInteger(release.versionCode)||release.versionCode<=0)throw Error()
+   return release
+  }catch(err){
+   if(attempt||!navigator.onLine)throw err
+  }
+ }
 }
 async function checkApk(manual=false){
  if(!androidVersion)return
+ if(manual&&$('#apkControl button'))$('#apkControl button').textContent='Checking…'
+ const request=checking??=releaseInfo()
  try{
-  const response=await fetch('/android/latest.json',{cache:'no-store',signal:AbortSignal.timeout(10000)})
-  if(!response.ok)throw Error()
-  const {versionCode}=await response.json()
-  if(!Number.isSafeInteger(versionCode)||versionCode<=0)throw Error()
+  const {versionCode,app}=await request
   available=versionCode
-  if($('#apkControl'))$('#apkControl').innerHTML=apkControl()
-  if(available>androidVersion){
-   if(!$('#updateApk'))$('#preferences').insertAdjacentHTML('beforebegin','<a class="soft" id="updateApk" href="/native/update">Update</a>')
+  refreshReady=!!app&&app!==currentApp
+  $('#updateApk')?.remove()
+  if(available>androidVersion||refreshReady){
+   const action=available>androidVersion?'<a class="soft" id="updateApk" href="/native/update">Update</a>':'<button class="soft" id="updateApk" data-do="refreshApp">Reload</button>'
+   $('#preferences').insertAdjacentHTML('beforebegin',action)
   }else if(manual)toast('Mise is up to date')
- }catch{if(manual)toast('Update check failed')}
+ }catch{
+  if(manual)toast(navigator.onLine?'Can’t reach Mise. Check your connection and retry.':'Offline. Reconnect to check for updates.')
+ }finally{
+  if(checking===request)checking=null
+  if($('#apkControl'))$('#apkControl').innerHTML=apkControl()
+ }
 }
 if(androidVersion){
  checkApk()
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkApk()})
+ addEventListener('online',()=>checkApk())
 }
 const batchToggle=p=>`<label class="inline"><input name="batchChicken" type="checkbox" ${p.batchChicken?'checked':''}>One chicken prep</label>`
 function settings(){
@@ -287,6 +326,7 @@ const weeklyBudget=()=>get('prefs:generator',{}).budget??100
 const dayName=d=>date(d,true).slice(0,3)
 const dayNumber=d=>Number(d.slice(-2))
 function sidePlan(){
+ if(missingRecipes(dates))return btn('goto Plan','Review missing recipes','soft full')
  const estimate=basketEstimate(myCart())
  return `<div class="spread"><h2>Meal plan</h2>${btn('goto Plan',icon(ArrowRight),'round','Open plan')}</div>${weekBar()}
  <div class="dropWeek">${join(dates,d=>{
@@ -492,6 +532,7 @@ if(phoneCart)window.miseBasketResult=(verified,added)=>{
  if(D.open&&$('#job')){reviewCart();$('#job').textContent=added+(added===1?' pack added':' packs added')}
 }
 async function sendCart(b){
+ if(missingRecipes(dates))return toast('Reload Mise before sending this basket')
  const lines=myCart(),items=cartDraft(lines)
  if(phoneCart){
   const selected=lines.filter(x=>x.sku&&x.target>0)
@@ -581,7 +622,7 @@ function logPlan(index){
 }
 let undo
 function reversible(changes,previous,msg){
- done(changes,msg)
+ if(!done(changes,msg))return
  undo=()=>{
   if(Object.keys(changes).some(k=>JSON.stringify(get(k))!==JSON.stringify(changes[k])))return toast('Changed since saving')
   done(previous,'Undone')
@@ -820,7 +861,7 @@ async function lookup(q,inForm=false){
  if(existing&&(!inForm||existing.id!==editingProduct.id))return productForm(existing)
  const prev=D.querySelector('form')
  try{
-  const res=await fetch('/api/ah?q='+encodeURIComponent(q),{headers:auth(),signal:AbortSignal.timeout(10000)})
+  const res=await fetch('/api/ah?q='+encodeURIComponent(q),{headers:auth(),signal:deadline(10000)})
   if(!res.ok)throw Error()
   const x=await res.json()
   if(inForm&&prev!==D.querySelector('form'))return
@@ -987,6 +1028,14 @@ document.addEventListener('click',async e=>{
  case 'filter':filter=v;render();document.querySelector('.tabs .active').scrollIntoView({block:'nearest',inline:'nearest'});break
  case 'settings':settings();break
  case 'checkApk':await checkApk(true);break
+ case 'refreshApp':{
+  if(!navigator.onLine)return toast('Reconnect to reload Mise')
+  if(status==='Saving'||status==='Retry sync')await sync()
+  if(status!=='Synced')return toast('Sync your changes first')
+  sessionStorage.setItem('mise-return',JSON.stringify({page,day}))
+  location.replace('/open')
+  break
+ }
  case 'joinKitchen':{
   const link=prompt('Private Mise link')?.trim()
   if(!link)break
@@ -1452,7 +1501,7 @@ async function findCode(code,id=scanId){
  if(existing)return inspect(existing.id)
  let result={}
  try{
-  const res=await fetch('/api/barcode?code='+code,{headers:auth(),signal:AbortSignal.timeout(9000)})
+  const res=await fetch('/api/barcode?code='+code,{headers:auth(),signal:deadline(9000)})
   if(res.ok)result=await res.json()
  }catch{}
  if(scanId!==current||!form.isConnected)return
@@ -1500,6 +1549,13 @@ function compare(){
 
 $('#preferences').innerHTML=icon(Settings2,21)
 sort=preferences().order||'Default'
+const restore=sessionStorage.getItem('mise-return')
+if(restore){
+ sessionStorage.removeItem('mise-return')
+ let view
+ try{view=JSON.parse(restore)}catch{}
+ if(view&&Object.hasOwn(icons,view.page)&&/^\d{4}-\d{2}-\d{2}$/.test(view.day)){page=view.page;day=view.day}
+}
 render()
 await sync()
 if(!get('start:week')&&status==='Synced'){
@@ -1508,7 +1564,7 @@ if(!get('start:week')&&status==='Synced'){
  save({'start:week':start,...Object.fromEntries(initialPlans)})
  render()
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{})
 
 function batches(){
  const group=slot=>counts.filter(([id])=>R[id].slot===slot)

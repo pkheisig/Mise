@@ -40,6 +40,8 @@ After deployment, node tools/verify.mjs compares the public build to dist and ex
 
 [Download Mise](https://mise-kitchen.pkheisig.workers.dev/android/mise.apk) for Android 8 or later. The signed app opens the Cloudflare kitchen in Android WebView. Allow the first sync to finish while online. The web app and installed APK have separate local storage. To use the same kitchen, copy its private link from Sync devices and paste it into Join kitchen in the Android app.
 
+Android 1.6 opens the latest web build through `/open` on the same origin. It keeps the kitchen and offline storage intact. If Settings offers **Reload Mise**, the web app changed. If an older app still shows an empty planner, install the signed APK above over the existing installation. Keep your app data. Run `python3 tools/update_check.py` against a local release build to check recovery, retry and sync.
+
 The app checks for native updates at launch, on returning to the foreground and from Settings. Tap Update to download the APK from Cloudflare. If Android asks, allow installs from Mise and confirm the update. Mise verifies the SHA-256 digest, application ID, higher version code and installed signing certificate before giving the file to Android's package installer. The app requests a restart for a user-initiated update. If Android blocks automatic reopening, tap the update notification or open Mise from the launcher. Allowing notifications is optional. Recipes and web features update independently of the APK.
 
 ### Publishing

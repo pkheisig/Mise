@@ -8,6 +8,11 @@ for(const file of readdirSync('dist').filter(f=>/\.js$|\.css$|^index\.html$|webm
  assert.ok(readFileSync('dist/'+file).equals(Buffer.from(await res.arrayBuffer())),file)
  console.log('Matches',file)
 }
+const fresh=await fetch(root+'/open',{cache:'no-store'})
+assert(fresh.ok&&readFileSync('dist/index.html').equals(Buffer.from(await fresh.arrayBuffer())))
+const release=JSON.parse(readFileSync('dist/android/latest.json'))
+assert(readFileSync('dist/index.html','utf8').includes('src="'+release.app+'"'))
+console.log('Matches fresh Android entry and release')
 for(const file of ['android/latest.json','android/mise.apk',...readdirSync('dist/catalog').filter(f=>/^(de-rewe|nl-jumbo)-/.test(f)).map(f=>'catalog/'+f)]){
  const response=await fetch(root+'/'+file,{cache:'no-store'})
  assert.equal(response.status,200)

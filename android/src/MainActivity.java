@@ -82,8 +82,13 @@ public final class MainActivity extends Activity {
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame() && !isFinishing() && !isDestroyed()) {
+                    if ("/open".equals(request.getUrl().getPath())) {
+                        // An older offline worker only knows how to serve the root.
+                        view.loadUrl(SITE+"/");
+                        return;
+                    }
                     new AlertDialog.Builder(MainActivity.this).setTitle("Mise is offline")
-                        .setPositiveButton("Retry",(dialog,id)->web.loadUrl(SITE+"/"))
+                        .setPositiveButton("Retry",(dialog,id)->web.loadUrl(SITE+"/open"))
                         .setNegativeButton("Close",(dialog,id)->finish()).show();
                 }
             }
@@ -113,7 +118,9 @@ public final class MainActivity extends Activity {
         });
         if (Build.VERSION.SDK_INT>=33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
             android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::onBackPressed);
-        web.loadUrl(SITE+"/");
+        // Old service workers cache "/" even for a newly installed APK.
+        // Keep the same origin and kitchen, bypassing only that cached document.
+        web.loadUrl(SITE+"/open");
     }
 
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] grants) {

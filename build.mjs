@@ -37,6 +37,9 @@ for(const [id,{hash}] of Object.entries(stores)){
 }
 cpSync('catalog/sources.txt','dist/catalog/sources.txt')
 
+// The fresh entry is intentionally outside the offline asset list.
+writeFileSync('dist/open.html',html)
+
 // Keep signed binaries and signing credentials outside the web bundle and Git.
 const release=process.env.MISE_APK_OUT||homedir()+'/.local/share/mise/android'
 if(existsSync(release+'/latest.json')){
@@ -45,5 +48,6 @@ if(existsSync(release+'/latest.json')){
  if(metadata.versionCode!==Number(readFileSync('android/version'))||
    metadata.sha256!==createHash('sha256').update(apk).digest('hex'))throw Error('Rebuild the signed Android release')
  cpSync(release+'/mise.apk','dist/android/mise.apk')
- cpSync(release+'/latest.json','dist/android/latest.json')
+ const app=html.match(/src="(\/app-[a-f0-9]+\.js)"/)[1]
+ writeFileSync('dist/android/latest.json',JSON.stringify({...metadata,app})+'\n')
 }else if(process.argv.includes('--release'))throw Error('Run android/build.sh before publishing')

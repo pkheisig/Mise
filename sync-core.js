@@ -1,3 +1,11 @@
+// Some Android WebViews expose AbortController but no AbortSignal.timeout.
+export function deadline(ms){
+  if(typeof AbortSignal.timeout==='function')return AbortSignal.timeout(ms)
+  const controller=new AbortController()
+  setTimeout(()=>controller.abort(),ms)
+  return controller.signal
+}
+
 const encoder=new TextEncoder()
 const IDLE_STEPS=[20000,30000,45000,60000,120000]
 
@@ -334,7 +342,7 @@ export function createSyncClient(opts){
       const r=await fetchImpl('/api/sync?since='+since,{
         method:'GET',
         headers:authHeaders,
-        signal:AbortSignal.timeout(cfg.requestTimeoutMs)
+        signal:deadline(cfg.requestTimeoutMs)
       })
       if(r.status!==404&&r.status!==405)return r
       supportsGetSync=false
@@ -343,7 +351,7 @@ export function createSyncClient(opts){
       method:'POST',
       headers:{...authHeaders,'Content-Type':'application/json'},
       body:JSON.stringify({since,updates:[],compact:true}),
-      signal:AbortSignal.timeout(cfg.requestTimeoutMs)
+      signal:deadline(cfg.requestTimeoutMs)
     })
   }
 
@@ -448,7 +456,7 @@ export function createSyncClient(opts){
             body:JSON.stringify({since:state.rev,updates,compact:true})
           }
           if(keepalive)init.keepalive=true
-          else init.signal=AbortSignal.timeout(cfg.requestTimeoutMs)
+          else init.signal=deadline(cfg.requestTimeoutMs)
           r=await fetchImpl('/api/sync',init)
         }
 
