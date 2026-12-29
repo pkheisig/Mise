@@ -54,6 +54,11 @@ const sync=await send('api/sync',owner,{since:0,updates:[]})
 assert.equal(sync.rows.length,3)
 assert.equal(sync.rows[0].value,5)
 const week='2027-01-11'
+const low=(await run(read,'generate_week',{week,budget:70,seed:1})).result
+assert(low.checkout<=70&&low.days.length===7)
+const versions=(await run(read,'search_recipes',{query:'chicken sesame mushroom',useValue:true})).result
+assert.equal(versions.recipes.find(r=>r.originalId==='new-chicken-sesame-mushroom-udon')?.cost,4.96)
+assert.equal((await run(write,'set_week_plan',{revision:3,preset:'value',week})).result.weeklyCheckout,68.90)
 const created=await run(write,'set_week_plan',{revision:3,preset:'budget',week,apply:true})
 assert.equal((await run(read,'suggest_meals',{date:week,qty:2,ingredient:'banana'})).result.suggestions[0].delta,3.94)
 const saved=await run(write,'manage_menu',{revision:created.revision,week,id:'quick',action:'save',name:'Quick',apply:true})

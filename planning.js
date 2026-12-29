@@ -1,4 +1,4 @@
-import {sumItems} from './model.js'
+import {sumItems,ingredientFamily} from './model.js'
 import {basketLines,basketEstimate,sku} from './basket.js'
 
 // Use the generic ingredient for alternative packs. Durable staples carry a
@@ -67,7 +67,7 @@ export function matchMeals(supply,recipes,{qty=1,ingredient,omit,excluded=[]}={}
  for(const r of recipes){
   if(omit===r.id||r.items.some(([id])=>{
    const food=supply.products[id].generic||id
-   return skip.has(id)||skip.has(food)||(food==='mixedmince'&&(skip.has('pork')||skip.has('beef')))
+   return skip.has(id)||skip.has(food)||skip.has(ingredientFamily(food))||(food==='mixedmince'&&(skip.has('pork')||skip.has('beef')))
   }))continue
   const fit=supply.estimate(r.items,qty)
   if(!fit.used.length||ingredient&&!fit.used.some(x=>x.id===ingredient))continue

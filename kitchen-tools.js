@@ -7,7 +7,9 @@ import {generate} from './generator.js'
 import {cookingBoard,sharedBases,workflow} from './cook.js'
 import {validRecord} from './validate.js'
 import {itemPath} from './ah.js'
-import baseRecipesList from './public/recipes.json' with {type:'json'}
+import originals from './public/recipes.json' with {type:'json'}
+import {withValues,recipeBook,valueWeek} from './value.js'
+const baseRecipesList=withValues(originals)
 import baseProductsList from './public/products.json' with {type:'json'}
 import baseAlternativesList from './public/alternatives.json' with {type:'json'}
 import microsData from './public/micros.json' with {type:'json'}
@@ -35,7 +37,7 @@ const BASE_PRODUCTS=Object.freeze(
 )
 
 const DEFAULT_DISPLAY_PREFS={layout:'Grid',order:'Default',discounts:true}
-const DEFAULT_GENERATOR_PREFS={budget:100,maxMinutes:60,kcal:3000,protein:150,minRating:0,preferred:[],excluded:[]}
+const DEFAULT_GENERATOR_PREFS={budget:100,useValue:true,maxMinutes:60,kcal:3000,protein:150,minRating:0,preferred:[],excluded:[]}
 
 const round=(n,d=2)=>Number.isFinite(n)?Math.round(n*10**d)/10**d:null
 const money=n=>round(n,2)
@@ -527,6 +529,7 @@ function formatRecipeSummary(state,r,t,sort='Default'){
     slot:r.slot,
     minutes:r.minutes,
     cost:money(t.cost),
+    ...(r.original?{originalId:r.original}:state.recipes['value-'+r.id]?.original===r.id?{budgetId:'value-'+r.id}:{}),
     balanceScore:balance(t),
     rating:state.rated(r.id),
     saved:state.saved(r.id),
@@ -613,7 +616,7 @@ const TOOL_SPECS=[
     name:'suggest_meals',
     description:'Rank meals using remaining groceries after reservations, showing extra basket cost, added packs and uncovered products. Optionally replace a planned meal using date and zero-based index.',
     annotations:{readOnlyHint:true},
-    inputSchema:{type:'object',properties:{date:{type:'string'},index:{type:'integer',minimum:0},ingredient:{type:'string'},slot:{enum:slots},qty:{type:'number',exclusiveMinimum:0,maximum:100},limit:{type:'integer',minimum:1,maximum:50}}},
+    inputSchema:{type:'object',properties:{useValue:{type:'boolean'},date:{type:'string'},index:{type:'integer',minimum:0},ingredient:{type:'string'},slot:{enum:slots},qty:{type:'number',exclusiveMinimum:0,maximum:100},limit:{type:'integer',minimum:1,maximum:50}}},
     run(args,state){
       const date=resolveDate(args.date),dates=week(date),start=dates[0],stock=state.getStock(start)
       const old=state.getPlan(date)[args.index]
@@ -626,7 +629,7 @@ const TOOL_SPECS=[
         released:old?combine([old],state.recipes):[],
         cart:dates.includes(state.feed?.cartWeek||state.feed?.cartDate)?state.feed.cart:[],
         overrides:state.getCartOverrides(start),always:state.getStaples(),bought:id=>state.getBought(start,id)})
-      const recipes=Object.values(state.recipes).filter(r=>!slot||slot===r.slot)
+      const recipes=Object.values(recipeBook(state.recipes,args.useValue??(state.getGeneratorPrefs().budget<100&&state.getGeneratorPrefs().useValue!==false))).filter(r=>!slot||slot===r.slot)
       const matches=matchMeals(available,recipes,{qty,ingredient:args.ingredient,omit:old?.id,excluded:state.getGeneratorPrefs().excluded})
       const suggestions=matches.slice(0,clampLimit(args.limit)).map(({credit,delta,...x})=>({...x,title:state.recipes[x.id].title,delta,basket:money(available.total+delta)}))
       return {result:{date,qty,suggestions}}
@@ -641,6 +644,7 @@ const TOOL_SPECS=[
     inputSchema:{
       type:'object',
       properties:{
+        useValue:{type:'boolean',description:'Show budget editions in place of originals. Saved includes both.'},
         query:{type:'string',description:'Free-text search over title, slot, and ingredient names.'},
         slot:{type:'string',enum:['All',...slots,'Saved'],description:'Filter by meal slot or Saved favorites (default All).'},
         sort:{type:'string',enum:sorts,description:'Sort order from library sorts (includes nutrient rankings).'},
@@ -681,8 +685,9 @@ const TOOL_SPECS=[
       const offset=clampOffset(args.offset)
       const stock=f.inStock?state.getStock(resolveWeek(args.week)):null
 
+      const prefs=state.getGeneratorPrefs()
       const matched=selectRecipes({
-        recipes:state.recipes,
+        recipes:slot==='Saved'?state.recipes:recipeBook(state.recipes,args.useValue??(prefs.budget<100&&prefs.useValue!==false)),
         products:state.products,
         info:items=>stock?state.info(items,stock):state.info(items),
         rated:state.rated,
@@ -731,6 +736,7 @@ const TOOL_SPECS=[
           slot:r.slot,
           minutes:r.minutes,
           keep:r.keep||'',
+          ...(r.original?{originalId:r.original}:state.recipes['value-'+r.id]?.original===r.id?{budgetId:'value-'+r.id}:{}),
           rating:state.rated(r.id),
           saved:state.saved(r.id),
           isCustom:state.customRecipes.has(r.id),
@@ -1069,6 +1075,7 @@ const TOOL_SPECS=[
         minRating:{type:'integer',minimum:0,maximum:5,description:'Minimum star rating filter (defaults to saved preference or 0).'},
         preferred:{type:'array',items:{type:'string'},description:'Preferred food/ingredient IDs (defaults to saved preference).'},
         excluded:{type:'array',items:{type:'string'},description:'Excluded food/ingredient IDs (defaults to saved preference).'},
+        useValue:{type:'boolean',description:'Include budget recipes in week planning (default true).'},
         usePacks:{type:'boolean',description:'Prefer fewer leftovers, especially fresh foods (default true).'},
         locks:{type:'array',items:{type:'string'},description:'Recipe IDs to lock into the proposal.'},
         lockedPortions:{type:'object',additionalProperties:{type:'number',exclusiveMinimum:0,maximum:100},description:'Portions per day by locked recipe ID.'},
@@ -1083,6 +1090,8 @@ const TOOL_SPECS=[
       const stock=state.getStock(weekStart)
       const prefs=state.getGeneratorPrefs()
 
+      const useValue=args.useValue??prefs.useValue??true
+      assert(typeof useValue==='boolean','Invalid useValue')
       const usePacks=args.usePacks??prefs.usePacks??true
       assert(typeof usePacks==='boolean','Invalid usePacks')
       const budgetVal=args.budget??prefs.budget??100
@@ -1118,7 +1127,7 @@ const TOOL_SPECS=[
         recipes:state.recipes,
         products:state.products,
         stock,
-        budget:budgetVal,usePacks,
+        budget:budgetVal,useValue,usePacks,
         preferred,
         excluded,
         favorites,
@@ -1506,6 +1515,7 @@ const TOOL_SPECS=[
       const keep=args.keep!==undefined?String(args.keep):(existing?.keep||'')
       const recipe={id,title,slot,minutes,items,steps,keep}
       if(existing?.image)recipe.image=existing.image
+      if(existing?.original)recipe.original=existing.original
 
       const changes={['recipe:'+id]:recipe}
       const shouldReset=args.resetSteps!==undefined?Boolean(args.resetSteps):(args.steps!==undefined||created)
@@ -1852,14 +1862,14 @@ const TOOL_SPECS=[
   },
   {
     name:'set_week_plan',
-    description:'Replace an entire 7-day week plan (Mon–Sun) using a saved menuId, a preset (starter, budget, copy_previous, clear) or explicit 7-day meals (e.g. from generate_week).',
+    description:'Replace an entire 7-day week plan (Mon–Sun) using a saved menuId, a preset (starter, budget, value, copy_previous, clear) or explicit 7-day meals (e.g. from generate_week).',
     annotations:{readOnlyHint:false},
     inputSchema:{
       type:'object',
       properties:{
         week:{type:'string',description:'YYYY-MM-DD date within the target week (normalized to Monday; defaults to today).'},
         menuId:{type:'string',description:'Saved menu ID from list_menus.'},
-        preset:{type:'string',enum:['starter','budget','copy_previous','clear'],description:'Preset menu to apply across the 7 days.'},
+        preset:{type:'string',enum:['starter','budget','value','copy_previous','clear'],description:'Preset for all 7 days. value is the lower-cost Budget week, budget is the older Classic week.'},
         days:{
           type:'array',
           minItems:7,
@@ -1887,6 +1897,7 @@ const TOOL_SPECS=[
         plannedDays=menuSnapshot(menu.name,menu.days).days
       }else if(args.preset){
         if(args.preset==='starter')plannedDays=dates.map((_,i)=>starter(i).filter(x=>Object.hasOwn(state.recipes,x.id)))
+        else if(args.preset==='value')plannedDays=dates.map((_,i)=>valueWeek(i))
         else if(args.preset==='budget')plannedDays=dates.map((_,i)=>budget(i).filter(x=>Object.hasOwn(state.recipes,x.id)))
         else if(args.preset==='copy_previous')plannedDays=dates.map(d=>state.getPlan(dateAt(d,-7)).map(x=>({id:x.id,qty:x.qty})))
         else if(args.preset==='clear')plannedDays=dates.map(()=>[])
@@ -2406,6 +2417,7 @@ const TOOL_SPECS=[
             maxMinutes:{type:'number',exclusiveMinimum:0,maximum:1440},
             kcal:{type:'number',minimum:0,maximum:20000},
             protein:{type:'number',minimum:0,maximum:1000},
+            useValue:{type:'boolean'},
             usePacks:{type:'boolean'},
             minRating:{type:'integer',minimum:0,maximum:5},
             preferred:{type:'array',items:{type:'string'}},
@@ -2444,6 +2456,10 @@ const TOOL_SPECS=[
         if(args.generator.maxMinutes!==undefined)next.maxMinutes=assertPositiveNumber(args.generator.maxMinutes,'generator.maxMinutes',1440)
         if(args.generator.kcal!==undefined)next.kcal=assertNonNegativeNumber(args.generator.kcal,'generator.kcal',20000)
         if(args.generator.protein!==undefined)next.protein=assertNonNegativeNumber(args.generator.protein,'generator.protein',1000)
+        if(args.generator.useValue!==undefined){
+          assert(typeof args.generator.useValue==='boolean','Invalid useValue')
+          next.useValue=args.generator.useValue
+        }
         if(args.generator.usePacks!==undefined){
           assert(typeof args.generator.usePacks==='boolean','Invalid usePacks')
           next.usePacks=args.generator.usePacks

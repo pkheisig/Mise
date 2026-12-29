@@ -1,6 +1,6 @@
 import {productName} from './product-names.js'
 import micro from './public/micros.json' with {type:'json'}
-import {macros,vegetables as veg} from './model.js'
+import {ingredientFamily,macros,vegetables as veg} from './model.js'
 export const nutrients={...macros,...micro.fields}
 export const metrics=Object.fromEntries(Object.entries(nutrients).flatMap(([k,[name]])=>[['Most '+name.toLowerCase(),[k,-1]],['Least '+name.toLowerCase(),[k,1]]]))
 export const sorts=['Default','Balance score','Highest rated','Quickest','Lowest cost','Highest cost','Protein per €','Fewest ingredients','Newest',...Object.keys(metrics),'Lowest calories']
@@ -29,7 +29,7 @@ export function selectRecipes({recipes,products,info,rated,saved,filters:f={},sl
   if(slot!=='All'&&(slot==='Saved'?!saved(r.id):slot!==r.slot))continue
   if(f.minutes&&r.minutes>f.minutes||f.ingredients&&r.items.length>f.ingredients||f.rating&&rated(r.id)<f.rating)continue
   if(f.appliance&&appliances[f.appliance]&&!appliances[f.appliance].test(r.steps.join(' ')))continue
-  const keys=new Set(r.items.flatMap(([k])=>[k,products[k]?.generic||k]))
+  const keys=new Set(r.items.flatMap(([k])=>[k,products[k]?.generic||k,ingredientFamily(products[k]?.generic||k)]))
   if(keys.has('mixedmince')){keys.add('beef');keys.add('pork')}
   if(f.include?.some(k=>!keys.has(k))||f.exclude?.some(k=>keys.has(k)))continue
   if(words[0]){

@@ -22,7 +22,7 @@ export function validRecord({id,value:v}){
  case 'staples':return key==='always'&&v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([id,x])=>idOK(id)&&typeof x==='boolean')
  case 'rating':return idOK(key)&&Number.isInteger(v)&&v>=0&&v<=5
  case 'prefs':if(key==='display')return v&&['Grid','List'].includes(v.layout)&&str(v.order,100)&&typeof v.discounts==='boolean'
- return key==='generator'&&v&&(v.usePacks===undefined||typeof v.usePacks==='boolean')&&[v.kcal,v.protein,v.minRating].every(n=>n===undefined||nonnegative(n))&&positive(v.budget)&&positive(v.maxMinutes)&&[v.preferred,v.excluded].every(a=>Array.isArray(a)&&a.every(idOK))
+ return key==='generator'&&v&&(v.useValue===undefined||typeof v.useValue==='boolean')&&(v.usePacks===undefined||typeof v.usePacks==='boolean')&&[v.kcal,v.protein,v.minRating].every(n=>n===undefined||nonnegative(n))&&positive(v.budget)&&positive(v.maxMinutes)&&[v.preferred,v.excluded].every(a=>Array.isArray(a)&&a.every(idOK))
  case 'pantry':return validDate(key)&&numbers(v)
  case 'feed':return key==='ah'&&v&&Array.isArray(v.cart)&&v.cart.length<1000&&v.cart.every(x=>x&&/^wi[0-9]+$/.test(x.sku)&&str(x.name)&&str(x.url,2048)&&(!x.image||str(x.image,2048))&&positive(x.quantity)&&(x.price==null||nonnegative(x.price)))&&numbers(v.prices)&&(!v.cartDate||validDate(v.cartDate))&&(!v.cartWeek||validDate(v.cartWeek))
  case 'cook':return validDate(key)&&(v===null||!!(v&&Array.isArray(v.batches)&&v.progress&&v.batches.every(b=>{

@@ -1,5 +1,6 @@
 // English names are presentation only. The original label, SKU and URL stay searchable.
 const labels={
+ 'mie':'Dry mie noodles','frozen-spinach':'Frozen spinach','frozen-pepper':'Frozen diced peppers','sunflower':'Sunflower oil','tinned-tomato':'Chopped tomatoes (tin)',
  chicken:'Chicken thigh strips',rice:'Unirice jasmine rice',broccoli:'Broccoli florets',pepper:'Red bell pepper',
  edamame:'Shelled edamame',soy:'Soy sauce',honey:'Mild runny honey',garlic:'Garlic powder',
  yogurt:'Greek-style yogurt 2%',mayo:'Calvé mayonnaise',bang:'Bang bang sauce',lime:'Lime (juice)',
@@ -18,7 +19,7 @@ const labels={
  pollock:'Pollock fillets',apple:'Elstar apples',cinnamon:'Ground cinnamon',blueberries:'Blueberries',
  wi589124:'Diced chicken thighs',wi626382:'Whole chicken thighs',wi531848:'Whole chicken thighs',
  wi560658:'Light cottage cheese',wi434477:'Bonduelle edamame',wi226367:'Broccoli florets',
- wi177509:'Greek-style yogurt 5%',wi583323:'Lactose-free Greek-style yogurt 5%',wi199746:'Lucky Label Thai jasmine rice'
+ wi177509:'Greek-style yogurt 5%',wi583323:'Lactose-free Greek-style yogurt 5%',wi470852:'Pandan rice',wi199746:'Lucky Label Thai jasmine rice'
 }
 import products from './public/products.json' with {type:'json'}
 import variants from './public/alternatives.json' with {type:'json'}

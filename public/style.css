@@ -508,3 +508,14 @@ html[data-sync="Review changes"] #preferences{color:#b86a03}
  .pickHead h1{font-size:1.35rem}
  .basketLink+.basketLink{margin-left:0;display:flex;width:fit-content}
 }
+.library .heading .tools{margin:0}
+.split .total .stars button{width:clamp(29px,9vw,39px)}
+.editions{margin-bottom:12px}
+.editions button{flex:1;min-height:44px;border-radius:10px;font-size:.92rem}
+.editions button[aria-pressed=true]{color:var(--pine);background:var(--surface)}
+.budgetView[aria-pressed=true]{background:var(--pine);color:var(--surface)}
+@media(max-width:480px){
+ .newRecipe span{display:none}
+ .library .heading .newRecipe{width:44px;padding:0}
+ .editions button{font-size:.85rem}
+}

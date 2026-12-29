@@ -1,13 +1,17 @@
 import {surplusWeight} from './planning.js'
-import {vegetables} from './model.js'
+import {recipeBook} from './value.js'
+import {vegetables,ingredientFamily} from './model.js'
 // Recipes have no meat or heat flags. Recognise the catalog's generic IDs
 // (including alternative packs) and explicit labels on custom foods.
 const unsuitable = /\b(ham|bacon|lamb|turkey|salmon|tuna|shrimp|prawn|zalm|tonijn|bang|spicy|pittig|chill?i|sriracha|sambal|jalapeño|habanero|cayenne|hot sauce)\b/i
 const affordableMains = new Set(['chicken','beef','pork','mixedmince','pollock'])
 const savory = /\b(bread|toast|cottage|spinach|cheese|tomato|avocado|omelette|savou?ry)\b/i
-const staples = ['rice','udon','pasta','potato','sweetpotato','tortilla','couscous']
+const staples = ['rice','udon','mie','pasta','potato','sweetpotato','tortilla','couscous']
 const flavors = ['pesto','curry','shawarma','teriyaki','soy','cumin','balsamic','lemon','oregano']
-const starterBudget = new Set(['cottage-toast','balsamic-caprese','tomato-mozzarella','pesto-pasta','mushroom-pasta','banana-oats'])
+const starterBudget = new Set(['cottage-toast','balsamic-caprese','tomato-mozzarella','pesto-pasta','mushroom-pasta','banana-oats',
+  'value-new-cottage-cucumber-lemon-toast','value-banana-oats','value-pesto-pasta','value-tomato-mozzarella',
+  'value-new-chicken-broccoli-mozzarella-pasta','value-new-ginger-chicken-edamame-rice',
+  'value-new-creamy-chicken-broccoli-pasta','value-new-chicken-broccoli-peanut-rice'])
 
 const EXACT_LIMIT = 250000
 const SLOT_CAP_MAIN = 18
@@ -88,7 +92,7 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
     let plants = 0, fiber = 0, kcal = 0, protein = 0, cost = 0, valid = true, otherMeatCost = 0
     for (const [key, q] of r.items) {
       const p = products[key], food = p?.generic || key
-      if (!p || excluded.has(food) || excluded.has(key) || unsuitable.test(food + ' ' + p.name) ||
+      if (!p || excluded.has(food) || excluded.has(ingredientFamily(food)) || excluded.has(key) || unsuitable.test(food + ' ' + p.name) ||
           !Number.isFinite(p.n?.kcal) || !Number.isFinite(p.n?.protein)) {
         valid = false
         break
@@ -104,6 +108,7 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
       }
       pooled.set(pi, (pooled.get(pi) || 0) + q)
       foods.add(food)
+      foods.add(ingredientFamily(food))
       if (food === 'mixedmince') {
         if (excluded.has('pork') || excluded.has('beef')) { valid = false; break }
         foods.add('beef')
@@ -346,7 +351,38 @@ function selectMainsForSide(days, cap, reqL, reqD, hasPrev) {
 // Keep breakfast and snack fixed for the week. Rotate the two mains after
 // day four, repeating a slot only when filters leave a single eligible recipe.
 // Rank by budget overrun, daily target violations, then taste and value.
-export function generate({
+export function generate(options) {
+  const match=chooseBook(options)
+  if (!match) return null
+  const {days,checkout,cost}=match
+  return {days,checkout,cost}
+}
+
+function chooseBook(options) {
+  const {recipes,locks=[],useValue=true}=options
+  const original=recipeBook(recipes)
+  if (Object.keys(original).length===Object.keys(recipes).length) return search(options)
+  // Search both complete books so pack-sharing combinations survive pruning.
+  // Keep the exact edition of each locked meal, even when rerolling.
+  function run(book){
+    for(const id of locks){
+      const r=recipes[id]
+      if(!r)return null
+      const other=r.original||'value-'+id
+      if(!locks.includes(other))delete book[other]
+      book[id]=r
+    }
+    return search({...options,recipes:book})
+  }
+  const classic=run(original)
+  const value=useValue?run(recipeBook(recipes,true)):null
+  if(!value)return classic
+  if(!classic)return value
+  const rank=value.over-classic.over||value.miss-classic.miss||classic.score-value.score
+  return rank<0?value:classic
+}
+
+function search({
   recipes,
   products,
   stock = {},
@@ -595,5 +631,5 @@ export function generate({
     const main = i < 4 ? first : last
     return [side.a, main.a, main.b, side.b].map(({id}) => ({id, qty: Object.hasOwn(lockedPortions,id) ? lockedPortions[id] : 1}))
   })
-  return {days, checkout, cost}
+  return {days, checkout, cost, over:best.over,miss:best.miss,score:best.score}
 }

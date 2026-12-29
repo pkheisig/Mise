@@ -79,7 +79,10 @@ export function remainingMeals(plan,log,recipes){
  return remaining
 }
 
-export const vegetables=new Set('broccoli pepper edamame spring zucchini onion cucumber tomato spinach wok beans corn carrot peas mushroom chickpeas passata lentils avocado'.split(' '))
+// Related foods share ingredient preferences, but frozen and dry products
+// must not be offered as direct gram-for-gram swaps at checkout.
+export const ingredientFamily=id=>({'frozen-spinach':'spinach','frozen-pepper':'pepper','tinned-tomato':'tomato'})[id]||id
+export const vegetables=new Set('frozen-spinach frozen-pepper tinned-tomato broccoli pepper edamame spring zucchini onion cucumber tomato spinach wok beans corn carrot peas mushroom chickpeas passata lentils avocado'.split(' '))
 
 // The limiting ingredient determines how many portions fit after other meals.
 // Existing AH packs, bought packs and desired totals may describe the same packs.
