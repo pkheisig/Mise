@@ -63,6 +63,7 @@ def main(browser):
  tap('cookAll')
  p.locator('form#cookSetup button.primary').click()
  shot('cook')
+ if p.locator('#chickenPrep').count():p.locator('#chickenPrep button.primary').click()
  p.locator('button[data-do^="startStep"]').first.click()
  p.locator('button[data-do^="nextStep"]').first.click()
  tap('close')

@@ -80,3 +80,18 @@ export function matchMeals(supply,recipes,{qty=1,ingredient,omit,excluded=[]}={}
 export function menuSnapshot(name,days){
  return {name:name.trim(),days:days.map(list=>list.map(({id,qty})=>({id,qty})))}
 }
+
+const starches=['rice','udon','mie','pasta','potato','sweetpotato','tortilla','couscous','bread','oats']
+const flavours=['peanutbutter','pesto','curry','shawarma','teriyaki','bang','balsamic','soy','cumin','lemon','lime','paprika','oregano','ginger','honey','banana','cinnamon']
+const proteins=['chicken','mixedmince','beef','pork','pollock','egg','ham']
+export function signature(foods){
+ return {starch:starches.find(k=>foods.has(k)),flavour:flavours.find(k=>foods.has(k)),meat:proteins.find(k=>foods.has(k))}
+}
+
+// Non-positive so the planner's branch-and-bound upper estimates stay valid.
+export function pairPenalty(a,b){
+ const sameBase=a.starch&&a.starch===b.starch
+ const sameTaste=a.flavour&&a.flavour===b.flavour
+ const extraMeat=a.meat&&b.meat&&a.meat!==b.meat
+ return -(extraMeat?2:0)-(sameTaste?(sameBase?6:3):sameBase?1:0)
+}

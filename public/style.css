@@ -493,7 +493,12 @@ html[data-sync="Review changes"] #preferences{color:#b86a03}
 .menuDay b{width:76px;flex:none;color:var(--muted)}
 .menuDay .grow div+div{margin-top:5px}
 .menuDay~.footer button{flex:1}
-.unused{margin:0 0 16px}
+.unused,.prepTotal{margin:0 0 16px}
+.companions summary>span{display:inline-flex;vertical-align:middle;margin-left:12px}
+.companions summary .tiny{width:30px;border-radius:50%;margin-left:-5px;border:2px solid var(--paper,white)}
+.companions[open] summary>span{visibility:hidden}
+.companions .name{display:flex;align-items:center;text-align:left;gap:12px}
+.companions small{display:block}
 .unused .line b{white-space:nowrap}
 .library .tools.ideaTools{margin-bottom:10px}
 .ideaTools select{width:100%;max-width:100%;margin:0}
@@ -519,3 +524,9 @@ html[data-sync="Review changes"] #preferences{color:#b86a03}
  .library .heading .newRecipe{width:44px;padding:0}
  .editions button{font-size:.85rem}
 }
+#chickenChoice[hidden]{display:none}
+.chickenShare small{display:block}
+.chickenShare b{white-space:nowrap}
+#chickenPrep{max-width:620px;margin:0 auto 20px}
+#chickenPrep p{margin:12px 0}
+#chickenPrep h3{margin-top:0}

@@ -54,6 +54,11 @@ const sync=await send('api/sync',owner,{since:0,updates:[]})
 assert.equal(sync.rows.length,3)
 assert.equal(sync.rows[0].value,5)
 const week='2027-01-11'
+const pairs=(await run(read,'suggest_meals',{date:week,pairWith:'honey',limit:3})).result
+assert.equal(pairs.suggestions.length,3)
+assert(pairs.suggestions.every(s=>s.id!=='honey'&&s.reason.startsWith('Share chicken')))
+const shared=(await run(read,'generate_week',{week,budget:70,batchChicken:true,seed:1})).result
+assert(shared.checkout<=70&&shared.chicken.rawGrams===2100&&shared.chicken.parts.length===4)
 const low=(await run(read,'generate_week',{week,budget:70,seed:1})).result
 assert(low.checkout<=70&&low.days.length===7)
 const versions=(await run(read,'search_recipes',{query:'chicken sesame mushroom',useValue:true})).result

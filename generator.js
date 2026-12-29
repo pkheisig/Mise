@@ -1,4 +1,4 @@
-import {surplusWeight} from './planning.js'
+import {signature,pairPenalty,surplusWeight} from './planning.js'
 import {recipeBook} from './value.js'
 import {vegetables,ingredientFamily} from './model.js'
 // Recipes have no meat or heat flags. Recognise the catalog's generic IDs
@@ -6,8 +6,6 @@ import {vegetables,ingredientFamily} from './model.js'
 const unsuitable = /\b(ham|bacon|lamb|turkey|salmon|tuna|shrimp|prawn|zalm|tonijn|bang|spicy|pittig|chill?i|sriracha|sambal|jalapeño|habanero|cayenne|hot sauce)\b/i
 const affordableMains = new Set(['chicken','beef','pork','mixedmince','pollock'])
 const savory = /\b(bread|toast|cottage|spinach|cheese|tomato|avocado|omelette|savou?ry)\b/i
-const staples = ['rice','udon','mie','pasta','potato','sweetpotato','tortilla','couscous']
-const flavors = ['pesto','curry','shawarma','teriyaki','soy','cumin','balsamic','lemon','oregano']
 const starterBudget = new Set(['cottage-toast','balsamic-caprese','tomato-mozzarella','pesto-pasta','mushroom-pasta','banana-oats',
   'value-new-cottage-cucumber-lemon-toast','value-banana-oats','value-pesto-pasta','value-tomato-mozzarella',
   'value-new-chicken-broccoli-mozzarella-pasta','value-new-ginger-chicken-edamame-rice',
@@ -32,11 +30,6 @@ function ratingBonus(rating) {
   if (rating <= 2) return -24 + (rating - 1) * 18
   if (rating <= 3) return -6 + (rating - 2) * 8
   return 2 + (rating - 3) * 6
-}
-
-function variety(a, b) {
-  return (a.staple >= 0 && a.staple === b.staple ? -2 : 0) +
-         (a.flavor >= 0 && a.flavor === b.flavor ? -3 : 0)
 }
 
 function mergeItems(a, b) {
@@ -135,6 +128,7 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
     const rand = draw()
     const explore = draw()
     let score = (favorites.has(id) ? 12 : 0) + ratingBonus(rating) + rand * 4
+    score -= r.minutes / 30
     // A small tie-breaker within comparable price and nutrition matches.
     score += Math.min(1, plants / 250) + Math.min(1, fiber / 10)
     for (const food of foods) if (preferred.has(food)) score += 6
@@ -152,8 +146,7 @@ function candidates(recipes, products, stock, maxMinutes, preferred, excluded, f
       id, idx, qty, kcal, protein, cost, packCost, score, rating, explore,
       inPrev: prevSet.has(id),
       isStarter: starterBudget.has(id),
-      staple: staples.findIndex(x => foods.has(x)),
-      flavor: flavors.findIndex(x => foods.has(x)),
+      ...signature(foods),
     })
   }
 
@@ -240,7 +233,7 @@ function buildPairs(left, right, count, pHave, pSize, pPrice) {
         kcal: a.kcal + b.kcal,
         protein: a.protein + b.protein,
         cost: a.cost + b.cost,
-        score: a.score + b.score + variety(a, b),
+        score: a.score + b.score + pairPenalty(a, b),
         explore: a.explore + b.explore,
         allPrev: a.inPrev && b.inPrev,
         isStarter: a.isStarter && b.isStarter,
@@ -601,7 +594,8 @@ function search({
         if (needD && last.b !== needD) continue
         if (sideAndFirstPrev && last.allPrev) continue
 
-        const varPenalty = variety(first.a, last.a) + variety(first.b, last.b)
+        const varPenalty = pairPenalty(first.a,last.a) + pairPenalty(first.b,last.b)
+          + pairPenalty(first.a,last.b) + pairPenalty(first.b,last.a)
         if (best && best.over === 0 && miss === best.miss &&
             baseFirstScore + last.val3 + varPenalty - partial / 5 + 0.002 <= best.score) continue
 

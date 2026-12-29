@@ -1,5 +1,8 @@
 // Maintain the order of the recipe while letting other dishes use free equipment.
 export function station(text,previous='Prep'){
+ if(/microwave/i.test(text))return 'Microwave'
+ if(/^Simmer .* in the pot/i.test(text))return 'Pot'
+ if(/^Whisk /i.test(text))return 'Prep'
  if(/rice cooker/i.test(text))return 'Rice cooker'
  if(/air[- ]?fry/i.test(text))return 'Air fryer'
  if(/pan[- ]?fry|in (?:a |the )?(?:wide |clean |dry )?pan|sear |brown diced|skillet/i.test(text))return 'Pan'
@@ -36,7 +39,7 @@ export function sharedBases(rows){
  for(const row of rows){
   if(row.step||row.active)continue
   const txt=row.current?.text||''
-  const key=/^Cook pasta according to (?:the|its) packet\./i.test(txt)?'pasta':/^Cook rice in the rice cooker(?: according to its instructions)?\.$/i.test(txt)?'rice':null
+  const key=/^Cook pasta according to (?:the|its) packet\./i.test(txt)?'pasta':/^Cook rice in the rice cooker(?: according to its instructions)?\.$/i.test(txt)?row.items.find(([k])=>['rice','wi470852'].includes(k))?.[0]:null
   if(!key||!row.items.some(([id])=>id===key))continue
   if(!groups.has(key))groups.set(key,[])
   groups.get(key).push(row)

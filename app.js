@@ -1,3 +1,4 @@
+import {rankPairs} from './pairing.js'
 import {planSupply,matchMeals,menuSnapshot,unusedPacks} from './planning.js'
 import './product-photos.js'
 import {productName} from './product-names.js'
@@ -9,6 +10,7 @@ import {sorts,selectRecipes,foodName,limits,appliances,swapOffers,wholeThighs} f
 import {List,LayoutGrid,Settings2,SlidersHorizontal,Star,Plug,Moon,Sun,Monitor,ArrowDownWideNarrow} from 'lucide'
 import {Lock,LockOpen,ScanBarcode,Sparkles,ChefHat,BookOpen,CalendarDays,ShoppingBasket,ChartNoAxesColumn,Package,Cloud,CloudOff,Search,Plus,Minus,ArrowUpRight,ArrowRight,ChevronLeft,ChevronRight,X,Heart,Clock3,Check,Trash2,Pencil,Copy,RefreshCw,Download,ArrowLeftRight,Utensils,Camera,ShoppingCart,TriangleAlert} from 'lucide'
 import QR from 'qrcode'
+import {batchBook,chickenIds,prepSummary,chickenSplit,cookSession,chickenView,completeChicken} from './batch.js'
 import {workflow,cookingBoard,sharedBases} from "./cook.js"
 import {batchCapacity,remainingMeals,cheapest,dateAt,monday,week,starter,budget,combine,totals,slots,macros,sumItems} from './model.js'
 import {key,status,sync,conflicts,resolve,get,save,entries,auth} from './sync.js'
@@ -167,13 +169,14 @@ if(androidVersion){
  checkApk()
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkApk()})
 }
+const batchToggle=p=>`<label class="inline"><input name="batchChicken" type="checkbox" ${p.batchChicken?'checked':''}>One chicken prep</label>`
 function settings(){
  const p=preferences(),g=get('prefs:generator',{})
  modal('Settings',`<form id="settings">
  <div class="segment themes">${join([['system',Monitor],['light',Sun],['dark',Moon]],([k,s])=>`<label><input type="radio" name="theme" value="${k}" ${mode===k?'checked':''}>${icon(s,17)}${k[0].toUpperCase()+k.slice(1)}</label>`)}</div>
  <div class="pair">${picker('order',sorts,p.order,'Recipe order')}${picker('layout',['Grid','List'],p.layout,'Layout')}</div>
  <label class="inline"><input type="checkbox" name="discounts" ${p.discounts!==false?'checked':''}>Suggest cheaper packs</label>
- <h3>Weekly planner</h3><div class="pair">
+ <h3>Weekly planner</h3>${batchToggle(g)}<div class="pair">
  ${field('Budget (€)','budget',g.budget??100,'type="number" min="1" max="10000" step=".01" required')}
  ${field('Max minutes','maxMinutes',g.maxMinutes??60,'type="number" min="1" max="1440" required')}
  ${field('Daily kcal','kcal',g.kcal??3000,'type="number" min="1" max="20000" required')}
@@ -225,8 +228,11 @@ document.addEventListener('input',e=>{
 })
 D.addEventListener('close',()=>{if(!D.open&&$('#token'))$('#token').value=''})
 
+function otherMeals(){
+ return dates.flatMap(d=>plan(d).filter((_,i)=>!picking?.original||d!==picking.date||i!==Number(picking.index)))
+}
 function weekSupply(){
- const meals=dates.flatMap(d=>plan(d).filter((_,i)=>!picking?.original||d!==picking.date||i!==Number(picking.index)))
+ const meals=otherMeals()
  return planSupply({products:P,stock,needed:combine(meals,R),released:picking?.original?combine([picking.original],R):[],
   cart:dates.includes(feed()?.cartWeek||feed()?.cartDate)?feed().cart:[],
   overrides:overrides(),always:staples(),bought:id=>get('bought:'+dates[0]+'.'+id,0)})
@@ -271,7 +277,7 @@ function recipes(){
  ${picking?.ideas?ideaControls():''}
  <div class="tools finder">${search('search','Search recipes',query)}
  ${btn('filters',icon(SlidersHorizontal)+'Filters'+(filterCount(filters)?' '+filterCount(filters):''),filterCount(filters)?'primary':'soft')}
- <label class="sorting">${icon(ArrowDownWideNarrow)}<select id="sort" aria-label="Sort recipes">${join(picking?.ideas?['Best fit',...sorts]:sorts,v=>opt(v,v,sort))}</select></label>
+ <label class="sorting">${icon(ArrowDownWideNarrow)}<select id="sort" aria-label="Sort recipes">${join(picking?.ideas?['Best fit',...sorts]:all.length||sort==='Pairs well'?['Default','Pairs well',...sorts.slice(1)]:sorts,v=>opt(v,v,sort))}</select></label>
  ${btn('layout',preferences().layout==='List'?icon(LayoutGrid):icon(List),'soft layoutSwitch',preferences().layout==='List'?'Grid view':'List view')}</div><div id="activeSort">${sort!=='Default'?esc(sort):''}</div>${badges()}
  ${picking?`<div class="spread">${budgetToggle()}${!picking.ideas?btn('ideas','Use leftovers'+icon(ChevronRight,16),'basketLink'):''}</div>`:''}
  <div class="tabs">${join(['All',...slots,'Saved'],v=>btn('filter '+v,(v==='Saved'?icon(Heart,16):'')+v,v===filter?'active':'',v))}</div>
@@ -347,15 +353,27 @@ function nutrientPanel(r,t,q){
  <p>Mise’s own comparison per 500 kcal. Up to 25 points each for 25 g protein, 6 g fibre and 150 g vegetables or pulses. Salt earns 25 points up to 1 g, dropping to zero at 2 g. Missing values leave this score blank.</p></details>`
 }
 
+function pairsFor(list,anchor){
+ return rankPairs({list,anchor,omit:picking?.original?.id,products:P,planned:otherMeals().map(m=>R[m.id]),prefs:get('prefs:generator',{}),rated,saved})
+}
+function companions(r){
+ if(picking)return ''
+ const book=recipeBook(R,!!r.original||(!R['value-'+r.id]&&showBudget()))
+ const matches=pairsFor(Object.values(book).map(x=>[x,info(x.items)]),r).slice(0,3)
+ if(!matches.length)return ''
+ return `<details class="companions"><summary>Pairs well with<span>${join(matches,({r})=>`<span class="tiny">${pic(r)}</span>`)}</span></summary>${join(matches,({r,t,reason})=>`<div class="row">
+ <button class="grow name" data-do="recipe ${r.id}"><span class="tiny">${pic(r)}</span><span>${esc(r.title)}<small>${esc(reason)} · ${money(t.cost)}</small></span></button>
+ ${btn('quick '+r.id,icon(Plus,20),'round','Plan '+r.title)}</div>`)}</details>`
+}
 function cards(){
  const filtered=results(filters)
- const list=picking?.ideas?ideaList(filtered):filtered
- return join(list,([r,t,fit])=>`<article data-dish="${r.id}" draggable="${!picking}">
+ const list=picking?.ideas?ideaList(filtered):sort==='Pairs well'?pairsFor(filtered).map(({r,t,reason})=>[r,t,null,reason]):filtered
+ return join(list,([r,t,fit,reason])=>`<article data-dish="${r.id}" draggable="${!picking}">
  <button class="cover" data-do="recipe ${r.id}" aria-label="${esc(r.title)}">${pic(r)}<span class="minutes">${icon(Clock3,14)} ${r.minutes} min</span></button>
  ${btn('quick '+r.id,icon(picking?.original?ArrowLeftRight:Plus,22),'round quickPlan',(picking?.original?'Swap for ':'Plan ')+r.title)}
  ${btn('heart '+r.id,icon(Heart),'round heart '+(get('heart:'+r.id)?'liked':''),'Save '+r.title)}
  <div class="spread caption"><button class="title" data-do="recipe ${r.id}">${esc(r.title)}</button><strong>${money(t.cost)}${fit?' / portion':''}</strong></div>
- ${fit?fitLabel(fit):rankLine(r,t)}<small>${rated(r.id)?`<b class="grade">★ ${rated(r.id)}</b> `:''}${num(t.n.kcal,0)} kcal${t.missing.kcal?'*':''} · ${num(t.n.protein,0)} g protein${t.missing.protein?'*':''}</small></article>`)||`<div><p>${picking?.ideas?'No meals use these leftovers':'No matching recipes'}</p>${btn('resetFilters','Clear filters','soft')}</div>`
+ ${reason?`<small class="rank">${esc(reason)}</small>`:fit?fitLabel(fit):rankLine(r,t)}<small>${rated(r.id)?`<b class="grade">★ ${rated(r.id)}</b> `:''}${num(t.n.kcal,0)} kcal${t.missing.kcal?'*':''} · ${num(t.n.protein,0)} g protein${t.missing.protein?'*':''}</small></article>`)||`<div><p>${picking?.ideas?'No meals use these leftovers':'No matching recipes'}</p>${btn('resetFilters','Clear filters','soft')}</div>`
 }
 function recipe(id,q){
  selected=id
@@ -376,6 +394,7 @@ function recipe(id,q){
  <div class="spread total">Batch cost<b>${money(batch.cost)}</b></div>
  <div class="spread">${fit?'Week’s basket':'Packs to buy'}<b>${money(fit?supply.total+fit.delta:batch.checkout)}</b></div>
  ${planRow?btn('updateRow',icon(CalendarDays)+'Update '+date(planRow.d,true),'primary full'):picking?btn('pickDetail '+id,icon(CalendarDays)+(picking.original?'Swap':'Add')+' · '+date(picking.date,true),'primary full'):btn('schedule '+id+' use',icon(CalendarDays)+'Plan portions','primary full')}
+ ${companions(r)}
  <h3>Ingredients</h3>${join(batch.lines,({p,q,packs,used})=>`<div class="row">${thumb(p)}<button class="grow name" data-do="inspect ${p.id}">${esc(short(p))}<small>${amount(p,q)}${fit?'<br>'+fitDetail(p,fit,supply):' · '+packs+' × '+amount(p,p.size)}</small></button><span>${money(used)}</span>${ah(p,'')}</div>`)}
  </section></div><h3>Method</h3>${join(r.steps,(s,i)=>`<label class="row step"><input type="checkbox" data-mark="step:${id}.${i}" ${get('step:'+id+'.'+i)?'checked':''}><span>${esc(s)}</span></label>`)}
  <p>${esc(r.keep)}</p>${btn('resetsteps','Reset steps','soft')}`,true)
@@ -581,7 +600,10 @@ function beginPick(date,index,ideas=false){
  const original=plan(date)[index]
  picking={date,index,original,ideas,qty:original?.qty??1,filters,scroll:scrollY,page,filter,query,sort}
  filters={};filter=original?R[original.id].slot:'All';query=''
- sort=ideas?'Best fit':preferences().order||'Default';page='Recipes'
+ sort=preferences().order||'Default'
+ if(ideas)sort='Best fit'
+ else if(sort==='Default'&&otherMeals().length)sort='Pairs well'
+ page='Recipes'
  render();scrollTo(0,0)
 }
 function endPick(){
@@ -942,9 +964,13 @@ document.addEventListener('click',async e=>{
  case 'baseDone':{
   if(JSON.stringify(activeSession())!==JSON.stringify(session))return cookScreen()
   const rows=cookingBoard(session.recipes,session.batches,session.progress)
+  const weight=$('#chickenPrep [name=cooked]')?.value
   const group=sharedBases(rows).find(([id])=>id===v)?.[1]||[]
   for(const row of group)session.progress[row.id]={step:1,end:0,active:false}
-  save({['cook:'+dates[0]]:session});cookScreen();break
+  save({['cook:'+dates[0]]:session});cookScreen()
+  const input=$('#chickenPrep [name=cooked]')
+  if(weight&&input){input.value=weight;input.dispatchEvent(new Event('input',{bubbles:true}))}
+  break
  }
  case 'finishCook':done({['cook:'+dates[0]]:null},'Session finished');break
  case 'previousStep':case 'startStep':case 'pauseStep':case 'nextStep':cookAction(a,v);break
@@ -978,7 +1004,7 @@ document.addEventListener('click',async e=>{
  case 'filters':filterUI();break
  case 'clearOne':if(i)filters[v]=filters[v].filter(x=>x!==i);else delete filters[v];render();break
  case 'resetDraft':filterUI({});break
- case 'resetFilters':if(picking?.ideas)picking.ingredient='';filters={};query='';filter='All';render();break
+ case 'resetFilters':if(sort==='Pairs well')sort='Default';if(picking?.ideas)picking.ingredient='';filters={};query='';filter='All';render();break
  case 'rate':save({['rating:'+v]:+i});D.querySelector('.stars').outerHTML=stars(v);render();break
  case 'heart':save({['heart:'+v]:!get('heart:'+v)});if(filter==='Saved')render();else b.classList.toggle('liked');break
  case 'planned':{
@@ -1135,6 +1161,7 @@ document.addEventListener('submit',e=>{
  case 'settings':{
   const g={preferred:[],excluded:[],...get('prefs:generator',{})}
   for(const k of ['budget','maxMinutes','kcal','protein','minRating'])g[k]=+f[k]
+  g.batchChicken=!!f.batchChicken
   sort=f.order
   done({'prefs:generator':g,'prefs:display':{order:f.order,layout:f.layout,discounts:!!f.discounts}});break
  }
@@ -1149,8 +1176,14 @@ document.addEventListener('submit',e=>{
   const ids=new FormData(form).getAll('meal')
   if(!ids.length)return toast('Select a recipe')
   if(activeSession()&&!confirm('Replace your cooking session?'))return
-  const recipes=Object.fromEntries(ids.map(i=>{const {title,items,steps,keep}=R[i];return [i,{title,items,steps,keep}]}))
-  save({['cook:'+dates[0]]:{recipes,batches:ids.map(i=>[i,+f['count-'+i]]),progress:{}}});cookScreen();break
+  const batches=ids.map(i=>[i,+f['count-'+i]])
+  const method=chickenIds(R,P,batches).length?f.chickenMethod:'separate'
+  save({['cook:'+dates[0]]:cookSession(R,P,batches,method)});cookScreen();break
+ }
+ case 'chickenPrep':{
+  if(JSON.stringify(activeSession())!==JSON.stringify(session))return cookScreen()
+  completeChicken(session,f.cooked?+f.cooked:null)
+  save({['cook:'+dates[0]]:session});cookScreen();break
  }
  case 'schedule':{
   const changes={}
@@ -1231,35 +1264,74 @@ addEventListener('kitchen',e=>{state();if(e.detail){if($('#job')&&D.open){const 
 
 let session, tick, wake
 const activeSession=()=>get('cook:'+dates[0])
+const shareLabel=x=>x.cookedGrams==null?num(x.percent)+'%':num(x.cookedGrams)+' g'
+function splitRows(chicken,raw=false){
+ return join(chicken.parts,x=>`<div class="spread line chickenShare"><span>${esc(x.title)}<small>${num(x.portions,2)} ${x.portions===1?'portion':'portions'}</small></span><b>${raw?num(x.rawGrams,2)+' g':shareLabel(x)}</b></div>`)
+}
+function updatePrep(form){
+ const checked=[...form.querySelectorAll('[name=meal]:checked')]
+ const pairs=checked.map(x=>[x.value,+form.elements['count-'+x.value].value])
+ const ids=chickenIds(R,P,pairs)
+ const choice=$('#chickenChoice')
+ choice.hidden=!ids.length
+ if(!ids.length)return
+ const batch=chickenSplit(R,pairs,ids)
+ $('#chickenTotal').textContent=num(batch.rawGrams,2)+' g chicken · '+ids.length+' '+(ids.length===1?'dish':'dishes')
+}
+function chickenCard(c){
+ if(!c)return ''
+ const title=num(c.rawGrams,2)+' g raw chicken strips'
+ if(c.done)return `<details class="base"><summary>${icon(Check,16)} ${title}${c.cooked?' → '+num(c.cooked)+' g cooked':''}</summary>${splitRows(c)}<p>${c.storage}</p></details>`
+ return `<form id="chickenPrep"><h3>${title}</h3>
+ <p>${c.instructions[0]}</p><p><b>${c.instructions[1]}</b></p>
+ ${field('Cooked weight in g (optional)','cooked','','type="number" step="1" min="1" max="'+Math.floor(c.rawGrams)+'" inputmode="numeric"')}
+ <div id="chickenSplit">${splitRows(c)}</div>
+ <p>${c.storage}</p>
+ <button class="primary full">${icon(Check)} Chicken cooked</button></form>`
+}
+document.addEventListener('input',e=>{
+ const form=e.target.form
+ if(form?.id==='cookSetup')updatePrep(form)
+ if(form?.id==='chickenPrep'){
+  const c=session.chicken
+  $('#chickenSplit').innerHTML=splitRows(chickenSplit(session.recipes,session.batches,c.ids,e.target.validity.valid?+e.target.value:null))
+ }
+})
 function kitchenSetup(id){
  const list=id?[[id,portions]]:counts
  if(!list.length)return toast('Plan your meals first')
  const prev=activeSession()
+ const method=id||chickenIds(R,P,list).length<2?'separate':'pot'
  modal('Cook together',`<form id="cookSetup">${join(list,([i,q])=>`<label class="row"><input type="checkbox" name="meal" value="${i}" ${id||['Lunch','Dinner'].includes(R[i].slot)?'checked':''}><span class="tiny">${pic(R[i])}</span><b class="grow">${esc(R[i].title)}</b><input type="number" aria-label="Portions of ${esc(R[i].title)}" name="count-${i}" value="${q}" step=".01" min=".01" max="1000" required></label>`)}
+ <label id="chickenChoice"><span id="chickenTotal"></span><select name="chickenMethod">
+ ${join([['pot','Poach together'],['air','Air-fry in batches'],['separate','Follow individual recipes']],([key,name])=>opt(key,name,method))}</select></label>
  <button class="primary full">Start cooking</button>${prev?.batches?.length?btn('resume','Resume session','soft full'):''}</form>`)
+ updatePrep($('#cookSetup'))
 }
 function cookScreen(){
  session=structuredClone(activeSession())
  if(!session?.batches?.length)return D.close()
  const rows=cookingBoard(session.recipes,session.batches,session.progress)
- const ready=rows.every(r=>!r.current)
+ const chicken=chickenView(session)
+ const pending=chicken&&!chicken.done
+ const ready=!pending&&rows.every(r=>!r.current)
  const shared=join(sharedBases(rows),([base,group])=>{
   const grams=r=>r.q*r.items.find(([k])=>k===base)[1]
-  return `<details class="base" open><summary>${num(group.reduce((sum,r)=>sum+grams(r),0))} g dry ${base}</summary>
+  return `<details class="base" open><summary>${num(group.reduce((sum,r)=>sum+grams(r),0))} g dry ${base==='pasta'?'pasta':esc(short(P[base]))}</summary>
   <p>${base==='pasta'?'Cook to the packet instructions. Reserve some pasta water.':'Cook in the rice cooker.'} Split into batches if needed.</p>
   ${join(group,r=>`<div class="spread line">${esc(session.recipes[r.id].title)}<b>${num(grams(r))} g</b></div>`)}
   ${btn('baseDone '+base,'Mark cooked','soft full')}</details>`
  })
- modal(ready?'Ready to pack':'Cooking',`${shared}<div id="board">${join(rows,({id,q,steps,step,current:c,timer,active,busy})=>{
-  const r=session.recipes[id]
-  return `<section class="station ${active?'active':''}"><div class="row"><span class="tiny">${pic(R[id]||{})}</span><div class="grow"><b>${esc(r.title)}</b><small>${num(q,2)} portions</small></div><b>${c?c.station:icon(Check)}</b></div>
-  <details><summary>Ingredients</summary>${join(r.items,([key,n])=>`<div class="spread line">${esc(P[key]?short(P[key]):key)}<b>${num(n*q,2)} ${P[key]?.unit||'g'}</b></div>`)}</details>
+ modal(ready?'Ready to pack':pending?(chicken.method==='pot'?'Poach chicken':'Air-fry chicken'):'Cooking',`${chickenCard(chicken)}${shared}<div id="board">${join(rows.filter(r=>!pending||!session.chicken.ids.includes(r.id)),({id,q,steps,step,current:c,timer,active,busy})=>{
+  const r=session.recipes[id],share=chicken?.parts.find(x=>x.id===id)
+  return `<section class="station ${active?'active':''}"><div class="row"><span class="tiny">${pic(R[id]||{})}</span><div class="grow"><b>${esc(r.title)}</b><small>${num(q,2)} portions${share?' · '+shareLabel(share)+' cooked chicken':''}</small></div><b>${c?c.station:icon(Check)}</b></div>
+  <details><summary>Ingredients</summary>${join(r.items.filter(([k])=>!share||k!=='chicken'),([key,n])=>`<div class="spread line">${esc(P[key]?short(P[key]):key)}<b>${num(n*q,2)} ${P[key]?.unit||'g'}</b></div>`)}</details>
   <progress max="${steps.length}" value="${step}"></progress>
   <div class="instruction">${esc(c?.text||r.keep)}</div>
   <div class="tools wraprow">${step?btn('previousStep '+id,icon(ChevronLeft),'round','Previous step'):''}
   ${!c?'':busy?`<small>${c.station} in use</small>`:`${active?btn('pauseStep '+id,timer?`<span data-end="${timer}"></span>`:'Release','soft'):btn('startStep '+id,icon(Clock3)+(c.minutes?'Start '+c.minutes+' min':'Start'),'soft')}
   ${btn('nextStep '+id,icon(Check)+'Done','primary')}`}</div></section>`
- })}</div>${ready?btn('finishCook','Finish','primary full'):''}`,true)
+ })}</div>${ready&&chicken?`<p>${chicken.storage}</p>`:''}${ready?btn('finishCook','Finish','primary full'):''}`,true)
  const update=()=>D.querySelectorAll('[data-end]').forEach(x=>{
   const n=Math.max(0,Math.ceil((+x.dataset.end-Date.now())/1000))
   x.textContent=n?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):'Check now'
@@ -1270,6 +1342,7 @@ function cookScreen(){
 function cookAction(action,id){
  const current=activeSession()
  if(JSON.stringify(current)!==JSON.stringify(session))return cookScreen()
+ if(session.chicken?.ids.includes(id)&&!session.chicken.done)return
  const prev=session.progress[id]||{step:0},at=prev.step
  const {minutes}=workflow(session.recipes[id])[at]||{}
  const start=action==='startStep'
@@ -1281,6 +1354,7 @@ let generated,seed=Date.now()
 function proposalView(locks){
  const meals=generated.days.flat(),t=info(combine(meals,R),stock)
  const over=t.checkout-weeklyBudget(),unused=unusedPacks(t.lines)
+ const chicken=prepSummary(R,P,meals)
  const rows=[...new Set(meals.map(x=>x.id))].map(id=>{
   const r=R[id],portion=meals.find(x=>x.id===id).qty,nutrition=info(r.items)
   const days=generated.days.flatMap((list,i)=>list.some(x=>x.id===id)?[dates[i]]:[])
@@ -1293,6 +1367,7 @@ function proposalView(locks){
  $('#auto').hidden=true
  $('#proposal').innerHTML=`<div class="spread"><b>${date(dates[0])} – ${date(dates[6])}</b>${btn('criteria',icon(SlidersHorizontal,16)+'Adjust','soft')}</div>
  <div class="spread total">Week’s packs<b>${money(t.checkout)}${over>0?' · '+money(over)+' over':' / '+money(weeklyBudget())}</b></div>
+ ${chicken.parts.length>1?`<details class="prepTotal"><summary>${num(chicken.rawGrams)} g chicken · ${chicken.parts.length} dishes</summary>${splitRows(chicken,true)}</details>`:''}
  ${unused.items.length?`<details class="unused"><summary>${money(unused.total)} left in new packs</summary>${join(unused.items,x=>`<div class="spread line">${esc(short(P[x.id]))}<b>${amount(P[x.id],x.quantity)}</b></div>`)}</details>`:''}
  <small>Daily average</small>${summary(t,7)}
  ${rows}<div class="footer">${btn('reroll','Try another','soft')}${btn('acceptWeek',over>0?'Use anyway':'Use this week','primary')}</div>`
@@ -1304,18 +1379,19 @@ function suggest(){
  function prefs(k,title){
   return `<details><summary>${title}</summary>${search('find-'+k,'Find ingredient')}<div class="choices">${join(Object.values(P).filter(p=>!p.generic||p.generic===p.id).sort((a,b)=>short(a).localeCompare(short(b))),p=>`<label><input type="checkbox" name="${k}" value="${p.id}" ${pref[k]?.includes(p.id)?'checked':''}>${esc(short(p))}</label>`)}</div></details>`
  }
- modal('Build a week',`<form id="auto"><div class="pair">${field('Budget (€)','budget',pref.budget??100,'type="number" min="1" max="10000" step=".01" required')}${field('Max minutes per recipe','minutes',pref.maxMinutes??60,'type="number" min="1" max="1440" required')}</div><label class="inline"><input name="useValue" type="checkbox" ${pref.useValue!==false?'checked':''}>Include budget recipes</label><label class="inline"><input name="usePacks" type="checkbox" ${pref.usePacks!==false?'checked':''}>Prioritize fewer leftovers</label>${prefs('preferred','Prefer')}${prefs('excluded','Avoid')}
+ modal('Build a week',`<form id="auto"><div class="pair">${field('Budget (€)','budget',pref.budget??100,'type="number" min="1" max="10000" step=".01" required')}${field('Max minutes per recipe','minutes',pref.maxMinutes??60,'type="number" min="1" max="1440" required')}</div>${batchToggle(pref)}<label class="inline"><input name="useValue" type="checkbox" ${pref.useValue!==false?'checked':''}>Include budget recipes</label><label class="inline"><input name="usePacks" type="checkbox" ${pref.usePacks!==false?'checked':''}>Prioritize fewer leftovers</label>${prefs('preferred','Prefer')}${prefs('excluded','Avoid')}
  <button class="primary full">Generate</button></form><div id="proposal"></div>`)
 }
 async function propose(form){
- const f=new FormData(form),opts={...get('prefs:generator',{}),budget:+f.get('budget'),maxMinutes:+f.get('minutes'),useValue:f.has('useValue'),usePacks:f.has('usePacks'),preferred:f.getAll('preferred'),excluded:f.getAll('excluded')}
+ const f=new FormData(form),opts={...get('prefs:generator',{}),budget:+f.get('budget'),maxMinutes:+f.get('minutes'),batchChicken:f.has('batchChicken'),useValue:f.has('useValue'),usePacks:f.has('usePacks'),preferred:f.getAll('preferred'),excluded:f.getAll('excluded')}
  if(opts.preferred.some(x=>opts.excluded.includes(x)))return toast('A food is on both lists')
  if(form.dataset.busy)return
  save({'prefs:generator':opts})
  const button=form.querySelector('button.primary')
  button.disabled=true;button.textContent='Planning…'
  const worker=new Worker(new URL(PLANNER_FILE,location.href),{type:'module'})
- const plain=Object.fromEntries(Object.values(R).map(({id,slot,title,items,minutes,original})=>[id,{id,slot,title,items,minutes,original}]))
+ const book=opts.batchChicken?batchBook(R,P):R
+ const plain=Object.fromEntries(Object.values(book).map(({id,slot,title,items,minutes,original})=>[id,{id,slot,title,items,minutes,original}]))
  const planWeek=dates[0]
  form.dataset.busy='1'
  D.querySelectorAll('#proposal button,#proposal input,#proposal select').forEach(x=>x.disabled=true)
@@ -1331,7 +1407,7 @@ async function propose(form){
   const dest=$('#proposal')
   if(!proposal){
    if(generated)toast('No other match. Unlock a meal to try again.')
-   else dest.innerHTML=opts.maxMinutes<15?btn('tryTime','Try 15 minutes','soft full'):'<p>No match. Try more time or fewer exclusions.</p>'
+   else dest.innerHTML=opts.batchChicken?'<p>No matching chicken week. Check exclusions, ratings and prep time.</p>':opts.maxMinutes<15?btn('tryTime','Try 15 minutes','soft full'):'<p>No match. Try more time or fewer exclusions.</p>'
    return
   }
   generated=proposal

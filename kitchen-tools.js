@@ -1,9 +1,11 @@
+import {rankPairs} from './pairing.js'
 import {planSupply,matchMeals,menuSnapshot,unusedPacks} from './planning.js'
 import {stores,productLink,storeLabel,sameListing} from './markets.js'
 import {batchCapacity,remainingMeals,cheapest,combine,dateAt,macros,monday,slots,starter,budget,sumItems,totals,week} from './model.js'
 import {appliances,balance,foodName,limits,rankValue,selectRecipes,sorts,swapOffers,wholeThighs} from './library.js'
 import {basketEstimate,basketLines,cartDraft,sku} from './basket.js'
 import {generate} from './generator.js'
+import {batchBook,chickenIds,prepSummary,chickenView,completeChicken,cookSession} from './batch.js'
 import {cookingBoard,sharedBases,workflow} from './cook.js'
 import {validRecord} from './validate.js'
 import {itemPath} from './ah.js'
@@ -37,7 +39,7 @@ const BASE_PRODUCTS=Object.freeze(
 )
 
 const DEFAULT_DISPLAY_PREFS={layout:'Grid',order:'Default',discounts:true}
-const DEFAULT_GENERATOR_PREFS={budget:100,useValue:true,maxMinutes:60,kcal:3000,protein:150,minRating:0,preferred:[],excluded:[]}
+const DEFAULT_GENERATOR_PREFS={budget:100,batchChicken:false,useValue:true,maxMinutes:60,kcal:3000,protein:150,minRating:0,preferred:[],excluded:[]}
 
 const round=(n,d=2)=>Number.isFinite(n)?Math.round(n*10**d)/10**d:null
 const money=n=>round(n,2)
@@ -479,7 +481,8 @@ function buildWeekSummary(state,weekStart,{includeNutrition=true,includeMicros=f
 
 function buildCookBoardView(state,weekStart,session,now=Date.now()){
   const rows=cookingBoard(session.recipes,session.batches,session.progress)
-  const ready=rows.every(r=>!r.current)
+  const chicken=chickenView(session)
+  const ready=(!chicken||chicken.done)&&rows.every(r=>!r.current)
   const bases=sharedBases(rows).map(([base,group])=>{
     const recipes=group.map(r=>({
       id:r.id,
@@ -503,6 +506,7 @@ function buildCookBoardView(state,weekStart,session,now=Date.now()){
       totalSteps:r.steps.length,
       done:!r.current,
       active:Boolean(r.active),
+      waitingForChicken:Boolean(chicken&&!chicken.done&&session.chicken.ids.includes(r.id)),
       busy:Boolean(r.busy),
       station:r.current?.station||null,
       currentStep:r.current?.text||null,
@@ -518,7 +522,7 @@ function buildCookBoardView(state,weekStart,session,now=Date.now()){
       })),
     }
   })
-  return {weekStart,active:true,readyToPack:ready,sharedBases:bases,board}
+  return {weekStart,active:true,readyToPack:ready,sharedBases:bases,chicken,board}
 }
 
 function formatRecipeSummary(state,r,t,sort='Default'){
@@ -614,9 +618,9 @@ const TOOL_SPECS=[
   },
   {
     name:'suggest_meals',
-    description:'Rank meals using remaining groceries after reservations, showing extra basket cost, added packs and uncovered products. Optionally replace a planned meal using date and zero-based index.',
+    description:'Use pairWith (recipe ID) or pairWeek for complementary meals with shared prep and different flavours. Otherwise rank meals using remaining groceries after reservations, showing extra basket cost, added packs and uncovered products. Optionally replace a planned meal using date and zero-based index.',
     annotations:{readOnlyHint:true},
-    inputSchema:{type:'object',properties:{useValue:{type:'boolean'},date:{type:'string'},index:{type:'integer',minimum:0},ingredient:{type:'string'},slot:{enum:slots},qty:{type:'number',exclusiveMinimum:0,maximum:100},limit:{type:'integer',minimum:1,maximum:50}}},
+    inputSchema:{type:'object',properties:{pairWith:{type:'string'},pairWeek:{type:'boolean'},useValue:{type:'boolean'},date:{type:'string'},index:{type:'integer',minimum:0},ingredient:{type:'string'},slot:{enum:slots},qty:{type:'number',exclusiveMinimum:0,maximum:100},limit:{type:'integer',minimum:1,maximum:50}}},
     run(args,state){
       const date=resolveDate(args.date),dates=week(date),start=dates[0],stock=state.getStock(start)
       const old=state.getPlan(date)[args.index]
@@ -624,12 +628,26 @@ const TOOL_SPECS=[
       const qty=assertPositiveNumber(args.qty??old?.qty??1,'qty',100)
       const slot=args.slot??state.recipes[old?.id]?.slot
       if(slot)assert(slots.includes(slot),'Invalid slot')
+      const planned=dates.flatMap(d=>state.getPlan(d).filter((_,i)=>!(d===date&&i===args.index)))
       const available=planSupply({products:state.products,stock,
-        needed:combine(dates.flatMap(d=>state.getPlan(d).filter((_,i)=>!(d===date&&i===args.index))),state.recipes),
+        needed:combine(planned,state.recipes),
         released:old?combine([old],state.recipes):[],
         cart:dates.includes(state.feed?.cartWeek||state.feed?.cartDate)?state.feed.cart:[],
         overrides:state.getCartOverrides(start),always:state.getStaples(),bought:id=>state.getBought(start,id)})
-      const recipes=Object.values(recipeBook(state.recipes,args.useValue??(state.getGeneratorPrefs().budget<100&&state.getGeneratorPrefs().useValue!==false))).filter(r=>!slot||slot===r.slot)
+      const prefs=state.getGeneratorPrefs()
+      const anchor=args.pairWith===undefined?undefined:state.recipes[args.pairWith]
+      if(args.pairWith!==undefined)assert(typeof args.pairWith==='string'&&Object.hasOwn(state.recipes,args.pairWith),'Unknown anchor recipe')
+      const useValue=anchor&&(anchor.original||state.recipes['value-'+anchor.id])?!!anchor.original:prefs.budget<100&&prefs.useValue!==false
+      const recipes=Object.values(recipeBook(state.recipes,args.useValue??useValue)).filter(r=>!slot||slot===r.slot)
+      if(anchor||args.pairWeek){
+        const list=recipes.filter(r=>!args.ingredient||r.items.some(([id])=>id===args.ingredient)).map(r=>[r,state.info(r.items)])
+        const pairs=rankPairs({list,anchor,omit:old?.id,products:state.products,planned:planned.map(m=>state.recipes[m.id]),prefs,rated:state.rated,saved:state.saved})
+        const suggestions=pairs.slice(0,clampLimit(args.limit)).map(({r,reason})=>{
+          const {credit,delta,...fit}=available.estimate(r.items,qty)
+          return {id:r.id,title:r.title,reason,...fit,delta,basket:money(available.total+delta)}
+        })
+        return {result:{date,qty,suggestions}}
+      }
       const matches=matchMeals(available,recipes,{qty,ingredient:args.ingredient,omit:old?.id,excluded:state.getGeneratorPrefs().excluded})
       const suggestions=matches.slice(0,clampLimit(args.limit)).map(({credit,delta,...x})=>({...x,title:state.recipes[x.id].title,delta,basket:money(available.total+delta)}))
       return {result:{date,qty,suggestions}}
@@ -1075,6 +1093,7 @@ const TOOL_SPECS=[
         minRating:{type:'integer',minimum:0,maximum:5,description:'Minimum star rating filter (defaults to saved preference or 0).'},
         preferred:{type:'array',items:{type:'string'},description:'Preferred food/ingredient IDs (defaults to saved preference).'},
         excluded:{type:'array',items:{type:'string'},description:'Excluded food/ingredient IDs (defaults to saved preference).'},
+        batchChicken:{type:'boolean',description:'One shared chicken prep for all mains with low-attention sides.'},
         useValue:{type:'boolean',description:'Include budget recipes in week planning (default true).'},
         usePacks:{type:'boolean',description:'Prefer fewer leftovers, especially fresh foods (default true).'},
         locks:{type:'array',items:{type:'string'},description:'Recipe IDs to lock into the proposal.'},
@@ -1090,6 +1109,8 @@ const TOOL_SPECS=[
       const stock=state.getStock(weekStart)
       const prefs=state.getGeneratorPrefs()
 
+      const batchChicken=args.batchChicken??prefs.batchChicken??false
+      assert(typeof batchChicken==='boolean','Invalid batchChicken')
       const useValue=args.useValue??prefs.useValue??true
       assert(typeof useValue==='boolean','Invalid useValue')
       const usePacks=args.usePacks??prefs.usePacks??true
@@ -1124,7 +1145,7 @@ const TOOL_SPECS=[
 
       const favorites=Object.entries(state.hearts).filter(([,v])=>v).map(([id])=>id)
       const proposal=generate({
-        recipes:state.recipes,
+        recipes:batchChicken?batchBook(state.recipes,state.products):state.recipes,
         products:state.products,
         stock,
         budget:budgetVal,useValue,usePacks,
@@ -1167,6 +1188,7 @@ const TOOL_SPECS=[
         budget:money(budgetVal),
         checkout:money(t.checkout),
         overBudget:money(Math.max(0,t.checkout-budgetVal)),
+        chicken:prepSummary(state.recipes,state.products,meals),
         unused:unusedPacks(t.lines),
         cost:money(t.cost),
         dailyAverage:{
@@ -2293,7 +2315,7 @@ const TOOL_SPECS=[
       properties:{
         action:{
           type:'string',
-          enum:['start','start_step','pause_step','next_step','previous_step','complete_shared_base','finish'],
+          enum:['start','start_step','pause_step','next_step','previous_step','complete_shared_base','complete_chicken','finish'],
           description:'Cooking session action.',
         },
         week:{type:'string',description:'YYYY-MM-DD date within the week (normalized to Monday; defaults to today).'},
@@ -2309,9 +2331,11 @@ const TOOL_SPECS=[
             },
           },
         },
+        chickenMethod:{type:'string',enum:['pot','air','separate'],description:'On start, poach or air-fry compatible strips together, or use individual recipes.'},
+        cookedGrams:{type:'integer',minimum:1,description:'Optional total weighed yield for complete_chicken. Confirm all loads have reached 74°C before completing.'},
         includeAllPlanned:{type:'boolean',description:'For action "start" without explicit batches: include Breakfast and Snack batches too.'},
         recipeId:{type:'string',description:'Recipe ID for step actions (start_step, pause_step, next_step, previous_step).'},
-        base:{type:'string',enum:['rice','pasta'],description:'Shared base name for action "complete_shared_base".'},
+        base:{type:'string',enum:['rice','wi470852','pasta'],description:'Shared base name for action "complete_shared_base".'},
         now:{type:'number',description:'Optional epoch ms timestamp for timer start.'},
       },
     },
@@ -2345,11 +2369,8 @@ const TOOL_SPECS=[
           batchPairs=args.includeAllPlanned?counts:counts.filter(([id])=>['Lunch','Dinner'].includes(state.recipes[id].slot))
           if(!batchPairs.length)batchPairs=counts
         }
-        const snapRecipes=Object.fromEntries(batchPairs.map(([id])=>{
-          const {title,items,steps,keep}=state.recipes[id]
-          return [id,{title,items:items.map(([k,v])=>[k,v]),steps:[...steps],keep:keep||''}]
-        }))
-        const session={recipes:snapRecipes,batches:batchPairs,progress:{}}
+        const method=args.chickenMethod??(state.getGeneratorPrefs().batchChicken&&chickenIds(state.recipes,state.products,batchPairs).length?'pot':'separate')
+        const session=cookSession(state.recipes,state.products,batchPairs,method)
         const changes={['cook:'+weekStart]:session}
         validateChanges(changes)
         return {result:buildCookBoardView(state,weekStart,session,now),changes}
@@ -2359,8 +2380,10 @@ const TOOL_SPECS=[
       assert(existing,`No active cooking session for week ${weekStart}`)
       const session=structuredClone(existing)
 
-      if(action==='complete_shared_base'){
-        assert(args.base==='rice'||args.base==='pasta','base must be "rice" or "pasta"')
+      if(action==='complete_chicken'){
+        completeChicken(session,args.cookedGrams)
+      }else if(action==='complete_shared_base'){
+        assert(['rice','pasta','wi470852'].includes(args.base),'Unknown base')
         const rows=cookingBoard(session.recipes,session.batches,session.progress)
         const group=sharedBases(rows).find(([b])=>b===args.base)?.[1]
         assert(group&&group.length>1,`No untouched shared ${args.base} base available`)
@@ -2370,6 +2393,7 @@ const TOOL_SPECS=[
         assert(typeof id==='string'&&Object.hasOwn(session.recipes,id),`Recipe not in active cooking session: ${id}`)
         const rows=cookingBoard(session.recipes,session.batches,session.progress)
         const row=rows.find(r=>r.id===id)
+        assert(!session.chicken?.ids.includes(id)||session.chicken.done,'Complete the shared chicken first')
         const steps=workflow(session.recipes[id])
         const prev=session.progress[id]||{step:0,end:0,active:false}
         const at=Math.min(steps.length,Math.max(0,prev.step||0))
@@ -2417,6 +2441,7 @@ const TOOL_SPECS=[
             maxMinutes:{type:'number',exclusiveMinimum:0,maximum:1440},
             kcal:{type:'number',minimum:0,maximum:20000},
             protein:{type:'number',minimum:0,maximum:1000},
+            batchChicken:{type:'boolean'},
             useValue:{type:'boolean'},
             usePacks:{type:'boolean'},
             minRating:{type:'integer',minimum:0,maximum:5},
@@ -2456,6 +2481,10 @@ const TOOL_SPECS=[
         if(args.generator.maxMinutes!==undefined)next.maxMinutes=assertPositiveNumber(args.generator.maxMinutes,'generator.maxMinutes',1440)
         if(args.generator.kcal!==undefined)next.kcal=assertNonNegativeNumber(args.generator.kcal,'generator.kcal',20000)
         if(args.generator.protein!==undefined)next.protein=assertNonNegativeNumber(args.generator.protein,'generator.protein',1000)
+        if(args.generator.batchChicken!==undefined){
+          assert(typeof args.generator.batchChicken==='boolean','Invalid batchChicken')
+          next.batchChicken=args.generator.batchChicken
+        }
         if(args.generator.useValue!==undefined){
           assert(typeof args.generator.useValue==='boolean','Invalid useValue')
           next.useValue=args.generator.useValue

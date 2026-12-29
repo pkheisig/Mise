@@ -65,7 +65,15 @@ Build a week searches the recipe library for two lunches and two dinners in four
 
 **Menus** in Plan and the desktop Recipes sidebar saves the seven days, including empty days and portion counts. A saved menu uses current recipes, prices and the destination week’s pantry. Applying it replaces that week’s meals and resets overrides on the old and new ingredients. Unrelated basket extras stay. Menus sync across paired devices. MCP clients can use `list_menus`, `manage_menu`, `set_week_plan` with `menuId`, `suggest_meals` and `generate_week` with `usePacks`.
 
-Cook lets you choose recipes and batch sizes. It tracks the air fryer, rice cooker, pan and pot from the recipe wording. For matching first steps it shows the dry weights to cook together. Timers use the lower end of a stated range as a prompt to check progress. A cooking session can be resumed from Plan on paired devices.
+**Pairs well with** offers up to three dishes when you open a recipe. The **Pairs well** sort uses the current week, leaving out the meal being swapped. It is the initial order in the planner picker when there are other meals and no custom default sort. The ranking considers shared chicken, exact base products, other ingredients, prep time, pan steps, ratings, favourites, price and the balance score. It uses ingredients as a rough guide to flavour, varies close matches and respects planner exclusions. MCP `suggest_meals` accepts `pairWith` (recipe ID) or `pairWeek` (boolean). Without either, the tool retains its leftovers ranking.
+
+**One chicken prep** in Build a week or Settings limits lunches and dinners to compatible chicken strip recipes. In Plan → Cook, choose Poach together or Air-fry in batches. With multiple compatible dishes, Cook suggests poaching. Edit the portions before starting. Check each load before marking the chicken cooked. Enter the total cooked weight for a per-dish split in grams, or divide by the percentages. The split uses each dish’s raw chicken weight. The recipes, shopping list and nutrition stay unchanged. Edited steps or ingredients, other proteins and single recipe instructions stay separate.
+
+MCP supports `batchChicken` in `generate_week` and `update_preferences` under `generator`. Use `manage_cook_session` with `action: "start"` and `chickenMethod` set to `pot`, `air` or `separate`. Once the cook confirms all loads have reached temperature, use `action: "complete_chicken"` with optional `cookedGrams`. The board returns the split and which dishes are waiting for chicken.
+
+See [poultry and reheating temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures), [safe storage](https://www.voedingscentrum.nl/nl/veilig-eten-voedselinfectie-voorkomen/veilig-bewaren.aspx) and [rice storage](https://www.gov.uk/government/publications/home-food-fact-checker/home-food-fact-checker).
+
+Cook lets you choose recipes and batch sizes. It tracks the air fryer, microwave, rice cooker, pan and pot from the recipe wording. For matching first steps it shows the dry weights to cook together. Timers use the lower end of a stated range as a prompt to check progress. A cooking session can be resumed from Plan on paired devices.
 
 ## Optional imports
 
